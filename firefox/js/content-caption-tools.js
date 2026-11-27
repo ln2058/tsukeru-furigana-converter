@@ -16,6 +16,7 @@ Side Effects:
 - Pauses and plays the video (only one this module paused) and seeks it to a line's start.
 - Processes the rest of a video's lines in a few background batches when its words are asked for (while the caption allowance lasts).
 - Sends one caption line to the background for Explain, after the usual first-use notice.
+- Notes the words panel's Become a Supporter offer with `noteTsukeruPrompt` when it shows, for the anonymous usage counters.
 
 Failure Modes:
 - Without a cue list (or on Netflix, whose player does not allow seeking from outside), replay/previous/next are hidden.
@@ -513,6 +514,7 @@ async function showCaptionWordsPanel() {
       upgrade.rel = 'noopener noreferrer';
       upgrade.textContent = t('supporter_become', undefined, 'Become a Supporter');
       actions.append(upgrade);
+      noteTsukeruPrompt('extension_video_words');
       body.append(captionText('p', 'tsukeru-caption-card-text', t('video_words_supporter', undefined, 'Supporters see every new word from the video and can sort them into My Words.')), actions);
     }
     polls += 1;

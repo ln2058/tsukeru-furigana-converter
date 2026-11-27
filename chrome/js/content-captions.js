@@ -12,7 +12,8 @@ Inputs:
 Outputs:
 - `captionGateOpen()` for the caption code, `noteCaptionText()` and `noteCaptionRefused()` from it.
 - One limit card and one short note inside the video player (or its fullscreen element).
-- `captionTick` and `captionSignIn` messages to the background.
+- `captionTick` and `captionSignIn` messages to the background (Supporters' playback ticks too: the background counts them only for the anonymous daily caption counter).
+- `captionStat` messages for the anonymous usage counters, once per page each: `played` when a video plays with furigana on, `found` when Japanese captions were found; and `noteTsukeruPrompt` when the limit card is shown.
 
 Side Effects:
 - Adds capture listeners for media play/pause/ended on the document, and one five-second timer only while a video plays.
@@ -25,7 +26,7 @@ Failure Modes:
 Security Notes:
 - Buttons act only on trusted (user) clicks; the page cannot press them.
 - Card text comes from the extension's catalog and is set as text; the only links are fixed EZFurigana addresses.
-- Ticks carry only a number of milliseconds; no caption text leaves the page through this module.
+- Ticks carry only a number of milliseconds and `captionStat` only a fixed result; no caption text or address leaves the page through this module (the background takes the site from the frame address the browser reports).
 */
 
 const CAPTION_TICK_MS = 5000;
@@ -50,6 +51,7 @@ let captionNote = null;
 let captionNoteTimer = 0;
 let captionNotices = null;
 let captionBindingsReady = false;
+const captionStatsNoted = new Set();
 
 function captionToday() {
   const date = new Date();
@@ -101,9 +103,17 @@ function captionRecentlyShown() {
   return Date.now() - captionLastTextAt < CAPTION_RECENT_MS;
 }
 
+/** For the usage counters: a video played with furigana on, or Japanese captions were found (once per page each). */
+function noteCaptionStat(result) {
+  if (captionStatsNoted.has(result)) return;
+  captionStatsNoted.add(result);
+  askCaptionBackground({ action: 'captionStat', result });
+}
+
 /** The caption code found Japanese caption text on screen. */
 function noteCaptionText() {
   captionLastTextAt = Date.now();
+  noteCaptionStat('found');
   bindCaptionAllowance();
   if (captionAllowanceKnown === null) refreshCaptionAllowance();
   if (!captionAllowanceOpen()) showCaptionLimitCard();
@@ -141,7 +151,8 @@ function captionContainerHasJapanese() {
 
 /** Playback counts while furigana is on, a video plays where it can be seen, and Japanese captions show. */
 function captionShouldCount() {
-  if (!isFuriganaActive || !captionAllowanceOpen() || captionAllowanceKnown?.state === 'unlimited') return false;
+  // Supporters' time is ticked too; the background counts it only for the anonymous daily caption counter.
+  if (!isFuriganaActive || !captionAllowanceOpen()) return false;
   if (!captionPlayingVideo()) return false;
   if (document.visibilityState !== 'visible' && !document.pictureInPictureElement) return false;
   return captionContainerHasJapanese() || captionRecentlyShown();
@@ -174,6 +185,7 @@ function captionTick() {
 function onCaptionMediaEvent(event) {
   if (!(event.target instanceof HTMLVideoElement)) return;
   if (event.type === 'playing') {
+    if (isFuriganaActive) noteCaptionStat('played');
     if (isFuriganaActive && captionRecentlyShown()) startCaptionTicks();
   } else if (!captionPlayingVideo()) {
     stopCaptionTicks();
@@ -318,6 +330,7 @@ async function showCaptionLimitCard() {
   removeCaptionNote();
   captionCard = buildCaptionCard(allowance);
   mountCaptionSurface(captionCard);
+  noteTsukeruPrompt(allowance.state === 'guest_done' ? 'captions_sign_in' : 'extension_captions');
 }
 
 function dismissCaptionCard(state) {
@@ -394,6 +407,7 @@ function startVideoCaptions(settings) {
   startVideoCaptionsObserver(settings);
   startCaptionLayers();
   attachNetflixLayer();
+  if (captionPlayingVideo()) noteCaptionStat('played');
 }
 
 /**

@@ -1,0 +1,117 @@
+// Tsukeru's anonymous usage counters (bg-stats): fixed site names instead of
+// addresses, counters queued once a day, caption days summed and closed into
+// one counter, Supporter view and prompt notes, and batched sending.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+
+const MINUTE = 60 * 1000;
+const DAY = 24 * 60 * MINUTE;
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+function load(browserName, { plan = 'free', postOk = true } = {}) {
+  const source = readFileSync(new URL(`../${browserName}/js/bg-stats.js`, import.meta.url), 'utf8')
+    .replace(/^import[\s\S]*?;\s*$/gm, '')
+    .replace(/^export\s+/gm, '');
+  const local = new Map();
+  const posts = [];
+  const sandbox = {
+    setTimeout, clearTimeout, Promise, Number, Math, Object, Array, Set, URL,
+    state: { plan, postOk },
+    extensionPlan: async () => sandbox.state.plan,
+    postExtensionStats: async (stats) => { posts.push(structuredClone(stats)); return sandbox.state.postOk; },
+    localDay: (now) => new Date(now).toISOString().slice(0, 10),
+    chrome: {
+      storage: {
+        local: {
+          async get(key) { return local.has(key) ? { [key]: structuredClone(local.get(key)) } : {}; },
+          async set(items) { for (const [key, value] of Object.entries(items)) local.set(key, structuredClone(value)); },
+        },
+      },
+    },
+  };
+  vm.runInNewContext(`${source}
+globalThis.api = { captionSiteFor, minutesBand, cleanStats, enqueueStat, closeCaptionDay, addCaptionTime, markCaptionLimit, noteCaptionTime, noteCaptionLimit, noteCaptionSite, notePromptViewed, flushStats, STATS_KEY, PROMPT_PLACEMENTS };`, sandbox);
+  return { api: sandbox.api, local, posts, sandbox };
+}
+
+for (const browserName of ['chrome', 'firefox']) {
+  test(`${browserName} a page address becomes one fixed site name, never the address`, () => {
+    const { api } = load(browserName);
+    assert.equal(api.captionSiteFor('https://www.youtube.com/watch?v=abc'), 'youtube');
+    assert.equal(api.captionSiteFor('https://www.youtube-nocookie.com/embed/abc'), 'youtube');
+    assert.equal(api.captionSiteFor('https://static.crunchyroll.com/vilos-v2/web/vilos/player.html'), 'crunchyroll');
+    assert.equal(api.captionSiteFor('https://www.amazon.co.jp/gp/video/detail/x'), 'prime_video');
+    assert.equal(api.captionSiteFor('https://abema.tv/video/episode/x'), 'abema');
+    assert.equal(api.captionSiteFor('https://www.nicovideo.jp/watch/sm9'), 'niconico');
+    assert.equal(api.captionSiteFor('https://video.unext.jp/play/x'), 'u_next');
+    // Look-alike hosts and anything unknown are `other`.
+    assert.equal(api.captionSiteFor('https://notyoutube.com/watch'), 'other');
+    assert.equal(api.captionSiteFor('https://youtube.com.evil.example/watch'), 'other');
+    assert.equal(api.captionSiteFor('https://blog.example.jp/post'), 'other');
+    assert.equal(api.captionSiteFor('not a url'), 'other');
+    assert.equal(api.captionSiteFor('file:///C:/video.html'), 'other');
+  });
+
+  test(`${browserName} minutes fall into fixed bands`, () => {
+    const { api } = load(browserName);
+    assert.deepEqual([0, 59_999, MINUTE, 5 * MINUTE, 29 * MINUTE, 30 * MINUTE, 61 * MINUTE].map(api.minutesBand),
+      ['lt1', 'lt1', '1-5', '5-15', '15-30', '30-60', '60+']);
+  });
+
+  test(`${browserName} caption sites and prompts are queued once a day each, with the plan`, async () => {
+    // Sending fails here, so everything queued stays in the queue to look at.
+    const { api, local } = load(browserName, { plan: 'guest', postOk: false });
+    const now = Date.UTC(2026, 10, 27, 10);
+    await api.noteCaptionSite('https://www.crunchyroll.com/watch/x', 'played', now);
+    await api.noteCaptionSite('https://static.crunchyroll.com/player', 'played', now + 1000);
+    await api.noteCaptionSite('https://www.crunchyroll.com/watch/x', 'found', now + 2000);
+    await api.notePromptViewed('captions_sign_in', now + 3000);
+    await api.notePromptViewed('captions_sign_in', now + 4000);
+    assert.equal(await api.notePromptViewed('https://evil.example', now), false);
+    assert.equal(await api.noteCaptionSite('https://www.youtube.com/', 'clicked', now), false);
+    let stored = local.get(api.STATS_KEY);
+    assert.deepEqual(plain(stored.queue.map((item) => item.dims)), [
+      { site: 'crunchyroll', result: 'played', plan: 'guest' },
+      { site: 'crunchyroll', result: 'found', plan: 'guest' },
+      { placement: 'captions_sign_in', plan: 'guest' },
+    ]);
+    assert.equal(JSON.stringify(stored).includes('crunchyroll.com'), false);
+    // The next day counts again.
+    await api.noteCaptionSite('https://www.crunchyroll.com/watch/x', 'played', now + DAY);
+    stored = local.get(api.STATS_KEY);
+    assert.equal(stored.queue.length, 4);
+  });
+
+  test(`${browserName} a caption day sums ticks once across tabs and becomes one counter the next day`, async () => {
+    const { api, local } = load(browserName, { plan: 'free', postOk: false });
+    const start = Date.UTC(2026, 10, 27, 10);
+    for (let index = 0; index < 120; index += 1) await api.noteCaptionTime(5000, start + index * 5000);
+    // A second tab ticking in the same interval adds only the 10 ms since the last tick.
+    await api.noteCaptionTime(5000, start + 119 * 5000 + 10);
+    await api.noteCaptionLimit(start + 600_000);
+    let stored = local.get(api.STATS_KEY);
+    assert.equal(stored.caption.ms, 600_010);
+    assert.equal(stored.caption.limit, true);
+    assert.equal(stored.queue.length, 0);
+    await api.noteCaptionTime(5000, start + DAY);
+    stored = local.get(api.STATS_KEY);
+    assert.deepEqual(plain(stored.queue), [{ name: 'caption_day', dims: { plan: 'free', minutes: '5-15', limit: 'yes' } }]);
+    assert.equal(stored.caption.day, '2026-11-28');
+  });
+
+  test(`${browserName} counters are sent in batches at most once a minute and kept when sending fails`, async () => {
+    const { api, local, posts, sandbox } = load(browserName, { plan: 'supporter', postOk: false });
+    const now = Date.UTC(2026, 10, 27, 10);
+    await api.notePromptViewed('extension_header', now);
+    assert.equal(await api.flushStats(now + 61_000), false);
+    assert.equal(local.get(api.STATS_KEY).queue.length, 1);
+    sandbox.state.postOk = true;
+    assert.equal(await api.flushStats(now + 62_000), false); // within a minute of the last try
+    assert.equal(await api.flushStats(now + 130_000), true);
+    assert.equal(local.get(api.STATS_KEY).queue.length, 0);
+    assert.deepEqual(plain(posts.at(-1)), [{ name: 'prompt_viewed', dims: { placement: 'extension_header', plan: 'supporter' } }]);
+    assert.equal(await api.flushStats(now + 300_000), false);
+  });
+}

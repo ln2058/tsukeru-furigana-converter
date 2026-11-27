@@ -16,6 +16,7 @@ Side Effects:
 - Starts and clears toast timers for auto-dismiss and countdown updates.
 - Lazily initializes shared UI catalog messaging.
 - Reads the saved theme and listens for changes; tracks only the current tooltip, report dialog, and toast, releasing disconnected elements.
+- `noteTsukeruPrompt` tells the background (`promptViewed`) the first time on this page an upgrade or sign-in prompt is shown, for the anonymous usage counters.
 
 Failure Modes:
 - Missing document body prevents toast rendering.
@@ -26,6 +27,7 @@ Security Notes:
 - Toast text is assigned via textContent only.
 - Toast action buttons run their callback only for trusted (user) clicks, so the page cannot press them.
 - Validates light/dark values and never adds theme attributes to the host document.
+- A prompt note carries only a fixed placement name; the background checks it against its list.
 */
 
 TsukeruI18n.initContent();
@@ -214,6 +216,17 @@ function dismissToast(toastId) {
   _activeToastId = null;
   _activeToastElement = null;
   _activeToastMessageNode = null;
+}
+
+const tsukeruPromptsNoted = new Set();
+
+/** An upgrade or sign-in prompt was shown at `placement` (once per page; the background counts once a day). */
+function noteTsukeruPrompt(placement) {
+  if (tsukeruPromptsNoted.has(placement)) return;
+  tsukeruPromptsNoted.add(placement);
+  try {
+    Promise.resolve(chrome.runtime.sendMessage({ action: 'promptViewed', placement })).catch(() => {});
+  } catch (_) { /* Extension reloaded under the page. */ }
 }
 
 function showToast(message, options = {}) {

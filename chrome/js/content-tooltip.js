@@ -31,6 +31,7 @@ Side Effects:
 - Play sentence sends the plain sentence around the open word (at most 120 characters) to the background for account audio and shows a toast when it is refused. The first play waits for a one-time notice that the sentence goes to ElevenLabs (remembered as `sentenceAudioNoticeSeen` in local storage, shared with the popup); a browser without an account token skips the notice, since nothing is sent.
 - Explain sends the same sentence and the display language to the background for an explanation, after a one-time notice that the sentence goes to OpenAI (remembered as `explainNoticeSeen` in local storage); a browser without an account token gets the sign-in toast instead and sends nothing. The explanation is kept with the word in My Words (and synced with EZFurigana), as on the website.
 - Excludes tooltip-owned metadata from word capture and word-state marks.
+- Notes each Become a Supporter offer it shows (a refusal toast's link, the translation line's link) with `noteTsukeruPrompt`, for the anonymous usage counters.
 
 Failure Modes:
 - Lookup/audio/report/enrichment requests can fail with preserved runtime status/rate-limit metadata and trigger fallback/no-op paths; stale or dismissed responses are ignored.
@@ -1411,6 +1412,7 @@ function refusalLink(code, placement) {
 /** Show why sentence audio or Explain gave nothing, with the next step when there is one. */
 function showRefusal(message, code, placement) {
   const link = refusalLink(code, placement);
+  if (TsukeruUiMessages.refusalOffer(code) === 'pricing') noteTsukeruPrompt(placement);
   showToast(message, link ? { type: 'info', duration: 9000, link } : { type: 'error' });
 }
 
@@ -2632,6 +2634,7 @@ function translationNote(text, upsell) {
   note.setAttribute('aria-live', 'polite');
   note.textContent = text;
   if (upsell) {
+    noteTsukeruPrompt('extension_translation');
     const link = document.createElement('a');
     link.className = 'tsukeru-translation-upsell';
     link.href = TsukeruI18n.websiteUrl('/pricing?from=tsukeru&placement=extension_translation');

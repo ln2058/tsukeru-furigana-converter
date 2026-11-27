@@ -13,17 +13,19 @@ Outputs:
 Side Effects:
 - Reads and writes `captionAllowance` in `chrome.storage.local`: the local day, milliseconds counted that day, the preview's milliseconds (counted once per install), and when time was last counted.
 - Keeps the sign-in tabs it opened in `chrome.storage.session` (`captionSignInTabs`), opens them with `chrome.tabs.create`, and closes them after the website connects Tsukeru.
+- Passes each tick (Supporters' too) and each time the allowance is found used up to `bg-stats` for the anonymous daily caption counter.
 
 Failure Modes:
 - Storage failures answer `unchecked`, so a reader is never cut off by our own error.
 - Time counted from two tabs at once, or a clock that moves backwards, is counted once at most: each tick adds at most the wall time since the last counted tick, and never more than six seconds.
 
 Security Notes:
-- Counting is local by design; the furigana request format and its anonymity do not change, and no account token is sent with captions.
+- The allowance is counted locally; no account token is sent with captions. `bg-stats` sends only a daily minutes band, the plan bucket and whether the allowance ran out.
 - Ticks and sign-in requests are accepted only from this extension's content scripts in a tab; their values are bounds-checked.
 - The sign-in tab only opens the fixed EZFurigana sign-in address; nothing from the page is put in it.
 */
 import { getSupporterPerks, getSupporterStatus } from './bg-api.js';
+import { noteCaptionLimit, noteCaptionTime } from './bg-stats.js';
 import { localDay } from './review-prompt.js';
 import './i18n.js';
 
@@ -130,10 +132,16 @@ export async function getCaptionAllowance(now = Date.now()) {
 export function noteCaptionPlayback(claimedMs, now = Date.now()) {
   const work = writes.then(async () => {
     const [record, plan, limits] = await Promise.all([readRecord(now), currentPlan(), captionLimits()]);
-    if (!allowanceOpen(allowanceFor(record, plan, limits))) return allowanceFor(record, plan, limits);
+    if (!allowanceOpen(allowanceFor(record, plan, limits))) {
+      void noteCaptionLimit(now);
+      return allowanceFor(record, plan, limits);
+    }
+    void noteCaptionTime(claimedMs, now);
     const next = countPlayback(record, plan, claimedMs, now);
     if (next !== record) await chrome.storage.local.set({ [CAPTION_ALLOWANCE_KEY]: next });
-    return allowanceFor(next, plan, limits);
+    const allowance = allowanceFor(next, plan, limits);
+    if (!allowanceOpen(allowance)) void noteCaptionLimit(now);
+    return allowance;
   });
   writes = work.catch(() => {});
   return work.catch(() => ({ state: 'unchecked', plan: null, remainingMs: null, limitMs: null }));

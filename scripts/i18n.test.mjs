@@ -269,6 +269,7 @@ for (const browser of ['chrome', 'firefox']) {
     const event = name => ({ addListener(fn) { (listeners[name] ||= []).push(fn); } });
     Object.assign(fixture.sandbox, {
       refreshWordBadge() {}, isWordsAction: () => false, isVocabAction: () => false,
+      flushStats: async () => false,
     });
     Object.assign(fixture.sandbox.chrome, {
       runtime: {

@@ -30,6 +30,9 @@ function load(browserName, { status = { state: 'free' }, perks = null, storageFa
     state: { status },
     getSupporterStatus: async () => sandbox.state.status,
     getSupporterPerks: async () => perks,
+    statsCalls: [],
+    noteCaptionTime: async (ms) => { sandbox.statsCalls.push(['time', ms]); return true; },
+    noteCaptionLimit: async () => { sandbox.statsCalls.push(['limit']); return true; },
     localDay: (now) => new Date(now).toISOString().slice(0, 10),
     TsukeruI18n: { ready: async () => {}, signInUrl: (trigger) => `https://www.ezfurigana.com/auth/login?trigger=${trigger}` },
     chrome: {
@@ -152,7 +155,10 @@ for (const browserName of ['chrome', 'firefox']) {
     const background = readFileSync(new URL(`../${browserName}/background.js`, import.meta.url), 'utf8');
     assert.match(background, /const \{ caption = false, \.\.\.payload \} = message\.payload \|\| \{\};/);
     assert.match(background, /errorCode: 'caption_limit'/);
-    assert.match(background, /handleFuriganaRequest\(payload\)/, 'the backend request carries no caption flag');
+    assert.match(background, /handleFuriganaRequest\(payload, \{ caption: caption === true \}\)/);
+    // The request body is unchanged; caption text adds only an allowlisted header for usage counts.
+    const api = readFileSync(new URL(`../${browserName}/js/bg-api.js`, import.meta.url), 'utf8');
+    assert.match(api, /\.\.\.\(caption && \{ 'x-extension-surface': 'captions' \}\)/);
     const dom = readFileSync(new URL(`../${browserName}/js/content-dom.js`, import.meta.url), 'utf8');
     assert.match(dom, /caption: true,\s*\}, 3, \(\) => isVideoCaptionOperationCurrent\(operation\)/);
     assert.match(dom, /noteCaptionText\(\);\s*if \(!captionGateOpen\(\)\) return;/);
@@ -162,5 +168,23 @@ for (const browserName of ['chrome', 'firefox']) {
     const injected = background.match(/CONTENT_SCRIPT_FILES = \[([\s\S]*?)\]/)[1].match(/'[^']+'/g).map((file) => file.slice(1, -1));
     // Discover's scripts only run on pages Discover opened, which load them from the manifest.
     assert.deepEqual(injected, scripts.filter((file) => !file.includes('discover')), 'injected (and added to embedded frames) in manifest order');
+  });
+}
+
+for (const browserName of ['chrome', 'firefox']) {
+  test(`${browserName} every tick reaches the usage counter, Supporters' too, and a used-up allowance is noted`, async () => {
+    const supporter = load(browserName, { status: { state: 'supporter' } });
+    await supporter.api.noteCaptionPlayback(5000, 1_000_000);
+    assert.deepEqual(plain(supporter.sandbox.statsCalls), [['time', 5000]]);
+    // Supporters' time never touches the allowance record.
+    assert.equal(supporter.local.has('captionAllowance'), false);
+
+    const guest = load(browserName, { status: { state: 'none' } });
+    guest.local.set('captionAllowance', { day: '1970-01-01', usedMs: 0, guestUsedMs: 5 * MINUTE - 1000, lastCountedAt: 0 });
+    const done = await guest.api.noteCaptionPlayback(5000, 1_000_000);
+    assert.equal(done.state, 'guest_done');
+    assert.deepEqual(plain(guest.sandbox.statsCalls), [['time', 5000], ['limit']]);
+    await guest.api.noteCaptionPlayback(5000, 1_006_000);
+    assert.deepEqual(plain(guest.sandbox.statsCalls.at(-1)), ['limit']);
   });
 }

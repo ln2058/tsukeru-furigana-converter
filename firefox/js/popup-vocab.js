@@ -20,6 +20,7 @@ Side Effects:
 - Opening a saved word sends a dictionary lookup and, for ja/ko/zh-CN/zh-TW, a cache-only localized lookup (never one that creates a translation).
 - Writes the Study mode setting to `chrome.storage.sync` and triggers browser downloads.
 - Export fills a bounded number of missing definitions through background lookups and stores them with the words.
+- Tells the background (`promptViewed`, once per popup opening) when the This page tab shows the video words' Become a Supporter link, for the anonymous usage counters.
 
 Failure Modes:
 - Storage/message failures render empty lists; failed definition lookups leave the definition blank.
@@ -1347,6 +1348,7 @@ const VIDEO_WORDS_POLL_MS = 2500;
 const LEARNED_STATES = new Set(['known', 'ignored']);
 let videoWordsPolls = 0;
 let videoWordsTimer = 0;
+let videoWordsPromptNoted = false;
 
 function renderVideoWords(video, words, states) {
   const slip = document.getElementById('videoWordsSlip');
@@ -1374,6 +1376,10 @@ function renderVideoWords(video, words, states) {
   const upgrade = document.getElementById('videoWordsUpgrade');
   upgrade.hidden = supporter;
   upgrade.href = TsukeruI18n.websiteUrl('/pricing?from=tsukeru&placement=extension_video_words');
+  if (!supporter && !videoWordsPromptNoted) {
+    videoWordsPromptNoted = true;
+    Promise.resolve(chrome.runtime.sendMessage({ action: 'promptViewed', placement: 'extension_video_words' })).catch(() => {});
+  }
 }
 
 /** While the video's subtitles are still being read, ask again a few times. */

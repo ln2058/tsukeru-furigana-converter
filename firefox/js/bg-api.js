@@ -16,7 +16,7 @@ Side Effects:
 - Reads/writes furigana fragments, successful localized dictionary entries, and sentence explanations (by language and text hash) through `bg-cache`.
 - Keeps the popup Supporter view's plan figures in local storage (`supporterPerks`) for 12 hours, including the video caption minutes `bg-captions` counts against.
 - Keeps the last Discover feed and its version tag in `chrome.storage.session`: used for an hour, then sent back with the tag, and kept another hour when the backend says it has not changed.
-- Posts Discover's anonymous counts (`{ id, kind }` lists) and success counters (`{ name, dims }` lists from `bg-discover`) to /api/extension/discover/events.
+- Posts Discover's anonymous counts (`{ id, kind }` lists) and success counters (`{ name, dims }` lists from `bg-discover`) to /api/extension/discover/events, and the usage counters from `bg-stats` to /api/extension/events.
 
 Failure Modes:
 - Network/API failures, malformed responses, nonce retry exhaustion, and rate-limit rejections.
@@ -26,7 +26,8 @@ Failure Modes:
 Security Notes:
 - Treat all backend responses as untrusted until sanitized by content scripts.
 - Never sends page URLs: furigana requests carry only the text and settings.
-- Sends only the per-worker session ID and the manifest version as identifying headers, plus, on furigana requests, a random day ID replaced each UTC day, a random week ID replaced each ISO week (UTC), and the browser UI language's primary subtag; no stable install ID.
+- Sends only the per-worker session ID and the manifest version as identifying headers, plus, on furigana requests, a random day ID replaced each UTC day, a random week ID replaced each ISO week (UTC), the browser UI language's primary subtag, the connection as one of four plan buckets (`x-extension-plan`), and `x-extension-surface: captions` for video caption text; no stable install ID and no account token.
+- The usage counters carry only fixed metric names and fixed dimension values, without cookies, account token, session ID or any identifier.
 - Sends the account token only to account endpoints (the plan check, sentence audio, sentence explanations, and localized dictionary lookups that may create a new entry, which count against the account's allowance; a free account's cache-only lookups too, so its weekly count shows), never with furigana or English dictionary requests.
 - Sentence audio sends one plain sentence of at most 120 characters, only after the reader clicks Play sentence; responses are bounded audio/mpeg.
 - Sentence explanations send one plain sentence of at most 120 characters and the display language, only after the reader clicks Explain; responses are bounded JSON, reduced to bounded plain-text fields.
@@ -233,7 +234,8 @@ export function dismantlePayload(text) {
   return chunks;
 }
 
-export async function handleFuriganaRequest(payload) {
+/** Process page text; `caption` marks video caption text for the backend's usage counts. */
+export async function handleFuriganaRequest(payload, { caption = false } = {}) {
   const { textContent = '', settings = {} } = payload;
 
   // Settings suffix shared by all chunks (levels excluded — filtered client-side via CSS).
@@ -246,7 +248,7 @@ export async function handleFuriganaRequest(payload) {
 
   // No markers: unusual edge case — rate-check the whole payload and fetch raw.
   if (!chunks.length) {
-    return fetchFromAPI(textContent, settings);
+    return fetchFromAPI(textContent, settings, { caption });
   }
 
   // ── Step 2: Check cache per chunk (trim for key; re-inject whitespace on hit) ─
@@ -275,7 +277,7 @@ export async function handleFuriganaRequest(payload) {
     const missingChars = missingChunks.reduce((sum, c) => sum + c.text.length, 0);
 
     const missingPayload = missingChunks.map(c => c.marker + c.text).join('');
-    const result = await fetchFromAPI(missingPayload, settings);
+    const result = await fetchFromAPI(missingPayload, settings, { caption });
     if (result.nonceRateLimit) nonceRateLimit = result.nonceRateLimit;
 
     const parsedChunks = dismantlePayload(result.processedHTML);
@@ -427,6 +429,18 @@ async function _readSupporter() {
 function _hasLiveToken(record, now) {
   return typeof record?.token === 'string' && _SUPPORTER_TOKEN_RE.test(record.token)
     && Number.isFinite(record.expiresAt) && record.expiresAt * 1000 > now;
+}
+
+/**
+ * The connection as a plan bucket for usage counts: `guest` (never connected),
+ * `free`, `supporter`, or `lapsed` (the token expired or the account disconnected
+ * this browser). From local storage only.
+ */
+export async function extensionPlan(now = Date.now()) {
+  const { state } = await getSupporterStatus(now);
+  if (state === 'free' || state === 'supporter') return state;
+  if (state === 'expired' || state === 'disconnected') return 'lapsed';
+  return 'guest';
 }
 
 /** Whether the website page should ask for a fresh token (Supporters daily, Free each visit). */
@@ -675,6 +689,35 @@ export async function postDiscoverEvents(events, stats = []) {
   }
 }
 
+const EXTENSION_EVENTS_TIMEOUT_MS = 10000;
+
+/**
+ * Post anonymous usage counters ([{ name, dims }] from `bg-stats`). No cookies, account
+ * token or session ID go with them. True when the server took them (or refused them for
+ * good, or does not have the route yet), false to try again later.
+ */
+export async function postExtensionStats(stats) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), EXTENSION_EVENTS_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/extension/events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stats }),
+      credentials: 'omit',
+      mode: 'cors',
+      cache: 'no-store',
+      redirect: 'error',
+      signal: controller.signal,
+    });
+    return response.ok || response.status === 400 || response.status === 404;
+  } catch (_) {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function _nonceLog(event, detail = {}) {
   console.info('[tsukeru][nonce]', event, detail);
 }
@@ -757,7 +800,7 @@ async function _getExtNonceForFurigana() {
 }
 
 // Low-level API fetch — sends raw textContent and returns { processedHTML }.
-export async function fetchFromAPI(textContent, settings) {
+export async function fetchFromAPI(textContent, settings, { caption = false } = {}) {
   const apiUrl = API_BASE_URL;
   const endpoints = [`${apiUrl}/api/extension/furigana`, `${apiUrl}/furigana/html`];
   let lastError = null;
@@ -766,11 +809,15 @@ export async function fetchFromAPI(textContent, settings) {
   let nonce = nonceResult.nonce;
   const dayId = await _getExtensionDayId();
   const weekId = await _getExtensionWeekId();
+  const plan = await extensionPlan().catch(() => '');
+  // Additive headers: the backend counts users per plan and caption requests.
   const furiganaHeaders = () => ({
     ..._extensionHeaders(),
     ...(dayId && { 'x-extension-day-id': dayId }),
     ...(weekId && { 'x-extension-week-id': weekId }),
     ...(_EXT_UI_LANGUAGE && { 'x-extension-ui-language': _EXT_UI_LANGUAGE }),
+    ...(plan && { 'x-extension-plan': plan }),
+    ...(caption && { 'x-extension-surface': 'captions' }),
   });
   let nonceRateLimit = nonceResult.rateLimit;
   let nonceRetryUsed = false;

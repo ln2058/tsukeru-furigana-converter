@@ -11,6 +11,7 @@ Outputs:
 
 Side Effects:
 - Asks the background for the plan figures once per popup opening (as it opens), and waits up to 600 ms for them before showing the rows without numbers.
+- Tells the background (`promptViewed`, once per popup opening and entry) when the view is shown to a reader who is not a Supporter, for the anonymous usage counters.
 
 Failure Modes:
 - Without figures (offline, or an older server) the rows show without numbers; a feature the server has switched off is left out.
@@ -178,11 +179,22 @@ function render(perks) {
     action.textContent = supporter
       ? t('supporter_manage', undefined, 'Manage account')
       : t('supporter_view_plans', undefined, 'See plans and prices');
-    // `placement` lets the pricing page count the click; the extension reports nothing.
+    // `placement` lets the pricing page count the click; the extension counts only that the view was shown.
     action.href = supporter
       ? TsukeruI18n.websiteUrl('/account')
       : TsukeruI18n.websiteUrl(`/pricing?from=tsukeru&placement=extension_${entry}`);
   }
+}
+
+const notedEntries = new Set();
+
+/** For the usage counters: the plans were shown to a reader who is not a Supporter. */
+function noteViewShown({ state, entry }) {
+  if (state === 'supporter' || notedEntries.has(entry)) return;
+  notedEntries.add(entry);
+  try {
+    Promise.resolve(chrome.runtime.sendMessage({ action: 'promptViewed', placement: `extension_${entry}` })).catch(() => {});
+  } catch (_) { /* The popup is closing. */ }
 }
 
 /**
@@ -194,6 +206,7 @@ export function showSupporterView(state, entry) {
     state: typeof state === 'string' ? state : 'none',
     entry: SUPPORTER_VIEW_ENTRIES.has(entry) ? entry : 'header',
   };
+  noteViewShown(shown);
   const current = shown;
   if (knownPerks !== undefined) {
     render(knownPerks);

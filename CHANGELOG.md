@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.8.5 — 2026-11-27
+
+### Changed
+
+- Tsukeru now sends a few anonymous usage counts to EZFurigana, without cookies or any identifier: once a day, how many minutes of caption furigana you used, which video sites you tried captions on (from a fixed list of site names, never the address), and which Supporter offers were shown. Furigana requests also say whether you use Tsukeru without an account, with a free account or as a Supporter, and whether the text is a video caption.
+
 ## 4.8.0 — 2026-11-25
 
 ### Added

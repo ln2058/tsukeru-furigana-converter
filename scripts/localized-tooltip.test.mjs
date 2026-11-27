@@ -39,11 +39,13 @@ class Element {
 function fixture(browser, language = 'ko') {
   const requests = [];
   const renders = [];
+  const prompts = [];
   const tooltip = new Element();
   tooltip._lookupVersion = 1;
   tooltip.dataset.word = '本';
   const sandbox = {
     console, URL, requestAnimationFrame() {},
+    noteTsukeruPrompt: (placement) => prompts.push(placement),
     TsukeruI18n: {
       language: () => language,
       t: (_key, _subs, fallback) => fallback,
@@ -64,7 +66,7 @@ function fixture(browser, language = 'ko') {
   sandbox.bindTooltipProgress = () => {};
   const english = { source: 'je_dict', entry: { gloss: 'book' } };
   const translated = { source: 'je_localized_cache', locale: language === 'zh-TW' ? 'zh-Hant' : language, entry: { gloss: '번역' } };
-  return { sandbox, tooltip, requests, renders, english, translated,
+  return { sandbox, tooltip, requests, renders, prompts, english, translated,
     start(options) { sandbox.startLocalizedTooltip(tooltip, { word: '本', lookupReading: 'ほん' }, english, Promise.resolve({}), 1, options); },
     button() { return tooltip.querySelector('.tsukeru-translation-button'); },
   };
@@ -204,7 +206,9 @@ for (const browser of ['chrome', 'firefox']) {
         assert.equal(link.href, 'https://www.ezfurigana.com/ko/pricing?from=tsukeru&placement=extension_translation');
         assert.equal(link.rel, 'noopener noreferrer');
         assert.equal(f.button(), null);
+        assert.deepEqual(f.prompts, ['extension_translation'], 'the offer is noted for the usage counters');
       } else {
+        assert.deepEqual(f.prompts, [], reason);
         assert.match(f.tooltip.textContent, /You've used today's dictionary translations\. Showing English until tomorrow\./);
       }
       assert.equal(f.renders.length, 0, 'English stays');
