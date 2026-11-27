@@ -1640,6 +1640,6 @@ html.watch-video-root .tsukeru-page-dock,
 
 /* A player that draws captions as page text: its box stays in the page (Tsukeru reads it) but hidden,
    while Tsukeru's caption layer shows the same lines (content-caption-layer.js). */
-[data-tsukeru-player-captions] :is(.jw-captions, .vjs-text-track-display, .plyr__captions, .art-subtitle, .dplayer-subtitle, .shaka-text-container, .mejs__captions-layer, .fp-captions) {
+[data-tsukeru-player-captions] :is(.jw-captions, .vjs-text-track-display, .plyr__captions, .art-subtitle, .dplayer-subtitle, .shaka-text-container, .mejs__captions-layer, .fp-captions, .jw-subs) {
   visibility: hidden !important;
 }

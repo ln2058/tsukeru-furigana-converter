@@ -56,7 +56,7 @@ const DICTIONARY_MAX_SENSES = 3;
 // Player caption boxes (content-caption-layer's list), Netflix's, and Tsukeru's own caption layer.
 const VIDEO_CAPTION_TEXT_SELECTOR = [
   '.jw-captions', '.vjs-text-track-display', '.plyr__captions', '.art-subtitle', '.dplayer-subtitle',
-  '.shaka-text-container', '.mejs__captions-layer', '.fp-captions', '.player-timedtext', '.tsukeru-caption-layer',
+  '.shaka-text-container', '.mejs__captions-layer', '.fp-captions', '.jw-subs', '.player-timedtext', '.tsukeru-caption-layer',
 ].join(', ');
 
 const LONG_PAGE_SEMANTIC_BLOCK_TAGS = new Set([

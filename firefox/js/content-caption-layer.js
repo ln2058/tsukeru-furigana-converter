@@ -36,7 +36,7 @@ const CAPTION_VTT_MAX_CHARS = 2 * 1024 * 1024;
 // Caption boxes that players draw as page text; content-dom adds furigana to them in place.
 const CAPTION_PLAYER_CONTAINERS = [
   '.jw-captions', '.vjs-text-track-display', '.plyr__captions', '.art-subtitle', '.dplayer-subtitle',
-  '.shaka-text-container', '.mejs__captions-layer', '.fp-captions',
+  '.shaka-text-container', '.mejs__captions-layer', '.fp-captions', '.jw-subs',
 ];
 const CAPTION_JAPANESE_LANG_RE = /^ja\b|^jpn?$/i;
 const CAPTION_JAPANESE_LABEL_RE = /japanese|日本語|にほんご|일본어|日语|日語/i;
