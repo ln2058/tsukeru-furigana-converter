@@ -1,12 +1,13 @@
 /*
 Module: page-captions
-Purpose: Runs in the page itself (not the extension's isolated world) on YouTube (including its players embedded on other sites) and Netflix, and passes the Japanese subtitle file the site's own player downloads to Tsukeru's content script, so upcoming lines can get furigana before they show.
+Purpose: Runs in the page itself (not the extension's isolated world) on YouTube (including its players embedded on other sites) and Netflix, and passes the Japanese subtitle file the site's own player downloads to Tsukeru's content script, so upcoming lines can get furigana before they show. On YouTube it also passes the languages of the video's caption tracks, so Tsukeru can tell a reader that Japanese captions exist but are turned off.
 
 Inputs:
 - Responses to the player's own requests: YouTube's `/api/timedtext` (`fmt=json3`, Japanese tracks only) and Netflix's TTML subtitle files (an XML `<tt>` document in Japanese).
+- On YouTube, the player's own caption track list (`getPlayerResponse()`), read when a video plays or when the content script asks (`youtube-tracks-request`).
 
 Outputs:
-- One `window.postMessage` per subtitle file to this window's own origin: `{ source: 'tsukeru-page-captions', kind, track, body }`, where `kind` is `youtube-json3` or `netflix-ttml`, `track` names the video and language only, and `body` is the file's text.
+- One `window.postMessage` per subtitle file to this window's own origin: `{ source: 'tsukeru-page-captions', kind, track, body }`, where `kind` is `youtube-json3` or `netflix-ttml`, `track` names the video and language only, and `body` is the file's text; or `kind` `youtube-tracks`, whose `body` is a JSON list of the video's tracks as `{ lang, auto }` (at most 60).
 
 Side Effects:
 - Wraps `XMLHttpRequest.prototype.open`/`send` and `window.fetch` to read matching responses after the player has them. Requests are never changed, delayed, or repeated.
@@ -73,6 +74,35 @@ Security Notes:
     try {
       window.postMessage({ source: SOURCE, kind: match.kind, track: match.track, body }, location.origin);
     } catch (_) { /* Nothing to pass on. */ }
+  }
+
+  // YouTube: the languages of the video's caption tracks, posted once per video and track list
+  // (again when the content script asks, since it may start listening after a video plays).
+  let tracksPosted = '';
+  function postYoutubeTracks(force = false) {
+    try {
+      const player = document.getElementById('movie_player');
+      const response = typeof player?.getPlayerResponse === 'function' ? player.getPlayerResponse() : null;
+      const video = String(response?.videoDetails?.videoId || '').slice(0, 64);
+      if (!video) return;
+      const list = response?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
+      const tracks = (Array.isArray(list) ? list : []).slice(0, 60).map((track) => ({
+        lang: String(track?.languageCode || '').slice(0, 16),
+        auto: track?.kind === 'asr',
+      }));
+      const body = JSON.stringify(tracks);
+      if (!force && tracksPosted === `${video}:${body}`) return;
+      tracksPosted = `${video}:${body}`;
+      window.postMessage({ source: SOURCE, kind: 'youtube-tracks', track: { video, lang: '' }, body }, location.origin);
+    } catch (_) { /* The tip and counters then do without the track list. */ }
+  }
+  if (youtube) {
+    document.addEventListener('playing', () => setTimeout(postYoutubeTracks, 0), true);
+    window.addEventListener('message', (event) => {
+      if (event.source === window && event.data?.source === 'tsukeru-content-captions' && event.data.kind === 'youtube-tracks-request') {
+        postYoutubeTracks(true);
+      }
+    });
   }
 
   function decode(buffer) {

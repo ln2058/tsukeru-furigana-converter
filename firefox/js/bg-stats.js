@@ -1,14 +1,14 @@
 /*
 Module: bg-stats
-Purpose: Keep Tsukeru's anonymous usage counters in the background: how many minutes of video caption furigana a reader used each day and whether the allowance ran out, which video sites a reader tried captions on (and whether Japanese captions were found there), and which upgrade prompts were shown. Each counter is queued at most once per local day and sent to EZFurigana in batches.
+Purpose: Keep Tsukeru's anonymous usage counters in the background: how many minutes of video caption furigana a reader used each day and whether the allowance ran out, which video sites a reader tried captions on (and whether Japanese captions were found there), what a watched video's captions looked like in which player, and which upgrade prompts were shown. Each counter is queued at most once per local day and sent to EZFurigana in batches.
 
 Inputs:
 - Caption playback ticks and allowance refusals from `bg-captions` and the background's caption handlers.
-- `captionStat` (`played` or `found`) and `promptViewed` (a placement) messages, checked in background.js, with the sender frame's address for the site.
+- `captionStat` (`played` or `found`), `captionVideo` (a player and an outcome) and `promptViewed` (a placement) messages, checked in background.js, with the sender frame's address for the site.
 - The connection state from `bg-api` (`extensionPlan`, local storage only).
 
 Outputs:
-- Batched `{ name, dims }` counters posted through `bg-api` (`postExtensionStats`): `caption_day` { plan, minutes, limit }, `caption_site` { site, result, plan } and `prompt_viewed` { placement, plan }.
+- Batched `{ name, dims }` counters posted through `bg-api` (`postExtensionStats`): `caption_day` { plan, minutes, limit }, `caption_site` { site, result, plan }, `caption_video` { site, player, outcome, plan } and `prompt_viewed` { placement, plan }.
 
 Side Effects:
 - `chrome.storage.local`: `tsukeruStats` (the local day, the counters already queued that day, the unsent queue, when it was last sent, and the current caption day's milliseconds, plan and whether the allowance ran out).
@@ -37,6 +37,13 @@ export const PROMPT_PLACEMENTS = new Set([
   'extension_translation', 'extension_explain', 'extension_sentence_audio', 'captions_sign_in',
 ]);
 export const CAPTION_RESULTS = new Set(['played', 'found']);
+// The player a watched video plays in (from what the page shows), and what its captions looked like.
+// Kept in step with the backend's PLAYERS and OUTCOMES (app/services/extension_stats.py).
+export const CAPTION_PLAYERS = new Set([
+  'youtube', 'netflix', 'bilibili', 'jwplayer', 'videojs', 'plyr', 'artplayer', 'dplayer',
+  'shaka', 'mediaelement', 'flowplayer', 'html5',
+]);
+export const CAPTION_OUTCOMES = new Set(['found', 'found_overlay', 'track_off', 'no_japanese', 'styled', 'none']);
 
 // Video sites named in caption counters, by registrable domain. YouTube and
 // Netflix have caption support; the others are counted to see where readers
@@ -191,6 +198,18 @@ export function noteCaptionSite(url, result, now = Date.now()) {
     { name: 'caption_site', dims: { site, result, plan } },
     localDay(now),
     `site:${site}:${result}`,
+  ))), now);
+}
+
+/** What a watched video's captions looked like (`outcome`) in `player`, on the site of `url`. */
+export function noteCaptionVideo(url, player, outcome, now = Date.now()) {
+  if (!CAPTION_PLAYERS.has(player) || !CAPTION_OUTCOMES.has(outcome)) return Promise.resolve(false);
+  const site = captionSiteFor(url);
+  return settle(planNow().then((plan) => update((record) => enqueueStat(
+    closeCaptionDay(record, localDay(now)),
+    { name: 'caption_video', dims: { site, player, outcome, plan } },
+    localDay(now),
+    `video:${site}:${player}:${outcome}`,
   ))), now);
 }
 

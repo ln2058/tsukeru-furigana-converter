@@ -5,7 +5,7 @@ Purpose: Tools for studying with video captions: pause while a caption word's di
 Inputs:
 - Clicks on caption words (from content-tooltip's dictionary click) and the popup closing.
 - The current video, its cue list (content-caption-cues), and the caption text on screen.
-- The player's controls being shown or hidden (its own class, such as `ytp-autohide` or `jw-flag-user-inactive`), pointer movement over the player, fullscreen changes, and the `[`, `]` and `\` keys while the pointer is over it.
+- The player's controls being shown or hidden (its own class, such as `ytp-autohide` or `jw-flag-user-inactive`), pointer movement over the player (which shows the bar for a few seconds on any player), fullscreen changes, and the `[`, `]` and `\` keys while the pointer is over it.
 - The background's Explain answers and whether a Supporter account is connected.
 
 Outputs:
@@ -195,10 +195,11 @@ function buildCaptionTools() {
   return { root, replay, previous, next, explain, words };
 }
 
-// The bar shows and hides with the player's own controls: players mark the
-// moment their controls fade (classes below), so the bar appears whenever the
-// control bar does (pointer moves, paused, after fullscreen changes). Players
-// not listed show it for a few seconds after the pointer moves.
+// The bar shows with the player's own controls: players mark the moment their
+// controls fade (classes below), so the bar appears whenever the control bar
+// does (paused, after fullscreen changes). It also shows for a few seconds after
+// the pointer moves over the player, for players not listed and for sites that
+// draw their own controls over a listed player (whose state then never changes).
 const CAPTION_PLAYER_STATE_BOXES = '.html5-video-player, .jwplayer, .video-js, .plyr, .art-video-player, .dplayer';
 const CAPTION_CONTROLS_HIDDEN = '.ytp-autohide, .jw-flag-user-inactive, .vjs-user-inactive, .plyr--hide-controls, .art-hide-cursor, .dplayer-hide-controller';
 let captionToolsPlayer = null;
@@ -243,14 +244,11 @@ function updateCaptionTools({ pointer = false } = {}) {
   const player = followCaptionToolsPlayer();
   const busy = captionTools.root.matches(':hover, :focus-within') || Boolean(captionPanel?.isConnected);
   clearTimeout(captionToolsTimer);
-  let shown;
-  if (player) {
-    shown = busy || !player.matches(CAPTION_CONTROLS_HIDDEN);
-  } else {
-    if (pointer) captionPointerAt = Date.now();
-    shown = busy || Date.now() - captionPointerAt < CAPTION_TOOLS_IDLE_MS;
-    if (shown) captionToolsTimer = setTimeout(() => updateCaptionTools(), CAPTION_TOOLS_IDLE_MS);
-  }
+  if (pointer) captionPointerAt = Date.now();
+  const pointerRecent = Date.now() - captionPointerAt < CAPTION_TOOLS_IDLE_MS;
+  const shown = busy || pointerRecent || Boolean(player && !player.matches(CAPTION_CONTROLS_HIDDEN));
+  // Hide again once the pointer rests (the player's own state decides after that).
+  if (pointerRecent) captionToolsTimer = setTimeout(() => updateCaptionTools(), CAPTION_TOOLS_IDLE_MS);
   captionTools.root.dataset.shown = shown ? 'true' : 'false';
 }
 

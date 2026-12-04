@@ -3,7 +3,7 @@ Module: content-tooltip
 Purpose: Manage the instrument-styled dictionary tooltip, lazy enrichment, word interactions, reporting, My Words capture with the Learning / Known switch (tapping the selected state again hides the word) and the "Review first" button, both in the popup footer, Study mode reveals, and learning/known word marks on pages.
 
 Inputs:
-- Pointer/selection events, wrapper metadata, reading-aware background lookup/audio responses, and the shared lazy-state coordinator.
+- Pointer/selection events (a click's composed path, so words inside open shadow roots open the popup too), wrapper metadata, reading-aware background lookup/audio responses, and the shared lazy-state coordinator.
 - Shown readings follow the furigana type (hiragana, katakana, romaji); word audio, the browser voice, and sentence readings use kana: the hiragana lookup reading, or the shown reading in hiragana.
 - Word states from the background store, word storage changes, and My Words display settings (Study mode, hidden readings on known words).
 - The shared i18n catalog and content-ui language and theme helper for extension-owned surfaces.
@@ -183,7 +183,9 @@ function handleDictionaryClick(event) {
     return;
   }
 
-  if (event.target.closest('#tsukeru-word-tooltip')) {
+  // A word inside a page component's shadow root: event.target is the component, the path starts at the word.
+  const origin = composedEventTarget(event);
+  if (origin.closest('#tsukeru-word-tooltip')) {
     return;
   }
 
@@ -191,13 +193,13 @@ function handleDictionaryClick(event) {
   const selection = document.getSelection?.();
   if (selection && !selection.isCollapsed && selection.toString().trim()) return;
 
-  const targetEl = resolveAnalysisWordElement(event.target);
+  const targetEl = resolveAnalysisWordElement(origin);
   if (!targetEl) {
     hideDefinitionTooltip();
     return;
   }
 
-  if (event.target.closest('.alt-indicator')) return;
+  if (origin.closest('.alt-indicator')) return;
 
   const wordInfo = extractWordInfo(targetEl);
   if (!wordInfo.word) return;
@@ -206,7 +208,7 @@ function handleDictionaryClick(event) {
 
   // Links stay usable: a modifier click or Enter is left to the browser, and
   // clicking a link again while a word in it has the popup open follows it.
-  const link = event.target.closest('a[href]');
+  const link = origin.closest('a[href]');
   if (link && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.detail === 0)) return;
   if (link && isTooltipOpenInside(link)) {
     hideDefinitionTooltip();
@@ -221,6 +223,13 @@ function handleDictionaryClick(event) {
     return;
   }
   showDefinitionTooltip(targetEl, wordInfo, { x: event.clientX, y: event.clientY }, { trusted: event.isTrusted });
+}
+
+/** The element a click started on, also inside an open shadow root (where event.target is the root's host). */
+function composedEventTarget(event) {
+  const first = event.composedPath?.()[0];
+  const node = first && typeof first.nodeType === 'number' ? first : event.target;
+  return node?.nodeType === 3 ? node.parentElement || event.target : node || event.target;
 }
 
 function isTooltipOpenInside(element) {

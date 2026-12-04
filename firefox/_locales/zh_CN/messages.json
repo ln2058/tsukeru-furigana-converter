@@ -279,6 +279,9 @@
   "notice_label_limit": {
     "message": "限制"
   },
+  "notice_label_tip": {
+    "message": "提示"
+  },
   "report_modal_title": {
     "message": "反馈读音错误"
   },
@@ -1332,6 +1335,9 @@
   },
   "caption_styled_hint": {
     "message": "此播放器将样式字幕显示为图片。要显示注音，请在播放器中关闭样式（ASS）字幕。"
+  },
+  "caption_tip_track_off": {
+    "message": "此视频有日语字幕。在播放器中打开日语字幕（CC），字幕上就会显示注音。"
   },
   "caption_tools_label": {
     "message": "Tsukeru 字幕工具"

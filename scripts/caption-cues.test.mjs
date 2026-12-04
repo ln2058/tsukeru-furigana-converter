@@ -79,7 +79,7 @@ function load(browserName) {
   };
   sandbox.window = sandbox;
   vm.runInNewContext(`${source}
-globalThis.api = { parseYoutubeJson3, parseWebVtt, parseTtml, captionPieceKey, setCaptionCueTrack, captionPiecesAhead, onPageCaptionsMessage, storeCaptionPiece, self: window, get track() { return captionCueTrack; } };`, sandbox);
+globalThis.api = { parseYoutubeJson3, parseWebVtt, parseTtml, captionPieceKey, setCaptionCueTrack, captionPiecesAhead, onPageCaptionsMessage, storeCaptionPiece, youtubeCaptionTracks, self: window, get track() { return captionCueTrack; } };`, sandbox);
   return { api: sandbox.api, sent, sandbox };
 }
 
@@ -209,13 +209,18 @@ English only`;
     assert.doesNotMatch(background.match(/async function startFrameCaptions[\s\S]*?\n}\r?\n/)[0], /executeScript|insertCSS/);
     const main = readFileSync(new URL(`../${browserName}/js/content-main.js`, import.meta.url), 'utf8');
     assert.match(main, /if \(window\.top !== window\) return handleFrameCaptionMessage\(request, sendResponse\);/, 'a frame routes the tab\'s messages to frame mode');
-    // A frame answers only the background's request for the video's words, never the popup's own.
+    // A frame answers only the background's requests for the video's words and caption tip, never the popup's own.
     const captions = readFileSync(new URL(`../${browserName}/js/content-captions.js`, import.meta.url), 'utf8');
     const frameHandler = captions.match(/function handleFrameCaptionMessage[\s\S]*?\n}\r?\n/)[0];
-    assert.equal((frameHandler.match(/return true;/g) || []).length, 1);
+    assert.equal((frameHandler.match(/return true;/g) || []).length, 2);
     assert.match(frameHandler, /request\?\.action === 'getVideoWords' && request\.frameVideoWords === true/);
+    assert.match(frameHandler, /request\?\.action === 'getCaptionHint' && request\.frameCaptionHint === true/);
     assert.match(background, /action: 'getVideoWords', frameVideoWords: true \}, \{ frameId \}/);
-    assert.match(background.match(/if \(message\?\.action === 'frameVideoWords'\) \{[\s\S]*?\n  \}/)[0], /sender\.frameId !== 0/, 'only the top page asks');
+    assert.match(background, /action: 'getCaptionHint', frameCaptionHint: true \}, \{ frameId \}/);
+    for (const action of ['frameVideoWords', 'frameCaptionHint']) {
+      const handler = background.match(new RegExp(`if \\(message\\?\\.action === '${action}'\\) \\{[\\s\\S]*?\\n  \\}`))[0];
+      assert.match(handler, /sender\.frameId !== 0/, 'only the top page asks');
+    }
   });
 }
 
@@ -283,5 +288,130 @@ for (const browserName of ['chrome', 'firefox']) {
     // A long page (YouTube) once returned straight after starting page processing.
     assert.doesNotMatch(apply, /startLongPageProcessing\(settings\);\s*return;/);
     assert.ok((apply.match(/startVideoCaptions\(settings\)/g) || []).length >= 4);
+  });
+}
+
+// Wider caption support (4.8.6): YouTube's track list from the page, subtitle files by their content,
+// an unknown player's caption box by its place, and what a watched video's captions looked like.
+const pickFrom = (source, name) => source.slice(source.indexOf(name), source.indexOf('\n}\n', source.indexOf(name)) + 3);
+
+for (const browserName of ['chrome', 'firefox']) {
+  test(`${browserName} YouTube's track list is believed only for the video on screen, and only as languages`, () => {
+    const { api } = load(browserName);
+    const message = (data) => api.onPageCaptionsMessage({ source: api.self, origin: 'https://www.youtube.com', data });
+    assert.equal(api.youtubeCaptionTracks(), null, 'unknown until the page says');
+    message({ source: 'tsukeru-page-captions', kind: 'youtube-tracks', track: { video: 'another' }, body: '[{"lang":"ja"}]' });
+    assert.equal(api.youtubeCaptionTracks(), null, 'another video');
+    message({ source: 'tsukeru-page-captions', kind: 'youtube-tracks', track: { video: 'CBPJaMCuKow' }, body: 'not json' });
+    assert.equal(api.youtubeCaptionTracks(), null);
+    message({ source: 'tsukeru-page-captions', kind: 'youtube-tracks', track: { video: 'CBPJaMCuKow' }, body: '[{"lang":"en"},{"lang":"en","auto":true}]' });
+    assert.deepEqual(plain(api.youtubeCaptionTracks()), { video: 'CBPJaMCuKow', any: true, japanese: false });
+    message({ source: 'tsukeru-page-captions', kind: 'youtube-tracks', track: { video: 'CBPJaMCuKow' }, body: '[{"lang":"en"},{"lang":"ja","auto":true}]' });
+    assert.equal(api.youtubeCaptionTracks().japanese, true);
+    assert.equal(api.track, null, 'a track list is not a subtitle file');
+    const page = readFileSync(new URL(`../${browserName}/js/page-captions.js`, import.meta.url), 'utf8');
+    assert.match(page, /lang: String\(track\?\.languageCode \|\| ''\)\.slice\(0, 16\),\s*auto: track\?\.kind === 'asr',/, 'only languages leave the page script');
+  });
+
+  test(`${browserName} a subtitle file is read by its content: WebVTT, SRT or TTML`, () => {
+    const { sandbox } = load(browserName);
+    const layer = readFileSync(new URL(`../${browserName}/js/content-caption-layer.js`, import.meta.url), 'utf8');
+    vm.runInContext(`${layer.match(/const CAPTION_SUBTITLE_FILE_RE[^\n]*\n/)[0]}${layer.match(/const CAPTION_SRT_RE[^\n]*\n/)[0]}${pickFrom(layer, 'function parseSubtitleFile')}
+globalThis.files = { parseSubtitleFile, re: CAPTION_SUBTITLE_FILE_RE };`, sandbox);
+    const { parseSubtitleFile, re } = sandbox.files;
+    const srt = '1\r\n00:00:01,000 --> 00:00:03,500\r\n今日は<i>いい</i>天気\r\n\r\n2\r\n00:00:04,000 --> 00:00:05,000\r\nHello\r\n';
+    assert.deepEqual(plain(parseSubtitleFile(srt).map((cue) => [cue.start, cue.end, cue.text])), [[1, 3.5, '今日はいい天気']]);
+    assert.equal(parseSubtitleFile('WEBVTT\n\n00:01.000 --> 00:02.000\n雨です\n').length, 1);
+    assert.equal(parseSubtitleFile(TTML).length, 2);
+    assert.equal(parseSubtitleFile('{"events":[]}').length, 0, 'anything else is not read');
+    assert.equal(parseSubtitleFile('<html><body>今日は</body></html>').length, 0);
+    for (const url of ['https://cdn.example/subs/ja.vtt', 'https://cdn.example/a.srt?x=1', 'https://cdn.example/b.ttml', 'https://cdn.example/c.dfxp', 'https://cdn.example/d.webvtt']) {
+      assert.ok(re.test(url), url);
+    }
+    for (const url of ['http://cdn.example/a.vtt', 'https://cdn.example/a.srt.js', 'https://cdn.example/vtt/index.html', 'https://cdn.example/a.xml']) {
+      assert.ok(!re.test(url), url);
+    }
+  });
+
+  test(`${browserName} an unknown player's caption box is one over the video's lower middle, not a comment stream`, () => {
+    const layer = readFileSync(new URL(`../${browserName}/js/content-caption-layer.js`, import.meta.url), 'utf8');
+    const sandbox = { JAPANESE_CHAR_RE: /[぀-ヿ㐀-鿿]/ };
+    vm.runInNewContext(`${layer.match(/const CAPTION_OVERLAY_MAX_SIBLINGS[^\n]*\n/)[0]}
+function captionHasJapanese(text) { return JAPANESE_CHAR_RE.test(String(text || '')); }
+${pickFrom(layer, 'function captionOverlayPlaced')}${pickFrom(layer, 'function captionOverlayCrowded')}
+globalThis.overlay = { captionOverlayPlaced, captionOverlayCrowded };`, sandbox);
+    const { captionOverlayPlaced, captionOverlayCrowded } = sandbox.overlay;
+    const video = { top: 100, bottom: 460, left: 0, width: 640, height: 360 };
+    const box = (left, top, width = 200, height = 30) => ({ left, top, width, height });
+    assert.equal(captionOverlayPlaced(box(220, 400), video), true, 'bottom middle');
+    assert.equal(captionOverlayPlaced(box(220, 120), video), false, 'top of the video (a title)');
+    assert.equal(captionOverlayPlaced(box(10, 400), video), false, 'a corner (a channel name or clock)');
+    assert.equal(captionOverlayPlaced(box(220, 480), video), false, 'under the video');
+    assert.equal(captionOverlayPlaced(box(220, 400, 0, 0), video), false, 'hidden');
+    const parent = (count) => ({ children: Array.from({ length: count }, () => ({ textContent: 'すごい' })) });
+    const line = (siblings) => ({ parentElement: parent(siblings) });
+    assert.equal(captionOverlayCrowded(line(2)), false, 'two caption lines');
+    assert.equal(captionOverlayCrowded(line(12)), true, 'a comment stream');
+  });
+
+  test(`${browserName} a watched video's captions: found, turned off, not Japanese, pictures, or none`, () => {
+    const source = readFileSync(new URL(`../${browserName}/js/content-captions.js`, import.meta.url), 'utf8');
+    const state = { shown: false, styled: false, site: 'other', youtube: null };
+    const sandbox = {
+      state,
+      captionRecentlyShown: () => state.shown,
+      captionContainerHasJapanese: () => false,
+      captionStyledCanvas: () => state.styled,
+      youtubeCaptionTracks: () => state.youtube,
+      isJapaneseTrack: (track) => track.language === 'ja',
+      isNetflixPage: () => false,
+      captionLayers: new Map(),
+      captionCueTrack: null,
+      currentYoutubeVideoId: () => 'abc',
+      document: { visibilityState: 'visible', pictureInPictureElement: null, querySelectorAll: () => state.videos },
+    };
+    vm.runInNewContext(`${source.match(/const CAPTION_WATCH_MIN_WIDTH[^\n]*\n/)[0]}${source.match(/const CAPTION_WATCH_MIN_HEIGHT[^\n]*\n/)[0]}
+${source.slice(source.indexOf('const CAPTION_PLAYER_KINDS'), source.indexOf('];', source.indexOf('const CAPTION_PLAYER_KINDS')) + 3)}
+let captionFoundVia = '';
+Object.defineProperty(globalThis, 'currentSite', { get: () => state.site });
+${pickFrom(source, 'function captionWatchedVideo')}${pickFrom(source, 'function captionPlayerKind')}${pickFrom(source, 'function captionVideoTracks')}${pickFrom(source, 'function captionJapaneseChosen')}${pickFrom(source, 'function captionVideoOutcome')}
+globalThis.watch = { captionWatchedVideo, captionPlayerKind, captionVideoOutcome, setVia: (via) => { captionFoundVia = via; } };`, sandbox);
+    const { captionWatchedVideo, captionPlayerKind, captionVideoOutcome, setVia } = sandbox.watch;
+    const video = (tracks = [], closest = () => null) => ({ textTracks: tracks, closest });
+    assert.equal(captionVideoOutcome(video([{ kind: 'subtitles', language: 'ja' }])), 'track_off');
+    assert.equal(captionVideoOutcome(video([{ kind: 'subtitles', language: 'en' }, { kind: 'metadata', language: 'ja' }])), 'no_japanese');
+    assert.equal(captionVideoOutcome(video()), 'none');
+    state.styled = true;
+    assert.equal(captionVideoOutcome(video([{ kind: 'subtitles', language: 'ja' }])), 'styled');
+    state.shown = true;
+    assert.equal(captionVideoOutcome(video()), 'found');
+    setVia('overlay');
+    assert.equal(captionVideoOutcome(video()), 'found_overlay');
+    setVia('');
+    state.shown = false; state.styled = false; state.site = 'youtube';
+    assert.equal(captionVideoOutcome(video()), 'none', "YouTube's list not known yet");
+    state.youtube = { any: true, japanese: true };
+    assert.equal(captionVideoOutcome(video()), 'track_off');
+    sandbox.captionCueTrack = { key: 'youtube:abc:ja:manual', source: 'youtube', cues: [{}] };
+    assert.equal(captionVideoOutcome(video()), 'found', 'Japanese chosen, though no line has shown yet: no tip');
+    sandbox.captionCueTrack = { key: 'youtube:old:ja:manual', source: 'youtube', cues: [{}] };
+    assert.equal(captionVideoOutcome(video()), 'track_off', "the previous video's file does not count");
+    sandbox.captionCueTrack = null;
+    const layered = video();
+    sandbox.captionLayers.set(layered, {});
+    assert.equal(captionVideoOutcome(layered), 'found', 'a Japanese track shown in the layer');
+    assert.equal(captionPlayerKind(video()), 'youtube');
+    state.site = 'other';
+    assert.equal(captionPlayerKind(video([], (selector) => (selector === '.jwplayer' ? {} : null))), 'jwplayer');
+    assert.equal(captionPlayerKind(video()), 'html5');
+
+    const playing = (extra) => ({ paused: false, ended: false, readyState: 4, muted: false, volume: 1, getBoundingClientRect: () => ({ width: 640, height: 360 }), ...extra });
+    state.videos = [playing({ muted: true }), playing({ getBoundingClientRect: () => ({ width: 160, height: 90 }) }), playing({ paused: true })];
+    assert.equal(captionWatchedVideo(), null, 'muted, small or paused videos are not watched');
+    const watched = playing();
+    state.videos.push(watched);
+    assert.equal(captionWatchedVideo(), watched);
+    sandbox.document.visibilityState = 'hidden';
+    assert.equal(captionWatchedVideo(), null, 'a hidden tab');
   });
 }

@@ -348,7 +348,7 @@ for (const browser of ['chrome', 'firefox']) {
       location: { hash: '#settings', pathname: '/popup.html' },
       history: { replaceState() {} },
       applyI18nToPopupDom() { translated = true; assert.equal(root.lang, 'ko'); },
-      initLocaleSelect() {}, initThemeToggle() {}, closeReportModal() {},
+      initLocaleSelect() {}, initThemeToggle() {}, closeReportModal() {}, showCaptionTip: async () => {},
       initSettingsForm() {}, initMyWordsTab() {}, initPageTab() {}, initLevelAsk() {},
       loadMyWords() { assert.fail('Settings reload should not load My Words'); },
       requestPageWordsRefresh() { assert.fail('Settings reload should not open This page'); },

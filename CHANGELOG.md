@@ -1,5 +1,24 @@
 # Changelog
 
+## 4.8.6 — 2026-12-04
+
+### Added
+
+- **Furigana on captions in more video players**: on a site whose player Tsukeru does not know, it now looks for the player's caption box over the video while you watch, and shows its Japanese lines with furigana once it has seen two of them in the same place. Subtitle files a player loads as SRT or TTML (as well as WebVTT) are now read too, so upcoming lines get furigana before they show.
+- **Furigana inside page components**: text in web components (open shadow roots), such as Bilibili's comment section, now gets furigana too, with the same look, Study mode, level filter and known words as the rest of the page. Click a word there to open the dictionary. Text near the screen is done first; the rest when you scroll to it.
+- **Caption tip**: when you open the popup on a video that has Japanese captions turned off, a short tip says how to turn them on. It shows only until you close it once, or until Tsukeru has found Japanese captions for you.
+
+### Changed
+
+- The anonymous caption counts now count a video only when you watch it (playing with sound, large enough and visible, for 5 seconds), not muted previews or small autoplay clips. They also say which kind of video player a watched video played in, and whether its captions were found, turned off, not in Japanese, drawn as pictures, or absent; never the page address.
+
+### Fixed
+
+- Video titles and other short text in a box of fixed height (such as titles on YouTube and Bilibili) no longer lose their last line when furigana is added: the box gets room for the readings and still shows the same number of lines.
+- Caption words can be clicked in video players that lay their own controls over the video (such as TVer's and Bilibili's): the caption layer now sits above the player's overlays.
+- The caption tools bar shows when you move the pointer over any video player, also in fullscreen on sites that draw their own controls.
+- Bilibili's flowing comments (danmaku) no longer disappear with furigana on. Japanese comments get furigana; Chinese ones and the player's own labels are left alone. Captions in players still get furigana.
+
 ## 4.8.5 — 2026-11-27
 
 ### Changed

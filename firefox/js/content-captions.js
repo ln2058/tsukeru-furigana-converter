@@ -1,22 +1,25 @@
 /*
 Module: content-captions
-Purpose: Keep video caption furigana within the daily allowance: remember what the background allows, count playback while Japanese captions are being processed, and show the player's limit card and the "minutes left" note. Also starts every caption path when furigana is turned on, and runs an embedded frame (a video player on another site) in captions-only mode.
+Purpose: Keep video caption furigana within the daily allowance: remember what the background allows, count playback while Japanese captions are being processed, and show the player's limit card and the "minutes left" note. Also starts every caption path when furigana is turned on, runs an embedded frame (a video player on another site) in captions-only mode, notes what a watched video's captions looked like for the usage counters, and answers the popup's caption tip (Japanese captions available but turned off).
 
 Inputs:
 - The background's allowance answers (`captionAllowance`, `captionTick`, and `caption_limit` refusals of caption text).
 - Media events from the page's videos (playing, pause, ended), the page's visibility, picture-in-picture and fullscreen state.
 - The caption container the caption code is watching (`videoCaptionContainer`) or Tsukeru's caption layer, and whether furigana is on (`isFuriganaActive`).
-- In an embedded frame, the tab's Apply, Clear, `captionConnected`, `updateAppearance` and `updateLevel` messages (never answered), and the background's request for the video's words (answered).
+- In an embedded frame, the tab's Apply, Clear, `captionConnected`, `updateAppearance` and `updateLevel` messages (never answered), and the background's requests for the video's words and caption tip (answered).
+- The watched video's player box, text tracks, YouTube's caption track list (content-caption-cues) and a styled-subtitle canvas (content-caption-layer).
 - `captionAllowance`, `tsukeruSupporter` and `captionNotices` changes in local storage, and the background's `captionConnected` message.
 
 Outputs:
 - `captionGateOpen()` for the caption code, `noteCaptionText()` and `noteCaptionRefused()` from it.
 - One limit card and one short note inside the video player (or its fullscreen element).
 - `captionTick` and `captionSignIn` messages to the background (Supporters' playback ticks too: the background counts them only for the anonymous daily caption counter).
-- `captionStat` messages for the anonymous usage counters, once per page each: `played` when a video plays with furigana on, `found` when Japanese captions were found; and `noteTsukeruPrompt` when the limit card is shown.
+- `captionStat` messages for the anonymous usage counters, once per page each: `played` when a watched video (playing with sound, at least 200×120 and visible) has played 5 seconds with furigana on, `found` when Japanese captions were found; and `noteTsukeruPrompt` when the limit card is shown.
+- `captionVideo` messages for the usage counters, per video: the player (a fixed name) and what its captions looked like after 30 seconds of watching (`track_off`, `no_japanese`, `styled`, `none`), and `found` or `found_overlay` once Japanese captions are found.
+- `captionHintSoon()`: `track_off` when a started video has a Japanese track that is turned off, for the popup's tip.
 
 Side Effects:
-- Adds capture listeners for media play/pause/ended on the document, and one five-second timer only while a video plays.
+- Adds capture listeners for media play/pause/ended on the document, one five-second timer only while a video plays with Japanese captions, and one one-second watch timer while a video plays with furigana on, until its captions' outcome is known (it also drives content-caption-layer's bounded search for an unknown player's caption box).
 - Writes `captionNotices` (the local day the card was closed and the note shown) to local storage.
 
 Failure Modes:
@@ -26,7 +29,8 @@ Failure Modes:
 Security Notes:
 - Buttons act only on trusted (user) clicks; the page cannot press them.
 - Card text comes from the extension's catalog and is set as text; the only links are fixed EZFurigana addresses.
-- Ticks carry only a number of milliseconds and `captionStat` only a fixed result; no caption text or address leaves the page through this module (the background takes the site from the frame address the browser reports).
+- Ticks carry only a number of milliseconds, `captionStat` only a fixed result and `captionVideo` only a fixed player name and outcome; no caption text or address leaves the page through this module (the background takes the site from the frame address the browser reports).
+- YouTube's track list comes from the page (untrusted); it only chooses between the tip and counter values above.
 */
 
 const CAPTION_TICK_MS = 5000;
@@ -52,6 +56,39 @@ let captionNoteTimer = 0;
 let captionNotices = null;
 let captionBindingsReady = false;
 const captionStatsNoted = new Set();
+
+// A watched video: played long enough with sound, large enough to be read, and visible.
+const CAPTION_WATCH_TICK_MS = 1000;
+const CAPTION_WATCH_PLAYED_MS = 5000;
+const CAPTION_WATCH_OUTCOME_MS = 30000;
+const CAPTION_WATCH_MIN_WIDTH = 200;
+const CAPTION_WATCH_MIN_HEIGHT = 120;
+// A video started this far in counts as started, for the popup's tip.
+const CAPTION_HINT_MIN_TIME_S = 3;
+// The player a video plays in, for the usage counters (fixed names; see bg-stats CAPTION_PLAYERS).
+const CAPTION_PLAYER_KINDS = [
+  ['youtube', '#movie_player, .html5-video-player'],
+  ['netflix', '.watch-video'],
+  ['bilibili', '.bpx-player-container, .bilibili-player, #bilibili-player'],
+  ['jwplayer', '.jwplayer'],
+  ['videojs', '.video-js'],
+  ['plyr', '.plyr'],
+  ['artplayer', '.art-video-player'],
+  ['dplayer', '.dplayer'],
+  ['shaka', '.shaka-video-container'],
+  ['mediaelement', '.mejs__container'],
+  ['flowplayer', '.flowplayer'],
+];
+
+// The watched video's state: its key (source), playing time, and which outcomes were sent for it.
+let captionWatchTimer = 0;
+let captionWatchLastAt = 0;
+let captionWatchKey = '';
+let captionWatchMs = 0;
+let captionOutcomeSent = false;
+let captionFoundSent = false;
+// 'overlay' once content-caption-layer found the caption box of a player Tsukeru does not know.
+let captionFoundVia = '';
 
 function captionToday() {
   const date = new Date();
@@ -113,7 +150,10 @@ function noteCaptionStat(result) {
 /** The caption code found Japanese caption text on screen. */
 function noteCaptionText() {
   captionLastTextAt = Date.now();
+  // Japanese captions on screen: the video is being watched, whatever its sound.
+  noteCaptionStat('played');
   noteCaptionStat('found');
+  noteCaptionFound();
   bindCaptionAllowance();
   if (captionAllowanceKnown === null) refreshCaptionAllowance();
   if (!captionAllowanceOpen()) showCaptionLimitCard();
@@ -185,11 +225,154 @@ function captionTick() {
 function onCaptionMediaEvent(event) {
   if (!(event.target instanceof HTMLVideoElement)) return;
   if (event.type === 'playing') {
-    if (isFuriganaActive) noteCaptionStat('played');
+    if (isFuriganaActive) startCaptionWatch();
     if (isFuriganaActive && captionRecentlyShown()) startCaptionTicks();
   } else if (!captionPlayingVideo()) {
     stopCaptionTicks();
   }
+}
+
+// ── A watched video: the usage counters and the popup's caption tip ─────────
+
+/**
+ * A video playing with sound, large enough to read captions on, in a visible page (or picture-in-picture).
+ * With `sound: false`, a muted one too (for finding an unknown player's caption box).
+ */
+function captionWatchedVideo({ sound = true } = {}) {
+  if (document.visibilityState !== 'visible' && !document.pictureInPictureElement) return null;
+  for (const video of document.querySelectorAll('video')) {
+    if (video.paused || video.ended || video.readyState <= 2) continue;
+    if (sound && (video.muted || video.volume === 0)) continue;
+    const rect = video.getBoundingClientRect();
+    if (rect.width >= CAPTION_WATCH_MIN_WIDTH && rect.height >= CAPTION_WATCH_MIN_HEIGHT) return video;
+  }
+  return null;
+}
+
+/** The fixed name of the player a video plays in. */
+function captionPlayerKind(video) {
+  for (const [kind, selector] of CAPTION_PLAYER_KINDS) {
+    if (video?.closest?.(selector)) return kind;
+  }
+  if (currentSite === 'youtube') return 'youtube';
+  if (isNetflixPage()) return 'netflix';
+  return 'html5';
+}
+
+/** Whether a video has caption tracks, and a Japanese one; null while unknown (YouTube's list not seen yet). */
+function captionVideoTracks(video) {
+  if (currentSite === 'youtube') return youtubeCaptionTracks();
+  const tracks = Array.from(video?.textTracks || []).filter((track) => ['subtitles', 'captions'].includes(track.kind));
+  return { any: tracks.length > 0, japanese: tracks.some((track) => isJapaneseTrack(track)) };
+}
+
+/**
+ * Japanese captions are chosen though no line may show yet (a quiet start): the caption layer
+ * shows a Japanese track for this video, or this video's Japanese subtitle file arrived.
+ */
+function captionJapaneseChosen(video) {
+  if (captionLayers.has(video)) return true;
+  if (!captionCueTrack?.cues?.length) return false;
+  if (captionCueTrack.source === 'youtube') return captionCueTrack.key.startsWith(`youtube:${currentYoutubeVideoId()}:`);
+  return true;
+}
+
+/** What a video's captions look like now. */
+function captionVideoOutcome(video) {
+  if (captionRecentlyShown() || captionContainerHasJapanese() || captionJapaneseChosen(video)) {
+    return captionFoundVia === 'overlay' ? 'found_overlay' : 'found';
+  }
+  if (captionStyledCanvas(video)) return 'styled';
+  const tracks = captionVideoTracks(video);
+  if (tracks?.japanese) return 'track_off';
+  if (tracks?.any) return 'no_japanese';
+  return 'none';
+}
+
+function sendCaptionVideo(video, outcome) {
+  askCaptionBackground({ action: 'captionVideo', player: captionPlayerKind(video), outcome });
+}
+
+/** A different video (its source changed, as YouTube's does between videos) starts its counts over. */
+function captionWatchFor(video) {
+  const key = video?.currentSrc || video?.src || location.href;
+  if (key === captionWatchKey) return;
+  captionWatchKey = key;
+  captionWatchMs = 0;
+  captionOutcomeSent = false;
+  captionFoundSent = false;
+  captionFoundVia = '';
+}
+
+/** Japanese captions were found: note it once per video, with the player. */
+function noteCaptionFound() {
+  const video = captionPlayingVideo() || document.querySelector('video');
+  if (!video) return;
+  captionWatchFor(video);
+  if (captionFoundSent) return;
+  captionFoundSent = true;
+  captionOutcomeSent = true;
+  sendCaptionVideo(video, captionFoundVia === 'overlay' ? 'found_overlay' : 'found');
+}
+
+/** A video plays with furigana on: watch it until its captions' outcome is known. */
+function startCaptionWatch() {
+  if (captionWatchTimer || !isFuriganaActive) return;
+  requestYoutubeCaptionTracks();
+  captionWatchLastAt = Date.now();
+  captionWatchTimer = setInterval(captionWatchTick, CAPTION_WATCH_TICK_MS);
+}
+
+function stopCaptionWatch() {
+  if (captionWatchTimer) clearInterval(captionWatchTimer);
+  captionWatchTimer = 0;
+}
+
+function captionWatchTick() {
+  const now = Date.now();
+  const elapsed = Math.min(now - captionWatchLastAt, 2 * CAPTION_WATCH_TICK_MS);
+  captionWatchLastAt = now;
+  if (!isFuriganaActive || !captionPlayingVideo()) {
+    stopCaptionWatch();
+    return;
+  }
+  // A player Tsukeru does not know: look for its caption box over the video (bounded in content-caption-layer),
+  // also while the video is muted (sites often start it muted); the counters need a watched video.
+  const visible = captionWatchedVideo({ sound: false });
+  const looking = Boolean(visible) && typeof scanCaptionOverlay === 'function' && scanCaptionOverlay(visible);
+  const video = captionWatchedVideo();
+  if (!video) return;
+  captionWatchFor(video);
+  captionWatchMs += elapsed;
+  if (captionWatchMs >= CAPTION_WATCH_PLAYED_MS) noteCaptionStat('played');
+  if (!captionOutcomeSent && captionWatchMs >= CAPTION_WATCH_OUTCOME_MS) {
+    captionOutcomeSent = true;
+    const outcome = captionVideoOutcome(video);
+    if (outcome === 'found' || outcome === 'found_overlay') captionFoundSent = true;
+    sendCaptionVideo(video, outcome);
+  }
+  if (captionOutcomeSent && !looking) stopCaptionWatch();
+}
+
+/** For the popup's tip: `track_off` when a started video has a Japanese track that is not showing. */
+function captionHint() {
+  if (!isFuriganaActive || captionRecentlyShown() || captionContainerHasJapanese()) return '';
+  for (const video of document.querySelectorAll('video')) {
+    if (video.ended || !(Number(video.currentTime) >= CAPTION_HINT_MIN_TIME_S)) continue;
+    const rect = video.getBoundingClientRect();
+    if (rect.width < CAPTION_WATCH_MIN_WIDTH || rect.height < CAPTION_WATCH_MIN_HEIGHT) continue;
+    return captionVideoOutcome(video) === 'track_off' ? 'track_off' : '';
+  }
+  return '';
+}
+
+/** The tip, after asking YouTube's page for its track list if it is not known yet. */
+async function captionHintSoon() {
+  if (currentSite === 'youtube' && !youtubeCaptionTracks()) {
+    requestYoutubeCaptionTracks();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  return captionHint();
 }
 
 // ── Player surfaces: the limit card and the minutes-left note ────────────────
@@ -198,6 +381,9 @@ function captionPlayerHost() {
   const video = captionPlayingVideo() || document.querySelector('video');
   const fullscreen = document.fullscreenElement;
   if (fullscreen && (!video || fullscreen.contains(video))) return fullscreen;
+  // Where the caption layer shows its words (moved above the player's overlays if needed): the tools go with it.
+  const layerHost = document.querySelector(`.${CAPTION_LAYER_CLASS}`)?.parentElement;
+  if (layerHost && layerHost !== document.body && (!video || layerHost.contains(video))) return layerHost;
   for (const selector of CAPTION_PLAYER_SELECTORS) {
     const player = video?.closest?.(selector) || document.querySelector(selector);
     if (player) return player;
@@ -407,7 +593,7 @@ function startVideoCaptions(settings) {
   startVideoCaptionsObserver(settings);
   startCaptionLayers();
   attachNetflixLayer();
-  if (captionPlayingVideo()) noteCaptionStat('played');
+  if (captionPlayingVideo()) startCaptionWatch();
 }
 
 /**
@@ -491,6 +677,10 @@ function handleFrameCaptionMessage(request, sendResponse) {
     getVideoWords().then(sendResponse).catch(() => sendResponse({ available: false }));
     return true;
   }
+  else if (request?.action === 'getCaptionHint' && request.frameCaptionHint === true && typeof sendResponse === 'function') {
+    captionHintSoon().then((hint) => sendResponse({ hint })).catch(() => sendResponse({ hint: '' }));
+    return true;
+  }
   return false;
 }
 
@@ -498,6 +688,7 @@ function handleFrameCaptionMessage(request, sendResponse) {
 function stopCaptionAllowance() {
   removeCaptionTools();
   stopCaptionTicks();
+  stopCaptionWatch();
   removeCaptionCard();
   removeCaptionNote();
 }

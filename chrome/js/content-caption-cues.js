@@ -3,7 +3,7 @@ Module: content-caption-cues
 Purpose: Know a video's subtitle lines ahead of time and give them furigana before they show: read the subtitle file (YouTube's json3 or Netflix's TTML from page-captions, a WebVTT file a player loaded, or a video's text tracks), process the next few minutes in the background, and hand the stored results to the caption code when a line appears.
 
 Inputs:
-- `tsukeru-page-captions` window messages from page-captions (untrusted page data: shape and size are checked).
+- `tsukeru-page-captions` window messages from page-captions (untrusted page data: shape and size are checked), including YouTube's caption track languages.
 - WebVTT text and `TextTrack` cues from content-caption-layer (embedded players and `<track>` videos).
 - The playing video's time, seeks, and YouTube's page navigation.
 - Whether furigana is on, the caption settings, and the caption allowance (`captionGateOpen`).
@@ -12,6 +12,7 @@ Outputs:
 - `captionPieceHtml(text)`: processed HTML for a line already processed, or null.
 - `applyPrefetchedCaptionNodes(nodes)`: puts stored results onto caption text nodes and returns the nodes still to process live.
 - The current cue list (`captionCueTrack`) for the caption layer and the caption tools, and `captionCueTime(video)`, the video's time on the cue list's clock (Netflix's video clock can differ after an ad).
+- `youtubeCaptionTracks()`: whether the YouTube video on screen has caption tracks and a Japanese one, or null while unknown (asked of page-captions with `requestYoutubeCaptionTracks()`).
 
 Side Effects:
 - Sends caption text to the background (`processFurigana`, marked as caption text), a few minutes ahead of playback, in batches under the usual request size.
@@ -41,6 +42,8 @@ const CAPTION_MAX_BODY_CHARS = 4 * 1024 * 1024;
 // One video's subtitle lines: { key, source, cues: [{ start, end, text, lines, pieces }] }.
 var captionCueTrack = null;
 let captionPieceStore = new Map();
+// The YouTube video's caption tracks: { video, any, japanese } (page data; used only for the popup's tip and counters).
+let captionYoutubeTracks = null;
 let captionPieceSettings = '';
 let captionPrefetchBusy = false;
 let captionPrefetchPausedUntil = 0;
@@ -447,13 +450,40 @@ function onPageCaptionsMessage(event) {
   if (data.body.length > CAPTION_MAX_BODY_CHARS || !data.track || typeof data.track !== 'object') return;
   const video = typeof data.track.video === 'string' ? data.track.video.slice(0, 64) : '';
   const lang = typeof data.track.lang === 'string' ? data.track.lang.slice(0, 16) : '';
-  if (data.kind === 'youtube-json3' && currentSite === 'youtube') {
+  if (data.kind === 'youtube-tracks' && currentSite === 'youtube') {
+    noteYoutubeCaptionTracks(video, data.body);
+  } else if (data.kind === 'youtube-json3' && currentSite === 'youtube') {
     // Only the video on screen: YouTube also loads tracks for previews.
     if (video && video !== currentYoutubeVideoId()) return;
     setCaptionCueTrack(`youtube:${video}:${lang}:${data.track.auto === true ? 'auto' : 'manual'}`, 'youtube', parseYoutubeJson3(data.body));
   } else if (data.kind === 'netflix-ttml' && /(^|\.)netflix\.com$/.test(location.hostname)) {
     if (typeof startNetflixCaptions === 'function') startNetflixCaptions(`netflix:${video}`, parseTtml(data.body));
   }
+}
+
+function noteYoutubeCaptionTracks(video, body) {
+  if (!video || body.length > 8000) return;
+  let tracks;
+  try {
+    tracks = JSON.parse(body);
+  } catch (_) {
+    return;
+  }
+  if (!Array.isArray(tracks)) return;
+  const langs = tracks.slice(0, 60).map((track) => (typeof track?.lang === 'string' ? track.lang : ''));
+  captionYoutubeTracks = { video, any: langs.length > 0, japanese: langs.some((lang) => /^ja\b/i.test(lang)) };
+}
+
+/** The YouTube video on screen: { any, japanese } caption tracks, or null while unknown. */
+function youtubeCaptionTracks() {
+  if (currentSite !== 'youtube' || !captionYoutubeTracks) return null;
+  return captionYoutubeTracks.video === currentYoutubeVideoId() ? captionYoutubeTracks : null;
+}
+
+/** Ask page-captions for the YouTube video's track list (it may have played before this script listened). */
+function requestYoutubeCaptionTracks() {
+  if (currentSite !== 'youtube' || youtubeCaptionTracks()) return;
+  window.postMessage({ source: 'tsukeru-content-captions', kind: 'youtube-tracks-request' }, location.origin);
 }
 
 function onCaptionCueTime(event) {

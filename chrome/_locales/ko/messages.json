@@ -279,6 +279,9 @@
   "notice_label_limit": {
     "message": "한도"
   },
+  "notice_label_tip": {
+    "message": "팁"
+  },
   "report_modal_title": {
     "message": "잘못된 읽는 법 신고"
   },
@@ -1332,6 +1335,9 @@
   },
   "caption_styled_hint": {
     "message": "이 플레이어는 스타일 자막을 그림으로 표시합니다. 후리가나를 보려면 플레이어에서 스타일(ASS) 자막을 끄세요."
+  },
+  "caption_tip_track_off": {
+    "message": "이 동영상에는 일본어 자막이 있습니다. 플레이어에서 일본어 자막(CC)을 켜면 자막에 후리가나가 표시됩니다."
   },
   "caption_tools_label": {
     "message": "Tsukeru 자막 도구"

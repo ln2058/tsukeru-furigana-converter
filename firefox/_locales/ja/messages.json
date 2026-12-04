@@ -279,6 +279,9 @@
   "notice_label_limit": {
     "message": "制限"
   },
+  "notice_label_tip": {
+    "message": "ヒント"
+  },
   "report_modal_title": {
     "message": "読みの誤りを報告"
   },
@@ -1332,6 +1335,9 @@
   },
   "caption_styled_hint": {
     "message": "このプレーヤーはスタイル付き字幕を画像として表示しています。ふりがなを付けるには、プレーヤーでスタイル付き（ASS）字幕をオフにしてください。"
+  },
+  "caption_tip_track_off": {
+    "message": "この動画には日本語字幕があります。プレーヤーで日本語字幕（CC）をオンにすると、字幕にふりがなが付きます。"
   },
   "caption_tools_label": {
     "message": "Tsukeruの字幕ツール"

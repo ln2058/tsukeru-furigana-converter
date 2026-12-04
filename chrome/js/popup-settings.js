@@ -6,10 +6,11 @@ Inputs:
 - Settings controls (reading-type and popup-size segments, level chips, switches, ruby style toolbar) and theme-toggle events, system theme changes, active-tab info, stored sync settings (including UI language/theme and My Words display settings), and the popup theme cache.
 
 Outputs:
+- The popup's one-time caption tip (`showCaptionTip`): a notice when the tab's started video has Japanese captions turned off.
 - Updated settings in storage, popup theme and accessible toggle labels, apply/clear command messages, and live Study mode / known-reading updates to content scripts.
 
 Side Effects:
-- Reads/writes `chrome.storage.sync` (including the automatic-furigana site list) and the popup's localStorage language/theme cache; listens for preference changes and reloads after a language save.
+- Reads/writes `chrome.storage.sync` (including the automatic-furigana site list) and `captionTipDone` in `chrome.storage.local` (the caption tip was closed, or Japanese captions were found), and the popup's localStorage language/theme cache; listens for preference changes and reloads after a language save.
 - Injects content scripts/CSS in dependency order, mutates popup notices, Apply/Clear state, preview UI, and sends live level and appearance updates.
 
 Failure Modes:
@@ -212,17 +213,19 @@ let dismissedNoticeKind = '';
 export function showNotice(message, kind = 'error', { refresh = false } = {}) {
   const notice = document.getElementById('status');
   if (!notice) return;
-  const noticeKind = kind === 'limit' ? 'limit' : 'error';
+  const noticeKind = kind === 'limit' || kind === 'info' ? kind : 'error';
   // A closed countdown stays closed while it keeps ticking.
   if (refresh && dismissedNoticeKind === noticeKind) return;
   dismissedNoticeKind = '';
   const label = notice.querySelector('.popup-notice-label');
   const text = notice.querySelector('.popup-notice-message');
   if (label) {
-    label.textContent = noticeKind === 'limit'
-      ? t('notice_label_limit', undefined, 'Limit')
-      : t('notice_label_error', undefined, 'Error');
+    label.textContent = noticeKind === 'limit' ? t('notice_label_limit', undefined, 'Limit')
+      : noticeKind === 'info' ? t('notice_label_tip', undefined, 'Tip')
+        : t('notice_label_error', undefined, 'Error');
   }
+  // Only a tip shown once (showCaptionTip) remembers being closed.
+  delete notice.dataset.once;
   if (text) text.textContent = message;
   notice.dataset.status = noticeKind;
   notice.setAttribute('role', noticeKind === 'error' ? 'alert' : 'status');
@@ -235,6 +238,31 @@ export function hideNotice({ dismissed = false, kind = '' } = {}) {
   if (kind && notice.dataset.status !== kind) return;
   if (dismissed) dismissedNoticeKind = notice.dataset.status || '';
   notice.hidden = true;
+}
+
+// The caption tip shows until it is closed once, or until Japanese captions were found anywhere (set by the background).
+const CAPTION_TIP_DONE_KEY = 'captionTipDone';
+
+/**
+ * A quiet, one-time tip: the tab's started video has Japanese captions that are turned off.
+ * Checked when the popup opens and again after Apply, since it needs furigana to be on.
+ * Never replaces another notice, and is never shown again once closed.
+ */
+export async function showCaptionTip() {
+  try {
+    const stored = await chrome.storage.local.get(CAPTION_TIP_DONE_KEY);
+    if (stored?.[CAPTION_TIP_DONE_KEY]) return;
+    const tab = await getActiveTab();
+    if (!tab?.id || !/^https?:\/\//i.test(tab.url || '')) return;
+    const answer = await chrome.tabs.sendMessage(tab.id, { action: 'getCaptionHint' }, { frameId: 0 }).catch(() => null);
+    if (answer?.hint !== 'track_off') return;
+    const notice = document.getElementById('status');
+    if (!notice?.hidden) return;
+    showNotice(t('caption_tip_track_off', undefined, 'This video has Japanese captions. Turn on Japanese captions in the player (CC) to see furigana on them.'), 'info');
+    notice.dataset.once = CAPTION_TIP_DONE_KEY;
+  } catch (_) {
+    // No tip.
+  }
 }
 
 export function announce(message) {
@@ -876,6 +904,8 @@ export async function initSettingsForm() {
     await clearFuriganaFromPage();
   });
   document.getElementById('statusClose')?.addEventListener('click', () => {
+    const once = document.getElementById('status')?.dataset.once;
+    if (once === CAPTION_TIP_DONE_KEY) chrome.storage.local.set({ [CAPTION_TIP_DONE_KEY]: true }).catch(() => {});
     hideNotice({ dismissed: true });
     (applyBtn.disabled ? clearBtn : applyBtn).focus();
   });
@@ -922,6 +952,8 @@ export async function initSettingsForm() {
           : response.pending
             ? t('status_waiting_for_content', undefined, 'Waiting for page content...')
             : t('status_furigana_applied', undefined, 'Furigana applied'));
+        // Furigana is on now: the tab's video may have Japanese captions turned off.
+        void showCaptionTip();
       } else {
         const structuredFailure = response?.rateLimitType
           || response?.errorCode === 'service_unavailable'

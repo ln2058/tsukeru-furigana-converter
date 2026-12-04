@@ -746,6 +746,8 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .popup-notice { --notice-signal: var(--error); position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 10px; margin: 0 0 8px; padding: 5px 30px 7px 0; border-bottom: 1px solid var(--border-strong); color: var(--text); font-size: 11px; line-height: 1.45; animation: popup-notice-rise 140ms ease-out; }
 .popup-notice[hidden] { display: none; }
 .popup-notice[data-status="limit"] { --notice-signal: var(--warning); padding: 7px 32px 8px 10px; border: 1px solid color-mix(in srgb, var(--warning) 38%, var(--border)); border-radius: 3px; background: color-mix(in srgb, var(--warning) 7%, var(--surface)); }
+/* A quiet tip (the caption tip): a plain row with the accent's mark, never an alarm. */
+.popup-notice[data-status="info"] { --notice-signal: var(--blue-readable); }
 .popup-notice-label { flex: none; padding-left: 11px; background: linear-gradient(currentColor, currentColor) left center / 6px 6px no-repeat; color: var(--notice-signal); font-family: var(--mono); font-size: 9px; font-weight: 600; letter-spacing: .08em; line-height: 1.5; text-transform: uppercase; white-space: nowrap; }
 .popup-notice-message { flex: 1 1 14em; min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .popup-notice-close { position: absolute; top: 3px; right: 2px; display: grid; width: 24px; height: 24px; place-items: center; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--muted); font-size: 17px; line-height: 1; }

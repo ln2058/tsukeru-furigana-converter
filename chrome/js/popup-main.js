@@ -11,7 +11,7 @@ Outputs:
 
 Side Effects:
 - Mutates popup DOM state, shows the toggle shortcut the browser has set (`commands.getAll`), sets language-specific home/pricing/store-review links, requests coalesced page-word refreshes, and sends `reportReadingError` messages.
-- Starts the occasional store-review card (`popup-review`), the Japanese level question (`popup-level`), the Discover tab (`popup-discover`, loaded when first shown), and the occasional word game slip in My Words (`popup-kakurenbo`).
+- Starts the occasional store-review card (`popup-review`), the Japanese level question (`popup-level`), the Discover tab (`popup-discover`, loaded when first shown), and the occasional word game slip in My Words (`popup-kakurenbo`), and the one-time caption tip (`showCaptionTip` in `popup-settings`).
 
 Failure Modes:
 - Runtime messaging failures keep the modal open with localized error feedback; raw backend messages are not displayed.
@@ -28,6 +28,7 @@ import {
   initSettingsForm,
   initThemeToggle,
   initLocaleSelect,
+  showCaptionTip,
   t,
   userFacingError,
 } from './popup-settings.js';
@@ -201,6 +202,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     initDiscover({ onChooseLevel: openLevelSetting });
     initTabNavigation();
     selectInitialTab();
+    // A one-time tip when the tab's video has Japanese captions turned off.
+    void showCaptionTip();
     const reviewPrompt = initReviewPrompt({ store: reviewStore, language: TsukeruI18n.language() });
     // The word game slip waits for the level question and review card, so only one card shows.
     void Promise.allSettled([levelAsk, reviewPrompt])

@@ -4,6 +4,7 @@ Purpose: Collect processable page text, structurally index long pages, send text
 
 Inputs:
 - Current document nodes, site-specific selectors, settings, and processed HTML batches.
+- Text inside open shadow roots, from content-shadow (which uses this module's batching, insertion and filters; visibility checks go on through a shadow root's host).
 
 Outputs:
 - Batched marker payloads, injected ruby wrappers, complete-unit metadata, and extracted vocab/context data.
@@ -11,7 +12,9 @@ Outputs:
 
 Side Effects:
 - Mutates page DOM, attributes, classes, and inline CSS variables.
+- Gives a box that clips short text (a title's line clamp, or a fixed height its text overflows) room for furigana: once per animation frame after insertions, at most a few ancestors of each changed element are checked, and a clipping one gets `data-tsukeru-ruby-room` and its own line height (`--tsukeru-base-lh`) for content.css; `clearRubyRoom()` takes them away.
 - Starts/stops guarded mutation, viewport intersection, container-discovery, and caption observers.
+- Leaves text inside a video player's box alone (the player's own labels; captions there are the caption code's), except Japanese comments in Bilibili's comment stream (danmaku with kana; Chinese ones are skipped). Boxes inside a player never get ruby room, since comment lanes hold absolutely placed comments. A muted, looping background video is not a player.
 - Watches YouTube's caption box and adds furigana in place; other players' caption boxes (JW Player, Video.js, Plyr, ArtPlayer, DPlayer, Shaka, MediaElement, Flowplayer) are shown in Tsukeru's caption layer, and page processing never touches captions.
 - Caption text is sent marked as caption text, only while the video caption allowance lasts (content-captions); past it the lines stay plain. Lines already processed ahead (content-caption-cues) are inserted without a request.
 
@@ -53,10 +56,12 @@ const VIEWPORT_PREFETCH_PX = 1200;
 const MIN_DELAY_MS = 200;
 const MAX_DELAY_MS = 2000;
 const DICTIONARY_MAX_SENSES = 3;
-// Player caption boxes (content-caption-layer's list), Netflix's, and Tsukeru's own caption layer.
+// Player caption boxes (content-caption-layer's list, and an unknown player's box it found), Netflix's,
+// and Tsukeru's own caption layer.
 const VIDEO_CAPTION_TEXT_SELECTOR = [
   '.jw-captions', '.vjs-text-track-display', '.plyr__captions', '.art-subtitle', '.dplayer-subtitle',
-  '.shaka-text-container', '.mejs__captions-layer', '.fp-captions', '.jw-subs', '.player-timedtext', '.tsukeru-caption-layer',
+  '.shaka-text-container', '.mejs__captions-layer', '.fp-captions', '.jw-subs', '[data-tsukeru-caption-box]',
+  '.player-timedtext', '.tsukeru-caption-layer',
 ].join(', ');
 
 const LONG_PAGE_SEMANTIC_BLOCK_TAGS = new Set([
@@ -160,6 +165,12 @@ function getAnalysisWordElements(root = document) {
     'span[data-jlpt]', 'span[data-surface]', 'span[data-dict-form]'
   ].join(', ');
   root?.querySelectorAll?.(selector)?.forEach((candidate) => candidates.push(candidate));
+  // Words inside page components' shadow roots (content-shadow) are the page's words too.
+  if (root?.nodeType === 9 && typeof trackedShadowRoots === 'function') {
+    for (const shadowRoot of trackedShadowRoots()) {
+      shadowRoot.querySelectorAll(selector).forEach((candidate) => candidates.push(candidate));
+    }
+  }
 
   return candidates.filter((candidate) => {
     if (seen.has(candidate) || !isAnalysisWordElement(candidate)) return false;
@@ -507,6 +518,12 @@ function setLevelFilter(settings = {}) {
 
 // ── Node visibility and filtering ─────────────────────────────────────────────
 
+/** The host of the shadow root whose top-level child this element is, or null. */
+function shadowHostOf(element) {
+  const parent = element?.parentNode;
+  return parent && parent.nodeType === 11 && parent.host ? parent.host : null;
+}
+
 function isNodeVisible(node, visibilityCache = null) {
   const element = node.parentElement || node;
   if (!element || !element.isConnected) return false;
@@ -545,7 +562,8 @@ function isNodeVisible(node, visibilityCache = null) {
     // Do not publish an intermediate ancestor as visible until the complete
     // chain has passed. A hidden higher ancestor must invalidate all of them.
     checkedAncestors.push(current);
-    current = current.parentElement;
+    // Inside a page component's shadow root, the chain goes on through its host.
+    current = current.parentElement || shadowHostOf(current);
   }
 
   if (visible && visibilityCache) {
@@ -577,6 +595,8 @@ function isProcessableTextNode(node, { visibilityCache = null } = {}) {
   }
   // Video captions are processed only by the caption code, within the caption allowance.
   if (parent.closest(VIDEO_CAPTION_TEXT_SELECTOR)) return false;
+  // Text over a video belongs to the player (its labels), not the page; a Japanese comment in a comment stream is read.
+  if (insideVideoPlayer(parent) && !isJapanesePlayerComment(parent, node.textContent)) return false;
 
   if (currentSite === 'twitter') {
     if (parent.closest('[data-testid="analytics"], [aria-hidden="true"]')) {
@@ -590,6 +610,55 @@ function isProcessableTextNode(node, { visibilityCache = null } = {}) {
   if (!isNodeVisible(node, visibilityCache)) return false;
 
   return true;
+}
+
+// ── Video player boxes: their text is the player's ───────────────────────────
+const VIDEO_PLAYER_BOXES_TTL_MS = 1000;
+const VIDEO_PLAYER_MIN_WIDTH = 200;
+const VIDEO_PLAYER_MIN_HEIGHT = 120;
+let videoPlayerBoxes = [];
+let videoPlayerBoxesAt = -Infinity;
+
+/** The player box of a video: the highest of its next few ancestors that is about the video's size. */
+function videoPlayerBox(video, videoRect = video.getBoundingClientRect()) {
+  let box = video.parentElement;
+  let node = box;
+  for (let depth = 0; node && node !== document.body && depth < 4; depth += 1, node = node.parentElement) {
+    const rect = node.getBoundingClientRect();
+    if (rect.width > videoRect.width * 1.3 + 40 || rect.height > videoRect.height * 1.3 + 40) break;
+    box = node;
+  }
+  return box;
+}
+
+/** This page's video players (measured at most once a second); a muted, looping background video is not one. */
+function currentVideoPlayerBoxes() {
+  const now = Date.now();
+  if (now - videoPlayerBoxesAt < VIDEO_PLAYER_BOXES_TTL_MS) return videoPlayerBoxes;
+  videoPlayerBoxesAt = now;
+  videoPlayerBoxes = [];
+  for (const video of document.querySelectorAll('video')) {
+    if (video.loop && video.muted) continue;
+    const rect = video.getBoundingClientRect();
+    if (rect.width < VIDEO_PLAYER_MIN_WIDTH || rect.height < VIDEO_PLAYER_MIN_HEIGHT) continue;
+    const box = videoPlayerBox(video, rect);
+    if (box && box !== document.body && box !== document.documentElement) videoPlayerBoxes.push(box);
+  }
+  return videoPlayerBoxes;
+}
+
+// Comments flowing over a video that readers want furigana on: Bilibili's danmaku.
+const PLAYER_COMMENT_SELECTOR = '.bili-danmaku-x-dm';
+const KANA_RE = /[぀-ヿ]/;
+
+/** A comment in a player's comment stream, in Japanese (with kana: most danmaku are Chinese, whose characters look like kanji). */
+function isJapanesePlayerComment(element, text) {
+  return Boolean(element.closest?.(PLAYER_COMMENT_SELECTOR)) && KANA_RE.test(String(text || ''));
+}
+
+function insideVideoPlayer(element) {
+  const boxes = currentVideoPlayerBoxes();
+  return boxes.length > 0 && boxes.some((box) => box.contains(element));
 }
 
 // ── Text node collection ──────────────────────────────────────────────────────
@@ -1570,8 +1639,71 @@ function replaceTextNodeWithHtml(node, html, { markCaption = false, expectedText
   }
 
   parent.replaceChild(wrapper, node);
+  if (!markCaption) queueRubyRoom(parent);
   onInserted?.(wrapper);
   return true;
+}
+
+// ── Room for furigana in boxes that clip their text ──────────────────────────
+// Lines grow to fit their readings, but a title in a box of fixed height (often
+// with a line clamp, as on YouTube and Bilibili) is cut at its last line. Such a
+// box near new furigana is marked so content.css lifts its fixed height and adds
+// the readings' height to each line; a line clamp still limits the lines.
+const RUBY_ROOM_MAX_DEPTH = 4;
+const RUBY_ROOM_MAX_TEXT = 300;
+let rubyRoomPending = new Set();
+let rubyRoomFrame = 0;
+
+function queueRubyRoom(element) {
+  if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
+  rubyRoomPending.add(element);
+  if (!rubyRoomFrame) rubyRoomFrame = requestAnimationFrame(applyRubyRoom);
+}
+
+/** Whether a box clips its text: a line clamp, or hidden overflow that its content exceeds now. */
+function rubyRoomClips(element, style) {
+  if (style.overflowY !== 'hidden' && style.overflowY !== 'clip') return false;
+  const clamp = style.webkitLineClamp || style.getPropertyValue('-webkit-line-clamp');
+  if (clamp && clamp !== 'none') return true;
+  return element.scrollHeight > element.clientHeight + 1;
+}
+
+function applyRubyRoom() {
+  rubyRoomFrame = 0;
+  const pending = rubyRoomPending;
+  rubyRoomPending = new Set();
+  if (!isFuriganaActive) return;
+  const seen = new Set();
+  for (const start of pending) {
+    let element = start;
+    for (let depth = 0; element && depth < RUBY_ROOM_MAX_DEPTH; depth += 1, element = element.parentElement) {
+      if (element === document.body || element === document.documentElement) break;
+      if (seen.has(element)) break;
+      seen.add(element);
+      if (!element.isConnected || element.hasAttribute('data-tsukeru-ruby-room')) continue;
+      // A player's own boxes (a comment stream's lane) keep their size.
+      if (insideVideoPlayer(element)) break;
+      const style = getComputedStyle(element);
+      if (!rubyRoomClips(element, style)) continue;
+      // Only short text such as a title: a long text cut on purpose (a collapsed description) keeps its "more".
+      if ((element.textContent || '').length > RUBY_ROOM_MAX_TEXT) break;
+      const fontSize = parseFloat(style.fontSize) || 16;
+      const lineHeight = parseFloat(style.lineHeight);
+      element.style.setProperty('--tsukeru-base-lh', `${Number.isFinite(lineHeight) ? lineHeight : fontSize * 1.2}px`);
+      element.setAttribute('data-tsukeru-ruby-room', '');
+    }
+  }
+}
+
+/** Furigana removed from the page: give clipped boxes back their own height. */
+function clearRubyRoom() {
+  if (rubyRoomFrame) cancelAnimationFrame(rubyRoomFrame);
+  rubyRoomFrame = 0;
+  rubyRoomPending = new Set();
+  for (const element of document.querySelectorAll('[data-tsukeru-ruby-room]')) {
+    element.removeAttribute('data-tsukeru-ruby-room');
+    element.style.removeProperty('--tsukeru-base-lh');
+  }
 }
 
 // ── HTML cleaning and snippet extraction ──────────────────────────────────────

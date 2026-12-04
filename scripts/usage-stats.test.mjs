@@ -32,7 +32,7 @@ function load(browserName, { plan = 'free', postOk = true } = {}) {
     },
   };
   vm.runInNewContext(`${source}
-globalThis.api = { captionSiteFor, minutesBand, cleanStats, enqueueStat, closeCaptionDay, addCaptionTime, markCaptionLimit, noteCaptionTime, noteCaptionLimit, noteCaptionSite, notePromptViewed, flushStats, STATS_KEY, PROMPT_PLACEMENTS };`, sandbox);
+globalThis.api = { captionSiteFor, minutesBand, cleanStats, enqueueStat, closeCaptionDay, addCaptionTime, markCaptionLimit, noteCaptionTime, noteCaptionLimit, noteCaptionSite, noteCaptionVideo, notePromptViewed, flushStats, STATS_KEY, PROMPT_PLACEMENTS };`, sandbox);
   return { api: sandbox.api, local, posts, sandbox };
 }
 
@@ -113,5 +113,42 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.equal(local.get(api.STATS_KEY).queue.length, 0);
     assert.deepEqual(plain(posts.at(-1)), [{ name: 'prompt_viewed', dims: { placement: 'extension_header', plan: 'supporter' } }]);
     assert.equal(await api.flushStats(now + 300_000), false);
+  });
+}
+
+// What a watched video's captions looked like (4.8.6): fixed player and outcome names, once a day each.
+for (const browserName of ['chrome', 'firefox']) {
+  test(`${browserName} a watched video's player and caption outcome are fixed names, counted once a day`, async () => {
+    const { api, local } = load(browserName, { plan: 'guest', postOk: false });
+    const now = Date.UTC(2026, 11, 4, 3);
+    await api.noteCaptionVideo('https://blog.example.jp/post', 'jwplayer', 'track_off', now);
+    await api.noteCaptionVideo('https://another.example/page', 'jwplayer', 'track_off', now + 1000);
+    await api.noteCaptionVideo('https://blog.example.jp/post', 'jwplayer', 'found_overlay', now + 2000);
+    assert.equal(await api.noteCaptionVideo('https://www.youtube.com/', 'my-player', 'found', now), false);
+    assert.equal(await api.noteCaptionVideo('https://www.youtube.com/', 'youtube', 'https://evil.example', now), false);
+    const stored = local.get(api.STATS_KEY);
+    assert.deepEqual(plain(stored.queue.map((item) => [item.name, item.dims])), [
+      ['caption_video', { site: 'other', player: 'jwplayer', outcome: 'track_off', plan: 'guest' }],
+      ['caption_video', { site: 'other', player: 'jwplayer', outcome: 'found_overlay', plan: 'guest' }],
+    ]);
+    assert.equal(JSON.stringify(stored).includes('example'), false, 'never the address');
+  });
+
+  test(`${browserName} the background accepts only fixed caption video values, and the backend knows them all`, () => {
+    const stats = readFileSync(new URL(`../${browserName}/js/bg-stats.js`, import.meta.url), 'utf8');
+    const background = readFileSync(new URL(`../${browserName}/background.js`, import.meta.url), 'utf8');
+    const handler = background.match(/if \(message\?\.action === 'captionVideo'\) \{[\s\S]*?\n  \}/)[0];
+    assert.match(handler, /!CAPTION_PLAYERS\.has\(message\.player\) \|\| !CAPTION_OUTCOMES\.has\(message\.outcome\)/);
+    assert.match(handler, /sender\.url \|\| sender\.tab\.url/, 'the site comes from the browser, not the message');
+    const players = stats.match(/CAPTION_PLAYERS = new Set\(\[([\s\S]*?)\]\)/)[1];
+    const outcomes = stats.match(/CAPTION_OUTCOMES = new Set\(\[([\s\S]*?)\]\)/)[1];
+    assert.deepEqual([...players.matchAll(/'([a-z_0-9]+)'/g)].map((m) => m[1]), [
+      'youtube', 'netflix', 'bilibili', 'jwplayer', 'videojs', 'plyr', 'artplayer', 'dplayer', 'shaka', 'mediaelement', 'flowplayer', 'html5',
+    ]);
+    assert.deepEqual([...outcomes.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]), ['found', 'found_overlay', 'track_off', 'no_japanese', 'styled', 'none']);
+    // Every player name the content script can send is one the background accepts.
+    const captions = readFileSync(new URL(`../${browserName}/js/content-captions.js`, import.meta.url), 'utf8');
+    const kinds = captions.slice(captions.indexOf('const CAPTION_PLAYER_KINDS'), captions.indexOf('];', captions.indexOf('const CAPTION_PLAYER_KINDS')));
+    for (const [, kind] of kinds.matchAll(/\['([a-z_]+)', '/g)) assert.ok(players.includes(`'${kind}'`), kind);
   });
 }

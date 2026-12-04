@@ -8,11 +8,11 @@ Inputs:
 - DOM helper functions, runtime state flags, and the lazy tooltip coordinator dependency.
 
 Outputs:
-- Action responses and page furigana state transitions.
+- Action responses and page furigana state transitions, including the popup's caption tip (`getCaptionHint`: `track_off` or nothing, from this page or an embedded video frame).
 
 Side Effects:
 - Toggles page classes/attributes/styles and shared runtime globals.
-- Starts/stops observers, the video caption allowance's counting and player card (content-captions), long-page block state, dictionary popup behavior, lazy tooltip lookup sessions, live appearance updates, and the page dock (shown while the page has furigana).
+- Starts/stops observers, furigana inside open shadow roots (content-shadow), the video caption allowance's counting and player card (content-captions), long-page block state, dictionary popup behavior, lazy tooltip lookup sessions, live appearance updates, and the page dock (shown while the page has furigana).
 - Uses the shared i18n catalog for action-triggered feedback.
 - Applies My Words display settings (Study mode, hidden readings on known words) and follows word state changes from `chrome.storage.onChanged`.
 
@@ -139,6 +139,7 @@ async function applyFurigana(settings, { automatic = false } = {}) {
           refreshWordStates();
         }
         startVideoCaptions(settings);
+        if (typeof startShadowRoots === 'function') startShadowRoots(settings);
         return { pending: revealPending };
       } finally {
         if (activeApplyOperation === operation) activeApplyOperation = null;
@@ -188,6 +189,7 @@ async function applyFurigana(settings, { automatic = false } = {}) {
       if (!isValid()) return;
       startLongPageProcessing(settings);
       startVideoCaptions(settings);
+      if (typeof startShadowRoots === 'function') startShadowRoots(settings);
       return { pending: true };
     }
 
@@ -214,6 +216,7 @@ async function applyFurigana(settings, { automatic = false } = {}) {
       startLongPageProcessing(settings);
       // Long pages (YouTube included) get the caption extras too: tools bar, caption layer, embedded players.
       startVideoCaptions(settings);
+      if (typeof startShadowRoots === 'function') startShadowRoots(settings);
       return;
     }
 
@@ -273,6 +276,7 @@ async function applyFurigana(settings, { automatic = false } = {}) {
     }
 
     startVideoCaptions(settings);
+    if (typeof startShadowRoots === 'function') startShadowRoots(settings);
 
   } catch (error) {
     if (!isValid() || error.cancelled) return;
@@ -385,6 +389,7 @@ function clearFurigana() {
   stopVideoCaptionsObserver();
   stopCaptionAllowance();
   stopCaptionLayers();
+  if (typeof stopShadowRoots === 'function') stopShadowRoots();
   clearLongPageRuntime({ retainClassification: true });
   setHighlightMode('off');
   clearWordDisplaySettings();
@@ -402,6 +407,8 @@ function hardClearFurigana() {
       ?? '';
     wrapper.replaceWith(document.createTextNode(originalText));
   });
+  // Furigana inside page components' shadow roots (content-shadow), while the original texts are known.
+  if (typeof clearShadowRoots === 'function') clearShadowRoots();
   document.querySelectorAll('[data-tsukeru-processed]').forEach(el => {
     el.removeAttribute('data-tsukeru-processed');
   });
@@ -411,6 +418,7 @@ function hardClearFurigana() {
   document.querySelectorAll('[data-tsukeru-observed]').forEach(el => {
     el.removeAttribute('data-tsukeru-observed');
   });
+  clearRubyRoom();
   const pageRoot = document.body || document.documentElement;
   pageRoot?.classList.remove('tsukeru-furigana-disabled');
   document.documentElement.removeAttribute('data-tsukeru-custom-style');
@@ -554,6 +562,16 @@ if (!window.__TSUKERU_LOADED__) {
         .then((answer) => (answer?.available ? answer : askBackground({ action: 'frameVideoWords' })))
         .then((answer) => sendResponse(answer?.available ? answer : { available: false }))
         .catch(() => sendResponse({ available: false }));
+      return true;
+    }
+
+    // The popup's caption tip: a started video here, or in an embedded frame (asked through the background),
+    // has a Japanese caption track that is turned off.
+    if (request.action === 'getCaptionHint') {
+      captionHintSoon()
+        .then((hint) => (hint ? { hint } : askBackground({ action: 'frameCaptionHint' })))
+        .then((answer) => sendResponse({ hint: answer?.hint === 'track_off' ? 'track_off' : '' }))
+        .catch(() => sendResponse({ hint: '' }));
       return true;
     }
 

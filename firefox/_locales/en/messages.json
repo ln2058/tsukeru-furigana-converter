@@ -279,6 +279,9 @@
   "notice_label_limit": {
     "message": "Limit"
   },
+  "notice_label_tip": {
+    "message": "Tip"
+  },
   "report_modal_title": {
     "message": "Report an incorrect reading"
   },
@@ -1332,6 +1335,9 @@
   },
   "caption_styled_hint": {
     "message": "This player draws styled subtitles as pictures. Turn off styled (ASS) subtitles in the player to get furigana."
+  },
+  "caption_tip_track_off": {
+    "message": "This video has Japanese captions. Turn on Japanese captions in the player (CC) to see furigana on them."
   },
   "caption_tools_label": {
     "message": "Tsukeru caption tools"

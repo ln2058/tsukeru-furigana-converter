@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_manifest_name__",
-  "version": "4.8.5",
+  "version": "4.8.6",
   "description": "__MSG_manifest_description__",
   "default_locale": "en",
   "permissions": [
@@ -41,6 +41,7 @@
         "js/content-ui.js",
         "js/content-rate-limit.js",
         "js/content-dom.js",
+        "js/content-shadow.js",
         "js/tooltip-async-state.js",
         "js/word-rules.js",
         "js/vocab-model.js",

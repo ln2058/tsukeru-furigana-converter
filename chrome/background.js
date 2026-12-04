@@ -4,7 +4,7 @@ Purpose: Route extension events and messages between popup/content scripts and b
 
 Inputs:
 - Shared UI catalogs, uiLocale storage changes, runtime install, command, and context menu events.
-- Message actions and payloads from popup/content scripts, including video caption playback ticks and the caption limit card's sign-in, the usage counters' `captionStat` and `promptViewed` notes (via `bg-stats`), My Words, the vocabulary estimate, EZFurigana sync actions, the Discover feed, and Discover reading (visits, progress, votes, articles not found and the popup's notes, via `bg-discover`).
+- Message actions and payloads from popup/content scripts, including video caption playback ticks and the caption limit card's sign-in, the usage counters' `captionStat`, `captionVideo` and `promptViewed` notes (via `bg-stats`), the top page's request for an embedded frame's caption tip (`frameCaptionHint`), content scripts' request for content.css text for shadow roots (`getContentStyles`), My Words, the vocabulary estimate, EZFurigana sync actions, the Discover feed, and Discover reading (visits, progress, votes, articles not found and the popup's notes, via `bg-discover`).
 - Browser startup and tab activation, which refresh the review badge.
 
 Outputs:
@@ -16,7 +16,8 @@ Side Effects:
 - Seeds and reads `chrome.storage.sync` defaults.
 - Records the review-prompt first-seen time and local days with successful furigana in `chrome.storage.local`.
 - Sends any queued usage counters when the worker starts (`bg-stats`).
-- Creates context menus and injects content scripts/CSS, including tooltip dependencies in order, when needed; starts video captions in an embedded frame with a video while the top page has furigana, and asks that frame for the video's words for the top page.
+- Sets `captionTipDone` in local storage once Japanese captions were found, so the popup's caption tip is never shown again.
+- Creates context menus and injects content scripts/CSS, including tooltip dependencies in order, when needed; starts video captions in an embedded frame with a video while the top page has furigana, and asks that frame for the video's words and caption tip for the top page.
 - Routes optional lookup reading fields and API error metadata without persisting them.
 
 Failure Modes:
@@ -24,11 +25,11 @@ Failure Modes:
 - Script/CSS injection can fail on restricted pages or local files without user-enabled file access.
 
 Security Notes:
-- Delegates external network traffic to `bg-api` only.
+- Delegates external network traffic to `bg-api` only; `getContentStyles` reads only the extension's own content.css.
 - Audio proxy messages accept only HTTPS www.ezfurigana.com URLs on the default port.
 - Account token handoff messages are accepted only from this extension's script on the website; the popup may only read the plan.
 - Caption text is refused (`caption_limit`) once the video caption allowance is used (`bg-captions`); caption requests add only the `x-extension-surface: captions` header.
-- Usage counter notes are accepted only from this extension; the caption site is taken from the address the browser reports for the sending frame, reduced to a fixed site name by `bg-stats`, and a placement must be one of the fixed list.
+- Usage counter notes are accepted only from this extension; the caption site is taken from the address the browser reports for the sending frame, reduced to a fixed site name by `bg-stats`; a placement, player and caption outcome must each be one of a fixed list.
 - Automatic furigana is decided from the tab address the browser reports for a top-level page, never from a URL the page sends, or once for a tab the popup opened from Discover.
 - Discover opens only articles in the stored feed, chosen by ID; the popup never supplies the address.
 - Discover reading progress is taken only from this extension's content script in the top frame of the tab opened from Discover; the article it belongs to comes from the stored visit, never from the page.
@@ -48,7 +49,8 @@ import {
   MAX_TICK_MS, allowanceOpen, finishCaptionSignIn, getCaptionAllowance, noteCaptionPlayback, openCaptionSignIn,
 } from './js/bg-captions.js';
 import {
-  CAPTION_RESULTS, PROMPT_PLACEMENTS, flushStats, noteCaptionLimit, noteCaptionSite, notePromptViewed,
+  CAPTION_OUTCOMES, CAPTION_PLAYERS, CAPTION_RESULTS, PROMPT_PLACEMENTS, flushStats, noteCaptionLimit, noteCaptionSite,
+  noteCaptionVideo, notePromptViewed,
 } from './js/bg-stats.js';
 import { discoverVisitFor, missingFromTab, noteDiscoverEvent, noteDiscoverProgress, startDiscoverVisit, voteFromTab } from './js/bg-discover.js';
 import { handleWordsMessage, isEzfuriganaSender, isWordsAction, refreshWordBadge } from './js/bg-words.js';
@@ -512,7 +514,35 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // Usage counters: a video played or captions were found on this frame's site, or a prompt was shown.
   if (message?.action === 'captionStat') {
     if (sender.id !== chrome.runtime.id || !sender.tab?.id || !CAPTION_RESULTS.has(message.result)) return false;
+    // A reader who has had Japanese captions found knows how to turn them on: the popup's tip is never needed.
+    if (message.result === 'found') chrome.storage.local.set({ [CAPTION_TIP_DONE_KEY]: true }).catch(() => {});
     noteCaptionSite(sender.url || sender.tab.url || '', message.result).then((counted) => sendResponse({ success: counted }));
+    return true;
+  }
+
+  // content.css for page components' shadow roots (content-shadow), which the page's CSS does not reach.
+  if (message?.action === 'getContentStyles') {
+    if (sender.id !== chrome.runtime.id || !sender.tab?.id) return false;
+    readContentStyles()
+      .then((css) => sendResponse({ css }))
+      .catch(() => sendResponse({ css: '' }));
+    return true;
+  }
+
+  if (message?.action === 'captionVideo') {
+    if (sender.id !== chrome.runtime.id || !sender.tab?.id) return false;
+    if (!CAPTION_PLAYERS.has(message.player) || !CAPTION_OUTCOMES.has(message.outcome)) return false;
+    noteCaptionVideo(sender.url || sender.tab.url || '', message.player, message.outcome)
+      .then((counted) => sendResponse({ success: counted }));
+    return true;
+  }
+
+  // The popup's caption tip when the video plays in an embedded frame (the popup asks only the top page).
+  if (message?.action === 'frameCaptionHint') {
+    if (sender.id !== chrome.runtime.id || !sender.tab?.id || sender.frameId !== 0) return false;
+    frameCaptionHint(sender.tab.id)
+      .then(sendResponse)
+      .catch(() => sendResponse({ hint: '' }));
     return true;
   }
 
@@ -723,6 +753,7 @@ const CONTENT_SCRIPT_FILES = [
   'js/content-ui.js',
   'js/content-rate-limit.js',
   'js/content-dom.js',
+  'js/content-shadow.js',
   'js/tooltip-async-state.js',
   'js/word-rules.js',
   'js/vocab-model.js',
@@ -749,6 +780,8 @@ async function injectContentScripts(target) {
 // Embedded frames that reported a video, per tab (session storage survives a
 // background restart): the top page asks whether there is one, and starts them.
 const VIDEO_FRAMES_KEY = 'videoFrames';
+// Set once Japanese captions were found; the popup then never shows its caption tip (popup-main).
+const CAPTION_TIP_DONE_KEY = 'captionTipDone';
 const MAX_VIDEO_FRAMES = 8;
 
 async function readVideoFrames() {
@@ -802,6 +835,27 @@ async function frameVideoWords(tabId) {
     };
   }
   return { available: false };
+}
+
+let contentStylesText = null;
+
+/** Tsukeru's own content.css text, read once from the extension package. */
+async function readContentStyles() {
+  if (contentStylesText === null) {
+    const response = await fetch(chrome.runtime.getURL('content.css'));
+    contentStylesText = response.ok ? await response.text() : '';
+  }
+  return contentStylesText;
+}
+
+/** The caption tip of an embedded video frame, for the top page to answer the popup with. */
+async function frameCaptionHint(tabId) {
+  const frames = ((await readVideoFrames())[tabId] || []).slice().reverse();
+  for (const frameId of frames) {
+    const answer = await chrome.tabs.sendMessage(tabId, { action: 'getCaptionHint', frameCaptionHint: true }, { frameId }).catch(() => null);
+    if (answer?.hint === 'track_off') return { hint: 'track_off' };
+  }
+  return { hint: '' };
 }
 
 /**

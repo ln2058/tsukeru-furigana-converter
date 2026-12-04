@@ -60,3 +60,57 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.equal(notice.hidden, false);
   });
 }
+
+// The caption tip (4.8.6): a quiet notice that never replaces another, and never returns once closed.
+for (const browserName of ['chrome', 'firefox']) {
+  test(`${browserName} the caption tip shows once, quietly, and only for a video with Japanese captions turned off`, async () => {
+    const { sandbox, notice } = loadNotices(browserName);
+    const local = new Map();
+    let hint = 'track_off';
+    const asked = [];
+    sandbox.chrome.storage = { local: { get: async (key) => (local.has(key) ? { [key]: local.get(key) } : {}) } };
+    sandbox.chrome.tabs = {
+      query: async () => [{ id: 7, url: 'https://www.youtube.com/watch?v=x' }],
+      sendMessage: async (tabId, message, options) => { asked.push([tabId, message, options]); return { hint }; },
+    };
+
+    await sandbox.showCaptionTip();
+    assert.equal(notice.hidden, false);
+    assert.equal(notice.dataset.status, 'info');
+    assert.equal(notice.label.textContent, 'Tip');
+    assert.equal(notice.attributes.role, 'status', 'a tip is not an alert');
+    assert.match(notice.message.textContent, /Japanese captions/);
+    assert.equal(notice.dataset.once, 'captionTipDone', 'closing it is remembered');
+    assert.deepEqual(JSON.parse(JSON.stringify(asked[0])), [7, { action: 'getCaptionHint' }, { frameId: 0 }]);
+
+    // Another notice replaces it, and forgets the tip's close.
+    sandbox.showNotice('Could not reach the page.', 'error');
+    assert.equal(notice.dataset.once, undefined);
+    await sandbox.showCaptionTip();
+    assert.equal(notice.dataset.status, 'error', 'a tip never covers another notice');
+
+    notice.hidden = true;
+    hint = '';
+    await sandbox.showCaptionTip();
+    assert.equal(notice.hidden, true, 'no tip without Japanese captions turned off');
+
+    hint = 'track_off';
+    local.set('captionTipDone', true);
+    await sandbox.showCaptionTip();
+    assert.equal(notice.hidden, true, 'closed once, or captions found: never again');
+
+    const settings = readFileSync(new URL(`../${browserName}/js/popup-settings.js`, import.meta.url), 'utf8');
+    assert.match(settings, /if \(once === CAPTION_TIP_DONE_KEY\) chrome\.storage\.local\.set\(\{ \[CAPTION_TIP_DONE_KEY\]: true \}\)/);
+    const background = readFileSync(new URL(`../${browserName}/background.js`, import.meta.url), 'utf8');
+    assert.match(background, /if \(message\.result === 'found'\) chrome\.storage\.local\.set\(\{ \[CAPTION_TIP_DONE_KEY\]: true \}\)/);
+  });
+}
+
+for (const browserName of ['chrome', 'firefox']) {
+  test(`${browserName} the caption tip is checked again once Apply turns furigana on`, () => {
+    const settings = readFileSync(new URL(`../${browserName}/js/popup-settings.js`, import.meta.url), 'utf8');
+    const apply = settings.slice(settings.indexOf('async function applyFuriganaToPage'), settings.indexOf('async function clearFuriganaFromPage'));
+    const success = apply.slice(apply.indexOf('if (response?.ok) {'), apply.indexOf('} else {', apply.indexOf('if (response?.ok) {')));
+    assert.match(success, /void showCaptionTip\(\);/);
+  });
+}
