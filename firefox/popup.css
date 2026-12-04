@@ -622,7 +622,7 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .kakurenbo-slip-actions .primary-link { min-height: 30px; }
 .kakurenbo-slip-actions .kakurenbo-slip-later { color: var(--muted); }
 .kakurenbo-slip-actions .kakurenbo-slip-later:hover { color: var(--text); }
-.word-sync-note { margin: 6px 14px 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.word-sync-note { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
 .word-sync-note:empty { display: none; }
 .word-sync-note[data-state="synced"]::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--success); vertical-align: 1px; }
 
@@ -665,29 +665,58 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 @media (prefers-reduced-motion: reduce) { .page-sort-word { transition: none; } .page-sort-word[aria-pressed="true"] { transform: none; } }
 
 
-.word-ledger-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 12px 0; }
-.saved-ledger-views { display: inline-grid; grid-template-columns: repeat(2, minmax(78px, auto)); }
-.saved-ledger-view { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; margin: 0; padding: 0 11px; border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 11px; }
-.saved-ledger-view:first-child { border-left: 0; }
-.saved-ledger-view:hover:not([aria-selected="true"]) { background: var(--surface-hover); color: var(--text); }
-.saved-ledger-view[aria-selected="true"] { background: var(--blue-soft); box-shadow: inset 0 0 0 1px var(--blue-border); color: var(--text); font-weight: 700; }
+/* My Words, as on EZFurigana: the word list is one card, its Learning / Known tabs and search the header. */
+.word-ledger-table { margin: 12px 12px 10px; overflow: hidden; border: 1px solid var(--paper-edge); border-radius: 4px; background: var(--paper); background-image: url("paper-texture.svg"); }
+.word-ledger-bar { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 6px 0 14px; border-bottom: 1px solid var(--border); background: var(--surface); }
+/* The tabs: text with its count; the open list underlined in blue. */
+.word-ledger-table .saved-ledger-views { display: flex; flex: 0 0 auto; align-self: stretch; gap: 18px; overflow: visible; border: 0; border-radius: 0; background: none; }
+.saved-ledger-view { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin: 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 650; }
+.saved-ledger-view:hover:not([aria-selected="true"]) { color: var(--text); }
+.saved-ledger-view[aria-selected="true"] { color: var(--text); }
+.saved-ledger-view[aria-selected="true"]::after { position: absolute; right: 0; bottom: -1px; left: 0; border-bottom: 2px solid var(--blue); content: ""; }
+.saved-ledger-view:focus-visible { outline-offset: -2px; box-shadow: none; outline: 2px solid var(--blue-readable); }
+/* Search: an icon on the right of the header that opens the field beside it (lists over 30 words). */
+.word-ledger-find { display: flex; flex: 1 1 auto; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
+.word-ledger-search { flex: 0 1 170px; width: auto; min-width: 0; min-height: 28px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 2px; background: var(--surface); color: var(--text); font-size: 12px; }
+.word-ledger-search:focus-visible { border-color: var(--blue-readable); outline: none; box-shadow: 0 0 0 2px var(--blue-soft); }
+.word-ledger-search:not([hidden]) { animation: word-ledger-search-open 180ms ease-out; }
+@keyframes word-ledger-search-open { from { opacity: 0; transform: translateX(8px); } }
+.word-ledger-search-toggle { display: grid; width: 28px; height: 28px; flex: 0 0 auto; margin: 0; padding: 0; place-items: center; border: 0; border-radius: 4px; background: none; color: var(--muted); }
+.word-ledger-search-toggle:hover,
+.word-ledger-search-toggle[aria-expanded="true"] { background: var(--surface-hover); color: var(--text); }
+.word-ledger-search-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 2; }
+.word-ledger-search[hidden], .word-ledger-search-toggle[hidden], .word-search-empty[hidden] { display: none; }
+.word-search-empty { margin: 0; padding: 12px 14px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .word-ledger-search:not([hidden]) { animation: none; } }
 .word-ledger-count { color: var(--muted); font-family: var(--mono); font-size: 9px; font-variant-numeric: tabular-nums; font-weight: 400; }
 .word-ledger-count:empty { display: none; }
 .saved-ledger-view[aria-selected="true"] .word-ledger-count { color: var(--blue-readable); }
 .word-ledger-panel[hidden] { display: none; }
-.word-ledger-intro { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 10px 14px 0; }
 .word-ledger-helper { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
-.word-ledger-clear { flex: 0 0 auto; font-size: 10px; }
-/* The Learning list has no intro text, so its Clear list sits on the right alone. */
-.word-ledger-clear:only-child { margin-left: auto; }
+/* Housekeeping under the card: the sync line (and the Known note) on the left, Hidden, Clear list and Export on the right; they wrap onto two lines when there is no room. */
+.word-ledger-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin: 0 14px 12px; }
+.word-ledger-notes { display: grid; flex: 1 1 150px; gap: 2px; min-width: 0; }
+.word-ledger-notes > [hidden] { display: none; }
+.word-ledger-tools { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-left: auto; }
+.word-ledger-tool { font-size: 10px; }
+.word-ledger-tool[hidden] { display: none; }
+/* Export in the footer is a text action like its neighbours; its menu opens upward, over the list. */
+.word-ledger-export summary { min-height: 0; padding: 2px 0; border: 0; background: none; color: var(--blue-readable); font-family: inherit; font-weight: 400; letter-spacing: normal; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.word-ledger-export summary:hover { color: var(--blue); }
+.word-ledger-export summary::after { width: 5px; height: 5px; margin-left: 5px; }
+.word-ledger-export[open] summary { border: 0; background: none; }
+.word-ledger-export .export-menu { top: auto; bottom: calc(100% + 4px); margin-top: 0; }
 .word-ledger-list { margin: 9px 12px 12px; padding: 0; border: 1px solid var(--paper-edge); border-radius: 4px; background: var(--paper); background-image: url("paper-texture.svg"); list-style: none; }
 .word-ledger-list[hidden] { display: none; }
+/* Inside the card the list has no frame of its own, and an unused Show more takes no room. */
+.word-ledger-table .word-ledger-list { margin: 0; border: 0; border-radius: 0; background: none; }
+.word-ledger-table .vocab-pagination { padding-top: 10px; }
+.word-ledger-table .vocab-pagination:not(:has(button:not([hidden]))) { display: none; }
 /* Hidden words under the lists, behind "Hidden (n)". */
-.word-hidden { margin: 0 14px 12px; }
-.word-hidden-toggle { font-size: 10px; }
-.word-hidden-toggle[hidden], .word-hidden-panel[hidden] { display: none; }
-.word-hidden-panel .word-ledger-helper { margin-top: 6px; }
-.word-hidden-panel .word-ledger-list { margin: 9px -2px 0; }
+.word-hidden-panel { margin: 0 12px 12px; }
+.word-hidden-panel[hidden] { display: none; }
+.word-hidden-panel > .word-ledger-helper { margin: 0 2px; }
+.word-hidden-panel .word-ledger-list { margin: 8px 0 0; }
 .word-ledger-first { color: var(--blue-readable); font-size: 9px; font-weight: 600; white-space: nowrap; }
 .word-ledger-row { display: grid; grid-template-areas: "term actions" "sentence actions" "entry entry"; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 2px; min-height: 48px; padding: 7px 6px 7px 12px; border-bottom: 1px solid var(--border); }
 .word-ledger-row:last-child { border-bottom: 0; }
@@ -865,7 +894,7 @@ html[data-platform="android"] body { width: 100%; height: 100%; }
   .legend-chip, .saved-entry-tag, .vocab-action-btn, .export-disclosure summary,
   .vocab-empty-hint, .page-study-hint, .result-profile-summary, .result-profile-coverage,
   .result-words-hint, .result-word-state, .result-words-note, .word-review-strip-meta,
-  .word-sync-note, .word-ledger-helper, .shortcut-text, .popup-notice-label,
+  .word-sync-note, .word-ledger-helper, .word-ledger-tool, .word-search-empty, .shortcut-text, .popup-notice-label,
   .ext-report-field label, .ext-report-msg
 ) {
   font-size: 11px;

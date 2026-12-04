@@ -44,7 +44,6 @@ function loadApi(browserName, route, { cacheLimit = 200, storage = null, manifes
       lookupDefinition,
       lookupLocalizedDefinition,
       getLocalizedDefinitionCacheKey,
-      fetchExampleSentence,
       fetchKanjiBreakdown,
       normalizeDefinitionLookupArgs,
       getDefinitionCacheKey,
@@ -684,15 +683,15 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.ok(missing.calls.every((call) => !('x-extension-version' in call.options.headers)));
   });
 
-  test(`${browserName} uses the same nonce/session JSON helper for enrichment endpoints`, async () => {
+  test(`${browserName} uses the same nonce/session JSON helper for the kanji breakdown`, async () => {
     const fixture = loadApi(browserName, queuedRoute([
-      response(200, { japanese: '猫です' }),
       response(200, { characters: [] })
     ]));
-    await fixture.api.fetchExampleSentence('猫');
     await fixture.api.fetchKanjiBreakdown('猫');
-    const enrichmentCalls = fixture.calls.filter(({ url }) => url.includes('/api/example-sentence/') || url.includes('/api/kanji-breakdown/'));
-    assert.equal(enrichmentCalls.length, 2);
+    // The extension no longer asks for looked-up (Tatoeba) example sentences.
+    assert.equal(fixture.calls.some(({ url }) => url.includes('/api/example-sentence/')), false);
+    const enrichmentCalls = fixture.calls.filter(({ url }) => url.includes('/api/kanji-breakdown/'));
+    assert.equal(enrichmentCalls.length, 1);
     for (const call of enrichmentCalls) {
       assert.equal(new URL(call.url).searchParams.get('ext_nonce'), 'nonce-1');
       assert.equal(call.options.headers['x-extension-session-id'], `${browserName}-session`);

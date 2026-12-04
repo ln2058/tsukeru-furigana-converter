@@ -333,14 +333,8 @@
   "content_more_count": {
     "message": "另有 $1 項"
   },
-  "content_example_sentence_count": {
-    "message": "例句（$1）"
-  },
-  "content_example_section": {
-    "message": "例句"
-  },
-  "content_section_unavailable": {
-    "message": "目前無法使用"
+  "content_full_entry_tkgje": {
+    "message": "在TKGJE查看完整詞條"
   },
   "content_play_pronunciation": {
     "message": "播放發音"
@@ -628,6 +622,12 @@
   },
   "clear_list": {
     "message": "清空清單"
+  },
+  "vocab_find_word": {
+    "message": "尋找單字"
+  },
+  "vocab_search_empty": {
+    "message": "沒有符合搜尋的單字。"
   },
   "learning_empty_text": {
     "message": "學習清單中還沒有單字"

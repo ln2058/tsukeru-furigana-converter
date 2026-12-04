@@ -333,14 +333,8 @@
   "content_more_count": {
     "message": "외 $1개"
   },
-  "content_example_sentence_count": {
-    "message": "예문 ($1)"
-  },
-  "content_example_section": {
-    "message": "예문"
-  },
-  "content_section_unavailable": {
-    "message": "지금은 사용할 수 없습니다"
+  "content_full_entry_tkgje": {
+    "message": "TKGJE에서 전체 항목 보기"
   },
   "content_play_pronunciation": {
     "message": "발음 재생"
@@ -628,6 +622,12 @@
   },
   "clear_list": {
     "message": "목록 비우기"
+  },
+  "vocab_find_word": {
+    "message": "단어 찾기"
+  },
+  "vocab_search_empty": {
+    "message": "검색과 일치하는 단어가 없습니다."
   },
   "learning_empty_text": {
     "message": "아직 학습 중인 단어가 없습니다"

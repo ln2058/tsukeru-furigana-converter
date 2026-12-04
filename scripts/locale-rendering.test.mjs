@@ -77,10 +77,5 @@ for (const browser of ['chrome', 'firefox']) {
     vm.runInContext(read(browser, 'js/content-tooltip.js'), sandbox);
     assert.match(sandbox.getTooltipLoadingHtml({ word: '漢字' }), /class="tooltip-word-label" lang="ja">漢字/);
     assert.match(sandbox.generateAltReadingsDropdown(['かんじ'], 1), /lang="ja">かんじ/);
-    let children;
-    sandbox.document.createElement = () => ({ append(...nodes) { children = nodes; }, appendChild() {} });
-    sandbox.createExampleSentenceContent({ japanese_furigana_html: '漢字', english: 'kanji' });
-    assert.equal(children[0].lang, 'ja');
-    assert.equal(children[1].lang, 'en');
   });
 }

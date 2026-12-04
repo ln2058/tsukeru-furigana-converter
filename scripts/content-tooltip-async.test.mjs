@@ -150,18 +150,6 @@ function createElement() {
   };
 }
 
-function createAsyncSection(name) {
-  const section = createElement();
-  section.dataset = { section: name, state: 'idle', expanded: 'true' };
-  const toggle = createElement();
-  const label = createElement();
-  toggle.querySelector = () => label;
-  const content = createElement();
-  const parts = { '.tsukeru-dropdown-toggle': toggle, '.tsukeru-dropdown-content': content };
-  section.querySelector = (selector) => parts[selector] ?? null;
-  return { section, content };
-}
-
 // The Kanji tab panel is filled directly, without a disclosure toggle.
 function createKanjiPanel() {
   const section = createElement();
@@ -172,7 +160,6 @@ function createKanjiPanel() {
 function loadTooltipWithSeparateWindow(tooltipUrl) {
   const sentMessages = [];
   const sections = {
-    'tsukeru-example-container': createAsyncSection('example'),
     'tsukeru-kanji-container': createKanjiPanel(),
   };
   const tooltip = createElement();
@@ -225,7 +212,7 @@ function loadTooltipWithSeparateWindow(tooltipUrl) {
 for (const tooltipUrl of tooltipFiles) {
   const browserName = tooltipUrl.pathname.includes('/firefox/') ? 'Firefox' : 'Chrome';
 
-  test(`${browserName} tooltip loads kanji and example sections when globalThis is not window`, async () => {
+  test(`${browserName} tooltip loads the kanji panel when globalThis is not window, and no example sentence`, async () => {
     const { sandbox, sections, sentMessages, tooltip } = loadTooltipWithSeparateWindow(tooltipUrl);
 
     void sandbox.showDefinitionTooltip({ isConnected: true }, { word: '学習', reading: 'がくしゅう' });
@@ -233,12 +220,12 @@ for (const tooltipUrl of tooltipFiles) {
     assert.ok(tooltip._asyncCoordinator, 'the tooltip creates its async coordinator');
 
     await sandbox.loadKanjiBreakdown('学習');
-    await sandbox.loadExampleSentence('学習');
 
-    assert.deepEqual(sentMessages.map((message) => message.action), ['fetchKanjiBreakdown', 'fetchExampleSentence']);
+    // Looked-up (Tatoeba) example sentences are gone: only the kanji panel asks the background.
+    assert.equal(typeof sandbox.loadExampleSentence, 'undefined');
+    assert.deepEqual(sentMessages.map((message) => message.action), ['fetchKanjiBreakdown']);
     assert.equal(sections['tsukeru-kanji-container'].section.dataset.state, 'loaded');
     assert.match(sections['tsukeru-kanji-container'].content.innerHTML, /学/);
-    assert.equal(sections['tsukeru-example-container'].section.dataset.state, 'empty');
   });
 }
 

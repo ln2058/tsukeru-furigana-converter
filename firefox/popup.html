@@ -289,51 +289,63 @@
           <button type="button" id="kakurenboSlipLater" class="text-action kakurenbo-slip-later" data-i18n="kakurenbo_slip_later">Not now</button>
         </div>
       </aside>
-      <p id="wordSyncNote" class="word-sync-note"></p>
-      <div class="word-ledger-bar">
-        <div class="saved-ledger-views" role="tablist" aria-label="My Words" data-i18n-aria-label="tab_my_words">
-          <button type="button" id="learningListTab" class="saved-ledger-view" role="tab" aria-selected="true" aria-controls="learningWordsPanel"><span data-i18n="state_learning">Learning</span><span id="learningListCount" class="word-ledger-count"></span></button>
-          <button type="button" id="knownListTab" class="saved-ledger-view" role="tab" aria-selected="false" aria-controls="knownWordsPanel" tabindex="-1"><span data-i18n="state_known">Known</span><span id="knownListCount" class="word-ledger-count"></span></button>
-        </div>
-        <details class="export-disclosure">
-          <summary data-i18n="vocab_export_menu">Export</summary>
-          <div class="export-menu">
-            <a id="ankiExportLink" class="vocab-action-btn" href="https://www.ezfurigana.com/#anki-export" target="_blank" rel="noopener noreferrer" data-i18n="vocab_export_anki">Export to Anki</a>
-            <p class="export-menu-label" data-i18n="vocab_export_other">Other formats</p>
-            <button id="exportVocabBtn" class="vocab-action-btn" data-i18n="vocab_export_csv">Download list (CSV)</button>
+      <!-- One card, as on EZFurigana's My Words: the list tabs and search are the header of the word list. -->
+      <div class="word-ledger-table">
+        <div class="word-ledger-bar">
+          <div class="saved-ledger-views" role="tablist" aria-label="My Words" data-i18n-aria-label="tab_my_words">
+            <button type="button" id="learningListTab" class="saved-ledger-view" role="tab" aria-selected="true" aria-controls="learningWordsPanel"><span data-i18n="state_learning">Learning</span><span id="learningListCount" class="word-ledger-count"></span></button>
+            <button type="button" id="knownListTab" class="saved-ledger-view" role="tab" aria-selected="false" aria-controls="knownWordsPanel" tabindex="-1"><span data-i18n="state_known">Known</span><span id="knownListCount" class="word-ledger-count"></span></button>
           </div>
-        </details>
+          <!-- A long list can be searched: the icon opens the field. -->
+          <div class="word-ledger-find">
+            <input type="search" id="wordSearch" class="word-ledger-search" lang="ja" placeholder="Find a word" aria-label="Find a word" data-i18n-placeholder="vocab_find_word" data-i18n-aria-label="vocab_find_word" autocomplete="off" spellcheck="false" hidden>
+            <button type="button" id="wordSearchToggle" class="word-ledger-search-toggle" aria-expanded="false" aria-controls="wordSearch" aria-label="Find a word" title="Find a word" data-i18n-aria-label="vocab_find_word" data-i18n-title="vocab_find_word" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            </button>
+          </div>
+        </div>
+        <p id="wordSearchEmpty" class="word-search-empty" role="status" data-i18n="vocab_search_empty" hidden>No words match your search.</p>
+        <div id="learningWordsPanel" class="word-ledger-panel" role="tabpanel" aria-labelledby="learningListTab">
+          <ol id="learningWordsList" class="word-ledger-list" hidden></ol>
+          <div id="learningWordsEmpty" class="vocab-empty">
+            <div class="vocab-empty-text" data-i18n="learning_empty_text">No words in your learning list yet</div>
+            <div class="vocab-empty-hint" data-i18n="learning_empty_hint">Click a word with furigana, or reveal one in Study mode, to add it here.</div>
+          </div>
+          <div class="vocab-pagination"><button type="button" id="learningWordsMore" class="secondary" data-i18n="vocab_show_more" hidden>Show more</button></div>
+        </div>
+        <div id="knownWordsPanel" class="word-ledger-panel" role="tabpanel" aria-labelledby="knownListTab" hidden>
+          <ol id="knownWordsList" class="word-ledger-list" hidden></ol>
+          <div id="knownWordsEmpty" class="vocab-empty">
+            <div class="vocab-empty-text" data-i18n="known_empty_text">No known words yet</div>
+            <div class="vocab-empty-hint" data-i18n="known_empty_hint">Mark words as Known in their dictionary popup or under Words in this text.</div>
+          </div>
+          <div class="vocab-pagination"><button type="button" id="knownWordsMore" class="secondary" data-i18n="vocab_show_more" hidden>Show more</button></div>
+        </div>
       </div>
-      <div id="learningWordsPanel" class="word-ledger-panel" role="tabpanel" aria-labelledby="learningListTab">
-        <div class="word-ledger-intro">
-          <button type="button" id="clearLearningBtn" class="text-action word-ledger-clear" data-i18n="clear_list">Clear list</button>
+      <!-- Housekeeping, small, under the list: sync, hidden words, clear, export. -->
+      <div class="word-ledger-foot">
+        <div class="word-ledger-notes">
+          <p id="knownWordsNote" class="word-ledger-helper" data-i18n="known_list_helper" hidden>Furigana is hidden for these words. You can change this in Settings.</p>
+          <p id="wordSyncNote" class="word-sync-note"></p>
         </div>
-        <ol id="learningWordsList" class="word-ledger-list" hidden></ol>
-        <div id="learningWordsEmpty" class="vocab-empty">
-          <div class="vocab-empty-text" data-i18n="learning_empty_text">No words in your learning list yet</div>
-          <div class="vocab-empty-hint" data-i18n="learning_empty_hint">Click a word with furigana, or reveal one in Study mode, to add it here.</div>
+        <div class="word-ledger-tools">
+          <button type="button" id="hiddenWordsToggle" class="text-action word-ledger-tool" aria-expanded="false" aria-controls="hiddenWordsPanel" hidden></button>
+          <button type="button" id="clearLearningBtn" class="text-action word-ledger-tool word-ledger-clear" data-i18n="clear_list">Clear list</button>
+          <button type="button" id="clearKnownBtn" class="text-action word-ledger-tool word-ledger-clear" data-i18n="clear_list" hidden>Clear list</button>
+          <details class="export-disclosure word-ledger-export">
+            <summary class="word-ledger-tool" data-i18n="vocab_export_menu">Export</summary>
+            <div class="export-menu">
+              <a id="ankiExportLink" class="vocab-action-btn" href="https://www.ezfurigana.com/#anki-export" target="_blank" rel="noopener noreferrer" data-i18n="vocab_export_anki">Export to Anki</a>
+              <p class="export-menu-label" data-i18n="vocab_export_other">Other formats</p>
+              <button id="exportVocabBtn" class="vocab-action-btn" data-i18n="vocab_export_csv">Download list (CSV)</button>
+            </div>
+          </details>
         </div>
-        <div class="vocab-pagination"><button type="button" id="learningWordsMore" class="secondary" data-i18n="vocab_show_more" hidden>Show more</button></div>
       </div>
-      <div id="knownWordsPanel" class="word-ledger-panel" role="tabpanel" aria-labelledby="knownListTab" hidden>
-        <div class="word-ledger-intro">
-          <p class="word-ledger-helper" data-i18n="known_list_helper">Furigana is hidden for these words. You can change this in Settings.</p>
-          <button type="button" id="clearKnownBtn" class="text-action word-ledger-clear" data-i18n="clear_list">Clear list</button>
-        </div>
-        <ol id="knownWordsList" class="word-ledger-list" hidden></ol>
-        <div id="knownWordsEmpty" class="vocab-empty">
-          <div class="vocab-empty-text" data-i18n="known_empty_text">No known words yet</div>
-          <div class="vocab-empty-hint" data-i18n="known_empty_hint">Mark words as Known in their dictionary popup or under Words in this text.</div>
-        </div>
-        <div class="vocab-pagination"><button type="button" id="knownWordsMore" class="secondary" data-i18n="vocab_show_more" hidden>Show more</button></div>
-      </div>
-      <div class="word-hidden">
-        <button type="button" id="hiddenWordsToggle" class="text-action word-hidden-toggle" aria-expanded="false" aria-controls="hiddenWordsPanel" hidden></button>
-        <div id="hiddenWordsPanel" class="word-hidden-panel" hidden>
-          <p class="word-ledger-helper" data-i18n="hidden_words_helper">Hidden words are not reviewed and are not added again when you look them up.</p>
-          <ol id="hiddenWordsList" class="word-ledger-list"></ol>
-          <div class="vocab-pagination"><button type="button" id="hiddenWordsMore" class="secondary" data-i18n="vocab_show_more" hidden>Show more</button></div>
-        </div>
+      <div id="hiddenWordsPanel" class="word-hidden-panel" hidden>
+        <p class="word-ledger-helper" data-i18n="hidden_words_helper">Hidden words are not reviewed and are not added again when you look them up.</p>
+        <ol id="hiddenWordsList" class="word-ledger-list"></ol>
+        <div class="vocab-pagination"><button type="button" id="hiddenWordsMore" class="secondary" data-i18n="vocab_show_more" hidden>Show more</button></div>
       </div>
     </section>
 

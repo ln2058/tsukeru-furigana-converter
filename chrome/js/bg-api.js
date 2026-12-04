@@ -1301,12 +1301,6 @@ export async function lookupDefinition(word, reading, readingType) {
   }
 }
 
-export async function fetchExampleSentence(word) {
-  const term = normalizeLookupValue(word, 'Word');
-  const url = new URL(`${API_BASE_URL}/api/example-sentence/${encodeURIComponent(term)}`);
-  return assertJsonObject(await requestExtensionJson(url, { operation: 'examples' }), 'Example sentence');
-}
-
 export async function fetchKanjiBreakdown(word) {
   const term = normalizeLookupValue(word, 'Word');
   const url = new URL(`${API_BASE_URL}/api/kanji-breakdown/${encodeURIComponent(term)}`);

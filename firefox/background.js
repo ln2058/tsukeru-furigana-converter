@@ -39,7 +39,7 @@ Security Notes:
 // Background script — Firefox message router and command handler.
 // All API/cache logic lives in ./js/bg-api.js and ./js/bg-cache.js.
 import {
-  handleFuriganaRequest, lookupDefinition, lookupLocalizedDefinition, fetchExampleSentence, fetchKanjiBreakdown,
+  handleFuriganaRequest, lookupDefinition, lookupLocalizedDefinition, fetchKanjiBreakdown,
   handlePlayAudio, handlePlayAudioDirect, handleFetchProxyAudio, handleReportReadingError,
   DEFAULT_SETTINGS, getRateLimitState, getAccountToken, getSupporterPlan, getSupporterStatus, hasSupporterToken, storeSupporterHandoff, supporterRefreshDue,
   fetchSentenceAudio, fetchExampleAudio, fetchSentenceExplanation, fetchDiscoverFeed, discoverArticle,
@@ -572,16 +572,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .then((data) => sendResponse({ success: true, data }))
       .catch((error) => {
         console.error('Definition lookup failed', error);
-        sendResponse({ success: false, ...serializeApiError(error) });
-      });
-    return true;
-  }
-
-  if (message.action === 'fetchExampleSentence') {
-    fetchExampleSentence(message.word)
-      .then((data) => sendResponse({ success: true, data }))
-      .catch((error) => {
-        console.error('Example sentence fetch failed', error);
         sendResponse({ success: false, ...serializeApiError(error) });
       });
     return true;

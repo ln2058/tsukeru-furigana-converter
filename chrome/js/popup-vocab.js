@@ -1,6 +1,6 @@
 /*
 Module: popup-vocab
-Purpose: Power the popup's My Words tab (review strip, sync line, Learning / Known lists with the words to review first leading Learning, the "Hidden (n)" words under them, exports) and This page tab (Study mode switch, JLPT profile meter, how much of the page the reader knows with its difficulty, the words they probably know, and Words in this text with Learning / Known switches), styled after EZFurigana's My Words and result panel.
+Purpose: Power the popup's My Words tab (review strip; one card with the Learning / Known tabs and, for lists over 30 words, a search icon as its header, the words to review first leading Learning; under it the sync line with Hidden (n), Clear list and Export, as on EZFurigana's My Words) and This page tab (Study mode switch, JLPT profile meter, how much of the page the reader knows with its difficulty, the words they probably know, and Words in this text with Learning / Known switches), styled after EZFurigana's My Words and result panel.
 
 Inputs:
 - The resolved UI language and website routes from the shared i18n helper.
@@ -8,6 +8,7 @@ Inputs:
 
 Outputs:
 - Words in this video (counts by level and of new words; for Supporters the video's words join Words in this text), asked again while the subtitles are still being read.
+- My Words search: the open list filtered by word or reading (katakana and hiragana alike), cleared on switching lists, closed by Escape when empty, with a no-match line.
 - Rendered My Words and page word lists (each saved word with a pronunciation button; numbers that share a counter form one 〜年 row with their most frequent uses), Learning/Known/hide requests (a saved word's × hides it), Study mode updates, and CSV export downloads.
 - A saved word opens in place to its first meanings (the display language's cached translation when there is one, else English); its sentence has a "Play sentence" button (account audio).
 - A word under Words in this text opens the dictionary popup on the page (or scrolls to it when the page cannot open one) and closes the extension popup.
@@ -625,6 +626,28 @@ function renderHidden({ append = false, keepRows = false } = {}) {
   if (more) more.hidden = hiddenRenderedCount >= records.length;
 }
 
+// A list longer than this can be searched, as on EZFurigana.
+const SEARCH_FROM = 30;
+let searchOpen = false;
+
+/** Search text as compared: NFKC, katakana as hiragana, lower case (EZFurigana's my-words.js). */
+export function searchKey(value) {
+  return String(value || '').normalize('NFKC')
+    .replace(/[ァ-ヶ]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60))
+    .toLowerCase();
+}
+
+/** The records whose word or reading contains `query` (already a searchKey). */
+export function matchingRecords(records, query) {
+  if (!query) return records;
+  return records.filter((record) => searchKey(record.word).includes(query) || searchKey(record.reading).includes(query));
+}
+
+/**
+ * Draw a list: only the words matching the search, a page at a time with
+ * "Show more". The search icon shows for lists over SEARCH_FROM words; the
+ * field stays open while it has text.
+ */
 function renderList(state, { rows = VOCABULARY_PAGE_SIZE, append = false } = {}) {
   const list = document.getElementById(`${state}WordsList`);
   const empty = document.getElementById(`${state}WordsEmpty`);
@@ -632,31 +655,56 @@ function renderList(state, { rows = VOCABULARY_PAGE_SIZE, append = false } = {})
   const clear = document.getElementById(`clear${state === 'learning' ? 'Learning' : 'Known'}Btn`);
   if (!list) return;
   const records = listRecords(state);
+  const search = document.getElementById('wordSearch');
+  const toggle = document.getElementById('wordSearchToggle');
+  const searchable = records.length > SEARCH_FROM;
+  if (!searchable) searchOpen = false;
+  if (toggle) {
+    toggle.hidden = !searchable;
+    toggle.setAttribute('aria-expanded', searchOpen ? 'true' : 'false');
+  }
+  if (search) search.hidden = !searchOpen;
+  const query = search && searchOpen ? searchKey(search.value.trim()) : '';
+  const matching = matchingRecords(records, query);
   if (!append) {
     list.replaceChildren();
     vocabularyRenderedCount = 0;
   }
-  const page = getVocabularyPage(records, vocabularyRenderedCount, append ? VOCABULARY_PAGE_SIZE : rows);
+  const page = getVocabularyPage(matching, vocabularyRenderedCount, append ? VOCABULARY_PAGE_SIZE : rows);
   page.forEach((record) => list.appendChild(buildLedgerRow(record)));
   vocabularyRenderedCount += page.length;
-  list.hidden = records.length === 0;
+  list.hidden = matching.length === 0;
   if (empty) empty.hidden = records.length > 0;
-  if (more) more.hidden = vocabularyRenderedCount >= records.length;
+  if (more) more.hidden = vocabularyRenderedCount >= matching.length;
+  const noMatch = document.getElementById('wordSearchEmpty');
+  if (noMatch) noMatch.hidden = !(query && records.length && !matching.length);
   if (clear) clear.disabled = records.length === 0;
 }
 
 function selectList(name, options) {
-  selectedList = LISTS.includes(name) ? name : 'learning';
+  const next = LISTS.includes(name) ? name : 'learning';
+  if (next !== selectedList) {
+    // A search belongs to the list it was typed in.
+    const search = document.getElementById('wordSearch');
+    if (search) search.value = '';
+    searchOpen = false;
+  }
+  selectedList = next;
   LISTS.forEach((key) => {
     const tab = document.getElementById(`${key}ListTab`);
     const panel = document.getElementById(`${key}WordsPanel`);
+    const clear = document.getElementById(`clear${key === 'learning' ? 'Learning' : 'Known'}Btn`);
     const isSelected = key === selectedList;
     if (tab) {
       tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
       tab.setAttribute('tabindex', isSelected ? '0' : '-1');
     }
     if (panel) panel.hidden = !isSelected;
+    // The footer's Clear list is the open list's.
+    if (clear) clear.hidden = !isSelected;
   });
+  const knownNote = document.getElementById('knownWordsNote');
+  if (knownNote) knownNote.hidden = selectedList !== 'known';
   renderList(selectedList, options);
 }
 
@@ -801,6 +849,23 @@ export function initMyWordsTab() {
       selectList(LISTS[next]);
       tabs[next]?.focus();
     });
+  });
+  const search = document.getElementById('wordSearch');
+  const searchToggle = document.getElementById('wordSearchToggle');
+  search?.addEventListener('input', () => renderList(selectedList));
+  // Escape in an empty field closes it again.
+  search?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || search.value) return;
+    event.preventDefault();
+    searchOpen = false;
+    renderList(selectedList);
+    searchToggle?.focus();
+  });
+  searchToggle?.addEventListener('click', () => {
+    searchOpen = !searchOpen || Boolean(search?.value);
+    if (!searchOpen && search) search.value = '';
+    renderList(selectedList);
+    if (searchOpen) search?.focus();
   });
   LISTS.forEach((state) => {
     document.getElementById(`${state}WordsMore`)?.addEventListener('click', () => renderList(state, { append: true }));

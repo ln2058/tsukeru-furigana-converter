@@ -333,14 +333,8 @@
   "content_more_count": {
     "message": "另有 $1 项"
   },
-  "content_example_sentence_count": {
-    "message": "例句（$1）"
-  },
-  "content_example_section": {
-    "message": "例句"
-  },
-  "content_section_unavailable": {
-    "message": "当前无法使用"
+  "content_full_entry_tkgje": {
+    "message": "在TKGJE查看完整词条"
   },
   "content_play_pronunciation": {
     "message": "播放发音"
@@ -628,6 +622,12 @@
   },
   "clear_list": {
     "message": "清空清单"
+  },
+  "vocab_find_word": {
+    "message": "查找单词"
+  },
+  "vocab_search_empty": {
+    "message": "没有与搜索匹配的单词。"
   },
   "learning_empty_text": {
     "message": "学习列表中还没有单词"

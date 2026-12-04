@@ -10,6 +10,10 @@
 
 ### Changed
 
+- **My Words looks like EZFurigana's**: the word list is one card with the Learning and Known tabs at the top. Lists of more than 30 words have a search icon on the right that finds a word by its spelling or reading (katakana and hiragana alike). The sync status, Hidden words, Clear list and Export now sit in a small row under the list.
+- The dictionary popup's source line now matches the website's: on the right, "Full entry on TKGJE ↗" for a TKGJE entry with its own page (also when the entry is shown translated), otherwise "Source: TKGJE" or "Source: JMdict". Links still don't tell TKGJE which page you were reading.
+- The dictionary popup no longer has an "Example sentence" section that looked up a sentence from Tatoeba, which often failed to load. Examples now come only with TKGJE entries, as on the website.
+- Updated the vocabulary estimate model to EZFurigana's current tables.
 - The anonymous caption counts now count a video only when you watch it (playing with sound, large enough and visible, for 5 seconds), not muted previews or small autoplay clips. They also say which kind of video player a watched video played in, and whether its captions were found, turned off, not in Japanese, drawn as pictures, or absent; never the page address.
 
 ### Fixed
@@ -17,6 +21,7 @@
 - Video titles and other short text in a box of fixed height (such as titles on YouTube and Bilibili) no longer lose their last line when furigana is added: the box gets room for the readings and still shows the same number of lines.
 - Caption words can be clicked in video players that lay their own controls over the video (such as TVer's and Bilibili's): the caption layer now sits above the player's overlays.
 - The caption tools bar shows when you move the pointer over any video player, also in fullscreen on sites that draw their own controls.
+- In the dictionary popup, the furigana of an example sentence scrolled under the popup's footer no longer shows through the footer.
 - Bilibili's flowing comments (danmaku) no longer disappear with furigana on. Japanese comments get furigana; Chinese ones and the player's own labels are left alone. Captions in players still get furigana.
 
 ## 4.8.5 — 2026-11-27

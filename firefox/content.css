@@ -771,8 +771,14 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 .tsukeru-word-tooltip .tsukeru-sense-explanation { margin-top: 4px !important; color: var(--tsukeru-secondary) !important; font-size: 11px !important; line-height: 1.4 !important; overflow-wrap: anywhere !important; }
 .tsukeru-word-tooltip .tsukeru-sense-attached-example { margin-top: 6px !important; }
 .tsukeru-word-tooltip .tsukeru-sense-more { margin: 2px 0 8px !important; color: var(--tsukeru-secondary) !important; font-family: var(--tsukeru-mono) !important; font-size: 10px !important; text-align: center !important; }
-.tsukeru-word-tooltip .tsukeru-dictionary-source { margin-top: 10px !important; color: var(--tsukeru-secondary) !important; font-family: var(--tsukeru-mono) !important; font-size: 10px !important; letter-spacing: .04em !important; }
-.tsukeru-word-tooltip .tsukeru-dictionary-source a { color: var(--tsukeru-blue) !important; text-decoration: underline !important; text-underline-offset: 2px !important; }
+/* Source footer, as on the website: right-aligned; "Full entry on TKGJE" is a quiet link underlined only on hover. */
+.tsukeru-word-tooltip .tsukeru-dictionary-source { display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 4px !important; margin: 8px 0 !important; color: var(--tsukeru-secondary) !important; font-family: var(--tsukeru-mono) !important; font-size: 10px !important; line-height: 1.35 !important; text-align: right !important; }
+.tsukeru-word-tooltip .tsukeru-dictionary-source-label { font-weight: 600 !important; letter-spacing: .04em !important; text-transform: uppercase !important; }
+.tsukeru-word-tooltip .tsukeru-dictionary-source-link { color: var(--tsukeru-blue) !important; font-weight: 650 !important; text-decoration: underline !important; text-underline-offset: 2px !important; }
+.tsukeru-word-tooltip .tsukeru-dictionary-source-link:hover { color: var(--tsukeru-ink) !important; }
+.tsukeru-word-tooltip .tsukeru-full-entry-link { color: var(--tsukeru-secondary) !important; font-weight: 600 !important; text-decoration: none !important; text-underline-offset: 2px !important; }
+.tsukeru-word-tooltip .tsukeru-full-entry-link:hover,
+.tsukeru-word-tooltip .tsukeru-full-entry-link:focus-visible { color: var(--tsukeru-blue) !important; text-decoration: underline !important; }
 
 .tsukeru-word-tooltip .tsukeru-tooltip-loading,
 .tsukeru-word-tooltip .tsukeru-tooltip-error,
@@ -849,6 +855,10 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 .tsukeru-word-tooltip .tsukeru-on-label { color: var(--tsukeru-blue) !important; font-weight: 700 !important; }
 .tsukeru-word-tooltip .tsukeru-kun-label { color: var(--tsukeru-attention) !important; font-weight: 700 !important; }
 .tsukeru-word-tooltip .tsukeru-kanji-meaning { color: var(--tsukeru-secondary) !important; font-size: 11.5px !important; }
+/* The page's furigana rule lifts every rt (position: relative; z-index: 10) above the
+   page text. In the popup that lifted it over the sticky footer, so furigana scrolled
+   under the footer still showed through it; here rt stays in normal stacking order. */
+.tsukeru-word-tooltip rt { position: static !important; z-index: auto !important; }
 .tsukeru-word-tooltip mark.example-highlight { background: rgba(210, 154, 39, .28) !important; color: inherit !important; }
 
 /* Generic page feedback uses the same restrained full-border treatment in every theme. */

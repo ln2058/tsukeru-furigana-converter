@@ -15,6 +15,7 @@ Outputs:
 - The card layout shared with the EZFurigana website: frequency badge, pitch-marked reading, form line with conjugation labels, Meaning / Kanji tabs, and a Kanji tab that loads on first open with stroke-order diagrams and KanjiVG attribution.
 - A "Play sentence" line showing the sentence around the clicked word (account audio: a free account's weekly tries or a Supporter's), with "Explain" to its right: the sentence explained in the display language (connected accounts), opened below the line.
 - A play button, like the word's, at the end of each TKGJE example with a recorded reading (account audio, refused the same way as Play sentence).
+- A source footer on the right, as on the website: "Full entry on TKGJE ↗" for a TKGJE entry with its own page, otherwise "Source: TKGJE" or "Source: JMdict".
 - Refusals as toasts: a browser with no account connected is invited to sign in for free (Connect), and a free account past its tries is offered Supporter (pricing).
 - In ja/ko/zh-CN/zh-TW, translation controls at the top of the Meaning tab: View translation with the new translations a guest or free account has left this week, an AI translation / English switch once translated, and a Supporter line when none are left. Supporters' translations start without a click.
 - `tsukeru-learning`, `tsukeru-known`, and `tsukeru-revealed` classes and Study/known-reading attributes on the page.
@@ -41,6 +42,7 @@ Failure Modes:
 Security Notes:
 - Escapes/sanitizes rendered content; AI ruby and sentence explanations use DOM text nodes. Only trusted clicks can generate translations: a reader's click on View translation, or, for a Supporter, the trusted click that opened the word.
 - Toast links go only to fixed EZFurigana pages (account Connect or pricing), never to page input.
+- Dictionary source links go only to a checked TKGJE entry page or fixed TKGJE/JMdict pages, always with noreferrer so the reader's page is not sent.
 - Stroke diagrams are built with DOM APIs from paths re-checked against SVG path syntax; tier, accent, and inflection values are matched against fixed allowlists before rendering.
 - Report opening/submission requires trusted clicks; word, reading, and context are held in isolated-script state rather than read back from page fields.
 - Avoids direct third-party media fetches from page context.
@@ -691,8 +693,6 @@ function addTooltipInteractionHandlers(reportInfo = null) {
       }
     };
   });
-
-  bindTooltipDisclosureHandlers(tooltip);
 }
 
 function isCurrentTooltipLookup(tooltip, version, word) {
@@ -702,35 +702,6 @@ function isCurrentTooltipLookup(tooltip, version, word) {
     tooltip._lookupVersion === version &&
     tooltip.dataset.word === word
   );
-}
-
-function setTooltipSectionExpanded(section, expanded) {
-  if (!section) return;
-  const toggle = section.querySelector('.tsukeru-dropdown-toggle');
-  const content = section.querySelector('.tsukeru-dropdown-content');
-  const arrow = section.querySelector('.tsukeru-dropdown-arrow');
-  section.dataset.expanded = String(expanded);
-  if (toggle) toggle.setAttribute('aria-expanded', String(expanded));
-  if (content) content.classList.toggle('tsukeru-hidden', !expanded);
-  if (arrow) arrow.classList.toggle('tsukeru-rotate-180', expanded);
-}
-
-function bindTooltipDisclosureHandlers(tooltip) {
-  tooltip.querySelectorAll('.tsukeru-dropdown-toggle').forEach((toggle) => {
-    toggle.onclick = (event) => {
-      event.stopPropagation();
-      const section = toggle.closest('.tsukeru-async-section');
-      if (!section) return;
-      const expanded = section.dataset.expanded === 'true';
-      setTooltipSectionExpanded(section, !expanded);
-      if (!expanded && section.dataset.state === 'idle') {
-        if (section.dataset.section === 'example') {
-          loadExampleSentence(tooltip.dataset.word);
-        }
-      }
-      requestAnimationFrame(() => positionTooltip(tooltip._activeRuby, tooltip));
-    };
-  });
 }
 
 // ── Tooltip HTML builders ─────────────────────────────────────────────────────
@@ -937,6 +908,7 @@ function generateAltReadingsDropdown(alternativeReadings, uniqueId) {
 // ── Definition rendering ──────────────────────────────────────────────────────
 
 const JMDICT_SOURCE_URL = 'https://www.edrdg.org/jmdict/j_jmdict.html';
+const TKGJE_HOME_URL = 'https://www.tkgje.jp/index.html';
 
 function getTextValues(value) {
   if (typeof value === 'string') return value.trim() ? [value.trim()] : [];
@@ -956,7 +928,23 @@ function getSafeDictionarySourceUrl(source, value) {
   }
 }
 
-const EXAMPLE_ID_RE = /^[0-9]{5}_[A-Za-z0-9_-]{1,100}$/;
+/**
+ * The source footer, as on the website: a TKGJE entry (English or translated)
+ * with its own page links to it as "Full entry on TKGJE"; one without a page,
+ * and JMdict, show "Source: name". Unlike the website, every link keeps
+ * noreferrer so TKGJE is not told which page the reader was on.
+ */
+function getDictionarySourceHtml(normalized) {
+  if (!normalized) return '';
+  const link = (url, text, className) => `<a class="${className}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>`;
+  if (normalized.source === 'je_dict' && normalized.sourceUrl) {
+    return `<div class="tsukeru-dictionary-source">${link(normalized.sourceUrl, `${t('content_full_entry_tkgje', undefined, 'Full entry on TKGJE')} ↗`, 'tsukeru-full-entry-link')}</div>`;
+  }
+  const [name, url] = normalized.source === 'je_dict' ? ['TKGJE', TKGJE_HOME_URL] : ['JMdict', JMDICT_SOURCE_URL];
+  return `<div class="tsukeru-dictionary-source"><span class="tsukeru-dictionary-source-label">${escapeHtml(t('utility_source', undefined, 'Source'))}:</span>${link(url, name, 'tsukeru-dictionary-source-link')}</div>`;
+}
+
+const EXAMPLE_ID_RE =/^[0-9]{5}_[A-Za-z0-9_-]{1,100}$/;
 const SPEAKER_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7H3a1 1 0 00-1 1v4a1 1 0 001 1h2l4 3V4L5 7z"/><path d="M13.5 7.5a3 3 0 010 5"/></svg>';
 
 function normalizeTkgjeExamples(examples, senses, definitionLang = 'en') {
@@ -1037,8 +1025,7 @@ function normalizeDefinitionData(data) {
         senses: trimmed,
         reading: String(richEntry.reading || '').trim(),
         headerPos: String((localized && Array.isArray(richEntry.pos) ? richEntry.pos.join(', ') : '') || richEntry.part_of_speech || (Array.isArray(richEntry.pos_tags) ? richEntry.pos_tags.join(', ') : '')).trim(),
-        sourceUrl: getSafeDictionarySourceUrl('je_dict', richEntry.source_url),
-        hasAttachedExamples: trimmed.some(sense => Boolean(sense.example))
+        sourceUrl: getSafeDictionarySourceUrl('je_dict', richEntry.source_url || richEntry.tkgje_url)
       };
     }
   }
@@ -1197,16 +1184,10 @@ function renderDefinitionTooltip(tooltip, wordInfo, data) {
   }
 
   // Same order as the website card (docs/dictionary-popup.md in the website repo).
-  if (!normalized.hasAttachedExamples) {
-    html += getAsyncSectionHtml('example', 'tsukeru-example-container', t('content_example_section', undefined, 'Example sentence'));
-  }
-
+  // There is no looked-up example sentence: examples come only with TKGJE entries.
   html += generateAltReadingsDropdown(wordInfo.altReadings, Date.now());
 
-  if (normalized.sourceUrl) {
-    const sourceName = normalized.source === 'je_dict' ? 'TKGJE' : 'JMdict';
-    html += `<div class="tsukeru-dictionary-source"><span>${escapeHtml(t('utility_source', undefined, 'Source'))}: </span><a href="${escapeHtml(normalized.sourceUrl)}" target="_blank" rel="noopener noreferrer">${sourceName}</a></div>`;
-  }
+  html += getDictionarySourceHtml(normalized);
   html += `</div>`;
   if (kanjiCount > 0) {
     html += `<div id="tsukeru-kanji-container" class="tsukeru-tab-panel tsukeru-kanji-panel tsukeru-hidden" role="tabpanel" data-tab-panel="kanji" data-section="kanji" data-state="idle" aria-live="polite"></div>`;
@@ -1278,19 +1259,6 @@ function bindTooltipTabs(tooltip) {
       next.focus();
     };
   });
-}
-
-function getAsyncSectionHtml(sectionName, containerId, label) {
-  const toggleClass = 'tsukeru-example-toggle';
-  const contentClass = 'tsukeru-example-content';
-  return `
-    <div id="${containerId}" class="tsukeru-async-section tooltip-learning-section" data-section="${sectionName}" data-state="idle" data-expanded="false">
-      <button type="button" class="${toggleClass} tsukeru-dropdown-toggle tooltip-learning-toggle" aria-expanded="false" aria-controls="${containerId}-content">
-        <span>${escapeHtml(label)}</span>
-        <svg class="tsukeru-dropdown-arrow tooltip-disclosure-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-      </button>
-      <div id="${containerId}-content" class="${contentClass} tsukeru-dropdown-content tsukeru-hidden" role="region" aria-live="polite"></div>
-    </div>`;
 }
 
 // ── Dictionary lookup ─────────────────────────────────────────────────────────
@@ -1643,110 +1611,6 @@ function fallbackTTS(text, buttonElement) {
   } else {
     if (buttonElement) buttonElement.classList.remove('speaking');
   }
-}
-
-// ── Async tooltip sections ────────────────────────────────────────────────────
-
-function getAsyncSectionLabel() {
-  return t('content_example_section', undefined, 'Example sentence');
-}
-
-function renderAsyncLoading(container) {
-  const content = container?.querySelector('.tsukeru-dropdown-content');
-  if (!content) return;
-  container.dataset.state = 'loading';
-  content.innerHTML = `<div class="tooltip-loading tooltip-loading-inline tsukeru-async-loading" role="status" aria-live="polite"><span class="tooltip-loading-spinner tsukeru-loader" aria-hidden="true"></span><span>${escapeHtml(t('content_loading', undefined, 'Loading...'))}</span></div>`;
-  content.classList.toggle('tsukeru-hidden', container.dataset.expanded !== 'true');
-}
-
-function updateAsyncSectionContent(tooltip, container, state, label, contentValue) {
-  if (!container || !container.isConnected) return;
-  const toggle = container.querySelector('.tsukeru-dropdown-toggle');
-  const content = container.querySelector('.tsukeru-dropdown-content');
-  if (!toggle || !content) return;
-
-  const labelElement = toggle.querySelector('span');
-  if (labelElement) labelElement.textContent = label;
-  container.dataset.state = state;
-  if (typeof contentValue === 'string') {
-    content.innerHTML = contentValue;
-  } else {
-    content.replaceChildren();
-    if (contentValue?.nodeType) content.appendChild(contentValue);
-  }
-  setTooltipSectionExpanded(container, container.dataset.expanded === 'true');
-  requestAnimationFrame(() => positionTooltip(tooltip._activeRuby, tooltip));
-}
-
-function createExampleSentenceContent(data) {
-  const fragment = document.createDocumentFragment();
-  const item = document.createElement('div');
-  item.className = 'tsukeru-example-item';
-
-  const japanese = document.createElement('div');
-  japanese.className = 'tsukeru-example-jp';
-  japanese.lang = 'ja';
-  japanese.appendChild(sanitizeHtmlFragment(data?.japanese_furigana_html || ''));
-
-  const english = document.createElement('div');
-  english.className = 'tsukeru-example-en';
-  english.lang = 'en';
-  english.textContent = `- ${String(data?.english || '')}`;
-
-  item.append(japanese, english);
-  fragment.appendChild(item);
-  return fragment;
-}
-
-function renderAsyncUnavailable(tooltip, container, message) {
-  if (!container || !container.isConnected) return;
-  const label = getAsyncSectionLabel(container.dataset.section);
-  updateAsyncSectionContent(
-    tooltip,
-    container,
-    message ? 'error' : 'empty',
-    label,
-    `<div class="tsukeru-async-unavailable">${escapeHtml(t('content_section_unavailable', undefined, 'Not available right now'))}</div>`
-  );
-}
-
-async function loadExampleSentence(word) {
-  const tooltip = ensureDictionaryTooltip();
-  const container = document.getElementById('tsukeru-example-container');
-  const coordinator = tooltip._asyncCoordinator;
-  if (!container || !coordinator || !word) return;
-  renderAsyncLoading(container);
-  const requestVersion = tooltip._lookupVersion;
-  return coordinator.open('example', async () => {
-    const response = await chrome.runtime.sendMessage({ action: 'fetchExampleSentence', word });
-    if (!response?.success) {
-      throw createRuntimeResponseError(response, 'Example sentence lookup failed');
-    }
-    return response?.success && response.data?.japanese ? response.data : null;
-  }, {
-    onSuccess: (data) => {
-      if (!isCurrentTooltipLookup(tooltip, requestVersion, word)) return;
-      if (!data) {
-        renderAsyncUnavailable(tooltip, container, false);
-        return;
-      }
-      updateAsyncSectionContent(
-        tooltip,
-        container,
-        'loaded',
-        t('content_example_sentence_count', ['1'], 'Example Sentence (1)'),
-        createExampleSentenceContent(data)
-      );
-    },
-    onError: (error) => {
-      if (!isCurrentTooltipLookup(tooltip, requestVersion, word)) return;
-      console.warn('Tsukeru: example enrichment failed', error);
-      if (error?.rateLimitType || error?.errorCode === 'service_unavailable') {
-        showRateLimitToast(error.errorCode === 'service_unavailable' ? 'service_unavailable' : (error.rateLimitType || 'service_unavailable'), error.retryAfter, error.retryAt, 'examples');
-      }
-      renderAsyncUnavailable(tooltip, container, true);
-    }
-  });
 }
 
 function renderTooltipPanelLoading() {

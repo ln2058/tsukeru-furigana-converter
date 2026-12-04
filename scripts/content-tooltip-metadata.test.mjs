@@ -151,6 +151,31 @@ for (const tooltipUrl of tooltipFiles) {
     assert.doesNotMatch(tooltip.innerHTML, /tsukeru-example-container/);
   });
 
+  test(`${browserName} source footer matches the website, without sending the referrer`, () => {
+    const { sandbox, tooltip } = loadRenderer(tooltipUrl);
+    const info = { word: '大人', reading: '', jlpt: '', pos: '' };
+    const footer = () => tooltip.innerHTML.match(/<div class="tsukeru-dictionary-source">[\s\S]*?<\/div>/)?.[0] || '';
+    const entry = { reading: 'おとな', gloss: 'adult', definitions: [{ sense_number: 1, gloss: 'adult' }] };
+    const page = 'https://www.tkgje.jp/entries/02500/02856_otona.html';
+
+    sandbox.renderDefinitionTooltip(tooltip, info, { source: 'je_dict', entry: { ...entry, source_url: page } });
+    assert.match(footer(), new RegExp(`class="tsukeru-full-entry-link" href="${page}" target="_blank" rel="noopener noreferrer">Full entry on TKGJE ↗</a>`));
+    assert.doesNotMatch(footer(), /Source/);
+
+    // A translated entry names its page as tkgje_url, as the website reads it.
+    sandbox.renderDefinitionTooltip(tooltip, info, { source: 'je_localized_cache', locale: 'ja', entry: { ...entry, tkgje_url: page } });
+    assert.match(footer(), /tsukeru-full-entry-link/);
+
+    sandbox.renderDefinitionTooltip(tooltip, info, { source: 'je_dict', entry });
+    assert.match(footer(), /Source:<\/span><a class="tsukeru-dictionary-source-link" href="https:\/\/www\.tkgje\.jp\/index\.html" target="_blank" rel="noopener noreferrer">TKGJE<\/a>/);
+    // No looked-up (Tatoeba) example sentence section, for a TKGJE entry without examples or for JMdict.
+    assert.doesNotMatch(tooltip.innerHTML, /tsukeru-example-container|tsukeru-async-section/);
+
+    sandbox.renderDefinitionTooltip(tooltip, info, { entries: [{ kana: ['おとな'], senses: [{ glosses: ['adult'] }] }] });
+    assert.match(footer(), /Source:<\/span><a class="tsukeru-dictionary-source-link" href="https:\/\/www\.edrdg\.org\/jmdict\/j_jmdict\.html" target="_blank" rel="noopener noreferrer">JMdict<\/a>/);
+    assert.doesNotMatch(tooltip.innerHTML, /tsukeru-example-container|tsukeru-async-section/);
+  });
+
   test(`${browserName} rejects unsafe TKGJE source URLs and keeps attached example selection bounded`, () => {
     const { sandbox } = loadRenderer(tooltipUrl);
     for (const url of [

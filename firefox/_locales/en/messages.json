@@ -333,14 +333,8 @@
   "content_more_count": {
     "message": "+$1 more"
   },
-  "content_example_sentence_count": {
-    "message": "Example Sentence ($1)"
-  },
-  "content_example_section": {
-    "message": "Examples"
-  },
-  "content_section_unavailable": {
-    "message": "Not available right now"
+  "content_full_entry_tkgje": {
+    "message": "Full entry on TKGJE"
   },
   "content_play_pronunciation": {
     "message": "Play pronunciation"
@@ -628,6 +622,12 @@
   },
   "clear_list": {
     "message": "Clear list"
+  },
+  "vocab_find_word": {
+    "message": "Find a word"
+  },
+  "vocab_search_empty": {
+    "message": "No words match your search."
   },
   "learning_empty_text": {
     "message": "No words in your learning list yet"
