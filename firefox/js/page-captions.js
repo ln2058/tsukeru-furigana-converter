@@ -1,16 +1,17 @@
 /*
 Module: page-captions
-Purpose: Runs in the page itself (not the extension's isolated world) on YouTube (including its players embedded on other sites) and Netflix, and passes the Japanese subtitle file the site's own player downloads to Tsukeru's content script, so upcoming lines can get furigana before they show. On YouTube it also passes the languages of the video's caption tracks, so Tsukeru can tell a reader that Japanese captions exist but are turned off.
+Purpose: Runs in the page itself (not the extension's isolated world) on YouTube (including its players embedded on other sites) and Netflix, and passes the Japanese subtitle file the site's own player downloads to Tsukeru's content script, so upcoming lines can get furigana before they show. On YouTube it also passes the languages of the video's caption tracks, so Tsukeru can tell a reader that Japanese captions exist but are turned off, and turns them on in the player when the reader asks Tsukeru to.
 
 Inputs:
 - Responses to the player's own requests: YouTube's `/api/timedtext` (`fmt=json3`, Japanese tracks only) and Netflix's TTML subtitle files (an XML `<tt>` document in Japanese).
-- On YouTube, the player's own caption track list (`getPlayerResponse()`), read when a video plays or when the content script asks (`youtube-tracks-request`).
+- On YouTube, the player's own caption track list (`getPlayerResponse()`), read when a video plays or when the content script asks (`youtube-tracks-request`), and the content script's request to turn Japanese captions on (`youtube-japanese-on`, for the video on screen).
 
 Outputs:
-- One `window.postMessage` per subtitle file to this window's own origin: `{ source: 'tsukeru-page-captions', kind, track, body }`, where `kind` is `youtube-json3` or `netflix-ttml`, `track` names the video and language only, and `body` is the file's text; or `kind` `youtube-tracks`, whose `body` is a JSON list of the video's tracks as `{ lang, auto }` (at most 60).
+- One `window.postMessage` per subtitle file to this window's own origin: `{ source: 'tsukeru-page-captions', kind, track, body }`, where `kind` is `youtube-json3` or `netflix-ttml`, `track` names the video and language only, and `body` is the file's text; or `kind` `youtube-tracks`, whose `body` is a JSON list of the video's tracks as `{ lang, auto }` (at most 60) and whose `track.lang` is the language showing now, if any.
 
 Side Effects:
 - Wraps `XMLHttpRequest.prototype.open`/`send` and `window.fetch` to read matching responses after the player has them. Requests are never changed, delayed, or repeated.
+- On `youtube-japanese-on`, selects the video's Japanese caption track (written captions before automatic ones) in YouTube's player.
 
 Failure Modes:
 - Responses that cannot be read (opaque, too large, another format) are ignored; the content script then adds furigana to each line as it shows.
@@ -18,6 +19,7 @@ Failure Modes:
 
 Security Notes:
 - Never sends data anywhere: it only posts to the same window, where the page could read it anyway. Request addresses, tokens and cookies are not passed on.
+- Any script on the page can send `youtube-japanese-on`; it can only choose a caption track, which the page can do anyway.
 - The content script treats every posted message as untrusted page data and validates its shape and size.
 */
 (() => {
@@ -85,23 +87,43 @@ Security Notes:
       const response = typeof player?.getPlayerResponse === 'function' ? player.getPlayerResponse() : null;
       const video = String(response?.videoDetails?.videoId || '').slice(0, 64);
       if (!video) return;
-      const list = response?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
-      const tracks = (Array.isArray(list) ? list : []).slice(0, 60).map((track) => ({
+      const tracks = youtubeTrackList(response).map((track) => ({
         lang: String(track?.languageCode || '').slice(0, 16),
         auto: track?.kind === 'asr',
       }));
       const body = JSON.stringify(tracks);
       if (!force && tracksPosted === `${video}:${body}`) return;
       tracksPosted = `${video}:${body}`;
-      window.postMessage({ source: SOURCE, kind: 'youtube-tracks', track: { video, lang: '' }, body }, location.origin);
+      const showing = typeof player.getOption === 'function' ? player.getOption('captions', 'track') : null;
+      const lang = String(showing?.languageCode || '').slice(0, 16);
+      window.postMessage({ source: SOURCE, kind: 'youtube-tracks', track: { video, lang }, body }, location.origin);
     } catch (_) { /* The tip and counters then do without the track list. */ }
+  }
+
+  function youtubeTrackList(response) {
+    const list = response?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
+    return (Array.isArray(list) ? list : []).slice(0, 60);
+  }
+
+  /** The reader pressed Tsukeru's button: choose the Japanese track of the video on screen. */
+  function turnOnJapanese(video) {
+    try {
+      const player = document.getElementById('movie_player');
+      const response = typeof player?.getPlayerResponse === 'function' ? player.getPlayerResponse() : null;
+      if (!video || response?.videoDetails?.videoId !== video || typeof player.setOption !== 'function') return;
+      const japanese = youtubeTrackList(response).filter((track) => /^ja\b/i.test(track?.languageCode || ''));
+      const track = japanese.find((item) => item.kind !== 'asr') || japanese[0];
+      if (!track) return;
+      if (typeof player.loadModule === 'function') player.loadModule('captions');
+      player.setOption('captions', 'track', { languageCode: track.languageCode, ...(track.kind === 'asr' && { kind: 'asr' }) });
+    } catch (_) { /* The content script sees that nothing changed and says so. */ }
   }
   if (youtube) {
     document.addEventListener('playing', () => setTimeout(postYoutubeTracks, 0), true);
     window.addEventListener('message', (event) => {
-      if (event.source === window && event.data?.source === 'tsukeru-content-captions' && event.data.kind === 'youtube-tracks-request') {
-        postYoutubeTracks(true);
-      }
+      if (event.source !== window || event.data?.source !== 'tsukeru-content-captions') return;
+      if (event.data.kind === 'youtube-tracks-request') postYoutubeTracks(true);
+      else if (event.data.kind === 'youtube-japanese-on') turnOnJapanese(event.data.video);
     });
   }
 

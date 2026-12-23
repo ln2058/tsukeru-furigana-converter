@@ -61,10 +61,11 @@ for (const browserName of ['chrome', 'firefox']) {
   });
 
   test(`${browserName} text is taken only inside shadow roots; nested roots are watched; light DOM text is the page's`, () => {
-    const root = { nodeType: 11, host: {} };
+    const media = { addEventListener() {}, querySelectorAll: () => [] };
+    const root = { nodeType: 11, host: {}, ...media };
     const shadowText = { nodeType: 3, nodeValue: '日本語のコメント', parentElement: {}, getRootNode: () => root };
     const lightText = { nodeType: 3, nodeValue: '日本語の本文', parentElement: {}, getRootNode: () => ({}) };
-    const nestedRoot = { nodeType: 11, mode: 'open', host: {} };
+    const nestedRoot = { nodeType: 11, mode: 'open', host: {}, ...media };
     const nestedHost = { nodeType: 1, localName: 'bili-rich-text', shadowRoot: nestedRoot, matches: () => true };
     const walkerNodes = [nestedHost, { nodeType: 3, nodeValue: 'こんにちは', parentElement: {} }, { nodeType: 3, nodeValue: 'hello', parentElement: {} }];
     const api = load(browserName, {

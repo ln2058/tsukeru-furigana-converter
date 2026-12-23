@@ -50,6 +50,7 @@ const SHADOW_COMPOUND_PARTS_RE = /^(?:\[[^\]]*\]|:not\((?:[^()]|\([^()]*\))*\)|\
 let shadowActive = false;
 let shadowSettings = null;
 const shadowRootSet = new Set();
+const shadowVideoRoots = new Set();
 const shadowObservers = new Map();
 let shadowPendingScan = new Set();
 let shadowPendingText = new Set();
@@ -245,9 +246,32 @@ function observeShadowRoot(root) {
   shadowObservers.set(root, observer);
 }
 
+/** Videos inside the page's web components (roots where one was seen). */
+function shadowVideos() {
+  const videos = [];
+  for (const root of shadowVideoRoots) {
+    if (root.host?.isConnected) videos.push(...root.querySelectorAll('video'));
+  }
+  return videos;
+}
+
+function onShadowMedia(event) {
+  if (!(event.target instanceof HTMLVideoElement)) return;
+  shadowVideoRoots.add(event.currentTarget);
+  if (typeof onCaptionShadowMedia === 'function') onCaptionShadowMedia(event);
+}
+
 function trackShadowRoot(root) {
   if (!root || shadowRootSet.has(root) || shadowRootSet.size >= SHADOW_MAX_ROOTS) return;
   shadowRootSet.add(root);
+  // Media events do not leave a component: pass them to the caption code (removed with the root itself).
+  for (const type of ['playing', 'pause', 'ended', 'seeked']) root.addEventListener(type, onShadowMedia, true);
+  const videos = root.querySelectorAll('video');
+  if (videos.length) shadowVideoRoots.add(root);
+  // One that was playing before its component was found.
+  for (const video of videos) {
+    if (!video.paused && typeof onCaptionShadowMedia === 'function') onCaptionShadowMedia({ type: 'playing', target: video });
+  }
   if (shadowActive) observeShadowRoot(root);
   queueShadowScan(root);
 }

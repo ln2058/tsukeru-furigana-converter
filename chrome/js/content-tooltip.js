@@ -13,7 +13,7 @@ Inputs:
 Outputs:
 - Tooltip rendering updates with Japanese language tags for words/readings/examples, checked-word and Learning/Known requests to the background store, and report payload messages.
 - The card layout shared with the EZFurigana website: frequency badge, pitch-marked reading, form line with conjugation labels, Meaning / Kanji tabs, and a Kanji tab that loads on first open with stroke-order diagrams and KanjiVG attribution.
-- A "Play sentence" line showing the sentence around the clicked word (account audio: a free account's weekly tries or a Supporter's), with "Explain" to its right: the sentence explained in the display language (connected accounts), opened below the line.
+- While EZFurigana offers sentence audio (`sentenceAudioAvailable`), a "Play sentence" line showing the sentence around the clicked word; otherwise "Explain" alone (account audio: a free account's weekly tries or a Supporter's), with "Explain" to its right: the sentence explained in the display language (connected accounts), opened below the line.
 - A play button, like the word's, at the end of each TKGJE example with a recorded reading (account audio, refused the same way as Play sentence).
 - A source footer on the right, as on the website: "Full entry on TKGJE ↗" for a TKGJE entry with its own page, otherwise "Source: TKGJE" or "Source: JMdict".
 - Refusals as toasts: a browser with no account connected is invited to sign in for free (Connect), and a free account past its tries is offered Supporter (pricing).
@@ -85,6 +85,7 @@ function createRuntimeResponseError(response, fallbackMessage) {
 // ── Dictionary tooltip: enable / click handling ───────────────────────────────
 
 function enableDictionaryPopups() {
+  watchSentenceAudio();
   // Remove handlers registered by ANY previous context so we never stack
   // duplicate listeners across repeated script injections.
   if (document.__tsukeruClickHandler__) {
@@ -798,7 +799,7 @@ function renderTooltipReadingWithPitch(reading, accentValue) {
   return `<span class="tsukeru-pitch" title="${escapeHtml(title)}" aria-label="${escapeHtml(`${reading} ${title}`)}">${spans}</span>`;
 }
 
-/** "Play sentence" as the sentence it reads, the clicked word marked; empty without one. */
+/** "Play sentence" as the sentence it reads, the clicked word marked, and "Explain" (alone while sentence audio is off); empty without one. */
 function renderTooltipSentenceLine(sentence, word) {
   if (!sentence) return '';
   const at = word ? sentence.indexOf(word) : -1;
@@ -810,6 +811,13 @@ function renderTooltipSentenceLine(sentence, word) {
     : `${lead}${escapeHtml(sentence.slice(from, at))}<mark class="tsukeru-sentence-word">${escapeHtml(word)}</mark>${escapeHtml(sentence.slice(at + word.length))}`;
   const label = t('content_play_sentence', undefined, 'Play sentence');
   const explainLabel = t('content_explain_sentence', undefined, 'Explain this sentence');
+  const explain = `<button type="button" class="tsukeru-explain-btn" title="${escapeHtml(explainLabel)}"
+          aria-label="${escapeHtml(explainLabel)}" aria-expanded="false">${escapeHtml(t('content_explain', undefined, 'Explain'))}</button>`;
+  // Without sentence audio the sentence is here only to be explained, as on the website.
+  if (!sentenceAudioOn) return `
+      <div class="tsukeru-sentence-row">
+      ${explain}
+      </div>`;
   return `
       <div class="tsukeru-sentence-row">
       <button type="button" class="tsukeru-sentence-play" data-sentence="${escapeHtml(sentence)}"
@@ -817,8 +825,7 @@ function renderTooltipSentenceLine(sentence, word) {
           <svg class="tsukeru-sentence-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" fill="currentColor"/></svg>
           <span class="tsukeru-sentence-text" lang="ja">${text}</span>
       </button>
-      <button type="button" class="tsukeru-explain-btn" title="${escapeHtml(explainLabel)}"
-          aria-label="${escapeHtml(explainLabel)}" aria-expanded="false">${escapeHtml(t('content_explain', undefined, 'Explain'))}</button>
+      ${explain}
       </div>`;
 }
 
@@ -1391,6 +1398,28 @@ function showRefusal(message, code, placement) {
   const link = refusalLink(code, placement);
   if (TsukeruUiMessages.refusalOffer(code) === 'pricing') noteTsukeruPrompt(placement);
   showToast(message, link ? { type: 'info', duration: 9000, link } : { type: 'error' });
+}
+
+// ── Whether EZFurigana offers sentence audio now ─────────────────────────────
+// Off until the background says so; its buttons then show here and in the page dock.
+let sentenceAudioOn = false;
+let sentenceAudioWatched = false;
+
+async function refreshSentenceAudio() {
+  const answer = await askBackground({ action: 'sentenceAudioAvailable' });
+  if (!answer?.success || sentenceAudioOn === (answer.available === true)) return;
+  sentenceAudioOn = answer.available === true;
+  if (typeof renderPageDockAudio === 'function') renderPageDockAudio();
+}
+
+/** Ask now, and again when the stored plan figures change. */
+function watchSentenceAudio() {
+  void refreshSentenceAudio();
+  if (sentenceAudioWatched) return;
+  sentenceAudioWatched = true;
+  chrome.storage?.onChanged?.addListener((changes, area) => {
+    if (area === 'local' && changes.supporterPerks) void refreshSentenceAudio();
+  });
 }
 
 // Shared with the popup's My Words, which shows the same notice.

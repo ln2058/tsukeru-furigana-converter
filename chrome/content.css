@@ -1245,6 +1245,7 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 .tsukeru-page-dock *::before,
 .tsukeru-page-dock *::after { box-sizing: border-box !important; }
 .tsukeru-page-dock .tsukeru-hidden,
+.tsukeru-page-dock .tsukeru-dock-button.tsukeru-hidden,
 .tsukeru-page-dock .tsukeru-dock-count.tsukeru-hidden,
 .tsukeru-page-dock[data-collapsed="true"] .tsukeru-dock-bar,
 .tsukeru-page-dock[data-collapsed="true"] .tsukeru-dock-panel,

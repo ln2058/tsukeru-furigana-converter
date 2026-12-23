@@ -6,7 +6,7 @@ Inputs:
 - The page's `<video>` elements and their text tracks (only a track the reader turned on and that is Japanese).
 - Netflix subtitle cues from content-caption-cues (parsed TTML), and Netflix's own caption box (`.player-timedtext`), whose line tells which cues to show (Netflix restarts its video's clock after an ad, so the clock offset is set from it).
 - Resource timing entries for subtitle files (`.vtt`, `.webvtt`, `.srt`, `.ttml`, `.dfxp`) the page already loaded.
-- For a player Tsukeru does not know, the text in the video's player box, sampled once a second while a watched video plays (from content-captions), at most `CAPTION_OVERLAY_MAX_SCANS` times a page and `CAPTION_OVERLAY_MAX_NODES` text nodes a time.
+- For a player Tsukeru does not know, the text in the video's player box, sampled once a second while a watched video plays (from content-captions), `CAPTION_OVERLAY_MAX_SCANS` times a video and then once every `CAPTION_OVERLAY_SLOW_EVERY` seconds, `CAPTION_OVERLAY_MAX_NODES` text nodes a time, open shadow roots in the player included.
 - Processed lines from content-caption-cues and the caption allowance from content-captions.
 
 Outputs:
@@ -18,13 +18,15 @@ Side Effects:
 - Sets a Japanese text track the reader turned on to `hidden` while the layer shows it (the browser stops drawing it but keeps its cues), and back to `showing` when furigana is cleared or the video itself goes fullscreen.
 - On Netflix, marks the page (`data-tsukeru-netflix-captions`) so content.css hides Netflix's own caption box, only while the layer shows the same line; sets content-caption-cues' clock offset.
 - Gives a static player box `position: relative` so the layer can sit over the video.
+- Adds one style element to a shadow root whose caption box is hidden, removed when furigana is cleared.
 - Fetches at most a few subtitle files the page already loaded (normally from the browser's cache).
 
 Failure Modes:
 - A video that goes fullscreen by itself cannot show a layer; its track is shown again by the browser, without furigana, until fullscreen ends.
 - A Netflix line that is not in the cue list (or not matched to it) shows in Netflix's own captions, without furigana.
 - Subtitles drawn as pictures (burned in, or styled ASS subtitles on a canvas) have no text: nothing is shown, and a styled-subtitle player gets a one-time hint.
-- An unknown player's caption box that is replaced, or never shows two different lines in the same place, is not found (or is let go): captions there show without furigana, as before.
+- An unknown player's caption box that never shows two different lines in the same place is not found; one replaced for each line needs three, each steady for two looks. Captions there show without furigana, as before.
+- A video inside a web component gets the layer beside the component, only when the box around it is about the video's size; while the component is fullscreen its own captions show, without furigana.
 
 Security Notes:
 - Cue text is set as text; processed HTML goes through the shared sanitizer (sanitizeHtmlFragment) before insertion.
@@ -41,12 +43,26 @@ const CAPTION_VTT_MAX_CHARS = 2 * 1024 * 1024;
 // Subtitle files a player may load: WebVTT, SRT and TTML (also DFXP); the body decides how it is read.
 const CAPTION_SUBTITLE_FILE_RE = /^https:\/\/[^/]+\/[^?#]*\.(?:vtt|webvtt|srt|ttml2?|dfxp)(?:[?#]|$)/i;
 const CAPTION_SRT_RE = /^\uFEFF?\s*\d+\s*\n\s*\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}\s*-->/;
-// An unknown player's caption box: looked for at most this often a page, in this many text nodes a time.
+// An unknown player's caption box: looked for once a second this often a video, then only now and then
+// (captions may start late), in this many text nodes a time.
 const CAPTION_OVERLAY_MAX_SCANS = 120;
+const CAPTION_OVERLAY_SLOW_EVERY = 10;
+const CAPTION_OVERLAY_MAX_TICKS = 7200;
 const CAPTION_OVERLAY_MAX_NODES = 400;
+const CAPTION_OVERLAY_MAX_VISITED = 5000;
+const CAPTION_OVERLAY_MAX_SPOTS = 20;
 const CAPTION_OVERLAY_MAX_CHARS = 160;
 // The same box shows this many different Japanese lines, in about the same place, before it counts as captions.
 const CAPTION_OVERLAY_CONFIRM_LINES = 2;
+// A player that makes a new box for each line needs more lines, each seen twice without moving (a comment moves).
+const CAPTION_OVERLAY_CONFIRM_REPLACED = 3;
+const CAPTION_OVERLAY_NEAR = 0.15;
+const CAPTION_OVERLAY_STEADY = 0.02;
+const CAPTION_OVERLAY_COMMENT_RE = /danmaku|danmu|comment|chat/i;
+// A found box that went away between lines is waited for this long before it is let go.
+const CAPTION_OVERLAY_LOST_MS = 20000;
+const CAPTION_BOX_ATTR = 'data-tsukeru-caption-box';
+const CAPTION_BOX_STYLE_ATTR = 'data-tsukeru-caption-style';
 // A box among more Japanese siblings than this is a comment stream (danmaku), not captions.
 const CAPTION_OVERLAY_MAX_SIBLINGS = 4;
 // Comments flowing over a video (PLAYER_COMMENT_SELECTOR in content-dom) are never caption lines, also when pinned at the bottom.
@@ -65,16 +81,42 @@ let captionLayerTimer = 0;
 let captionVttLookedUp = false;
 let captionStyledHintShown = false;
 let captionOverlayScans = 0;
-// Boxes seen over a video: the lines they showed and where (released with the box).
-let captionOverlaySeen = new WeakMap();
+// Places over the video where Japanese text showed: the box, its lines, and where (at most CAPTION_OVERLAY_MAX_SPOTS).
+let captionOverlaySpots = [];
+// The watched video these belong to (its source): another one, such as the next episode, starts over.
+let captionLayerVideoKey = '';
+// Subtitle files already used for an earlier video on this page.
+const captionVttUsed = new Set();
+// Shadow roots given the rule that hides a found caption box.
+const captionStyledRoots = new Set();
 let netflixCaptionObserver = null;
 
 // Player boxes: the layer goes in the player itself, above its own overlays, so its words can be clicked.
 const CAPTION_LAYER_PLAYER_BOXES = '.jwplayer, .video-js, .plyr, .art-video-player, .dplayer, .shaka-video-container, .mejs__container, .flowplayer';
 
+/** The video, or, for a video inside web components, the outermost component's element in the page itself. */
+function captionLightAnchor(video) {
+  let node = video;
+  for (let root = node.getRootNode?.(); root?.host; root = node.getRootNode()) node = root.host;
+  return node;
+}
+
+/** Whether a box is about the video's size, so a layer in it lies over the video. */
+function captionBoxFits(rect, videoRect) {
+  return rect.width <= videoRect.width * 1.3 + 40 && rect.height <= videoRect.height * 1.3 + 40;
+}
+
 function captionLayerVideoHost(video, entry = null) {
   const fullscreen = document.fullscreenElement;
-  if (fullscreen && fullscreen !== video && fullscreen.contains(video)) return fullscreen;
+  const anchor = captionLightAnchor(video);
+  if (fullscreen && fullscreen !== anchor && fullscreen.contains(anchor)) return fullscreen;
+  if (anchor !== video) {
+    // content.css does not reach into a component: the layer goes beside it, in a box of the video's size.
+    if (fullscreen) return null;
+    const videoRect = video.getBoundingClientRect();
+    const box = videoPlayerBox(anchor, videoRect);
+    return box && captionBoxFits(box.getBoundingClientRect(), videoRect) ? box : null;
+  }
   // Netflix's click and controls overlays are later siblings of the video's own box and cover it:
   // the layer goes after them in the whole player (also its fullscreen element).
   if (isNetflixPage()) return video.closest('.watch-video') || video.parentElement;
@@ -238,17 +280,21 @@ function bindVideoTextTracks(video) {
 function renderVideoLayer(video) {
   const entry = captionLayers.get(video);
   if (!entry || !isFuriganaActive || !video.isConnected) return;
-  if (!mountCaptionLayer(entry, video)) return;
+  const mounted = mountCaptionLayer(entry, video);
+  if (entry.overlay) {
+    if (!entry.container.isConnected && !followOverlayBox(video, entry)) return;
+    // Without a layer over the video the player's own captions must show.
+    entry.container.toggleAttribute(CAPTION_BOX_ATTR, mounted);
+  }
+  if (!mounted) {
+    entry.root.remove();
+    return;
+  }
   let cues;
   if (entry.kind === 'mirror') {
-    if (entry.overlay && !entry.container.isConnected) {
-      // The player replaced the box found by its look: let it go, and look again while the video plays.
-      dropOverlayMirror(video, entry);
-      return;
-    }
-    if (!entry.container.isConnected) entry.container = playerCaptionContainer(video) || entry.container;
+    if (!entry.overlay && !entry.container.isConnected) entry.container = playerCaptionContainer(video) || entry.container;
     // The player's caption box is hidden, so its lines are read from its elements (innerText skips hidden text).
-    const cue = plainCue(0, 1, captionBoxText(entry.container));
+    const cue = entry.container.isConnected || !entry.overlay ? plainCue(0, 1, captionBoxText(entry.container)) : null;
     cues = cue ? [cue] : [];
     if (cue && !captionCueTrack) findPlayerSubtitleFile(cue.text);
   } else if (entry.kind === 'netflix') {
@@ -331,21 +377,69 @@ function mirrorPlayerCaptions(video, container, { overlay = false } = {}) {
   if (known?.kind === 'mirror' && known.container === container) return;
   known?.observer?.disconnect();
   known?.root.remove();
-  if (known?.overlay) known.container.removeAttribute('data-tsukeru-caption-box');
+  if (known?.overlay) known.container.removeAttribute(CAPTION_BOX_ATTR);
   const entry = { root: createCaptionLayer('mirror'), track: null, kind: 'mirror', container, overlay };
-  // A box found by its look has no known class: mark it so content.css hides it while the layer shows its lines.
-  if (overlay) container.setAttribute('data-tsukeru-caption-box', '');
   entry.observer = new MutationObserver(() => renderVideoLayer(video));
-  entry.observer.observe(container, { childList: true, subtree: true, characterData: true });
+  if (overlay) {
+    // Where it is over the video, to know the box that replaces it for the next line.
+    entry.place = captionOverlayPlace(container.getBoundingClientRect(), video.getBoundingClientRect());
+    bindOverlayBox(entry, container);
+  } else {
+    entry.observer.observe(container, { childList: true, subtree: true, characterData: true });
+  }
   captionLayers.set(video, entry);
   document.documentElement.setAttribute('data-tsukeru-player-captions', 'true');
   renderVideoLayer(video);
 }
 
+/** A box found by its look has no known class: mark it so it is hidden while the layer shows its lines, and watch it. */
+function bindOverlayBox(entry, box) {
+  entry.container = box;
+  entry.parent = box.parentNode;
+  entry.lostAt = 0;
+  box.setAttribute(CAPTION_BOX_ATTR, '');
+  const scope = box.getRootNode?.();
+  // content.css does not reach into a web component: the same rule goes in there once.
+  if (scope?.host && !scope.querySelector(`style[${CAPTION_BOX_STYLE_ATTR}]`)) {
+    const style = document.createElement('style');
+    style.setAttribute(CAPTION_BOX_STYLE_ATTR, '');
+    style.textContent = `[${CAPTION_BOX_ATTR}] { visibility: hidden !important; }`;
+    scope.appendChild(style);
+    captionStyledRoots.add(scope);
+  }
+  entry.observer.disconnect();
+  entry.observer.observe(box, { childList: true, subtree: true, characterData: true });
+  if (entry.parent) entry.observer.observe(entry.parent, { childList: true });
+}
+
+/**
+ * The found box is gone: take the one the player put in the same place for the
+ * next line. False once it is let go (its surroundings went too, or no line came for a while).
+ */
+function followOverlayBox(video, entry) {
+  const now = Date.now();
+  if (!entry.lostAt) entry.lostAt = now;
+  if (!entry.parent?.isConnected || now - entry.lostAt > CAPTION_OVERLAY_LOST_MS) {
+    dropOverlayMirror(video, entry);
+    return false;
+  }
+  const videoRect = video.getBoundingClientRect();
+  for (const child of Array.from(entry.parent.children).slice(-40)) {
+    if (child.matches(CAPTION_OVERLAY_SKIP) || child.querySelector('video, canvas, iframe, button, input')) continue;
+    const text = (child.textContent || '').trim();
+    if (!text || text.length > CAPTION_OVERLAY_MAX_CHARS || !captionHasJapanese(text)) continue;
+    const rect = child.getBoundingClientRect();
+    if (!rect.width || !captionPlacesNear(captionOverlayPlace(rect, videoRect), entry.place, CAPTION_OVERLAY_NEAR)) continue;
+    bindOverlayBox(entry, child);
+    break;
+  }
+  return true;
+}
+
 function dropOverlayMirror(video, entry) {
   entry.observer?.disconnect();
   entry.root.remove();
-  entry.container.removeAttribute?.('data-tsukeru-caption-box');
+  entry.container.removeAttribute?.(CAPTION_BOX_ATTR);
   captionLayers.delete(video);
   if (![...captionLayers.values()].some((item) => item.kind === 'mirror')) {
     document.documentElement.removeAttribute('data-tsukeru-player-captions');
@@ -358,7 +452,7 @@ function dropOverlayMirror(video, entry) {
 
 /** Whether to look for an unknown player's caption box over this video. */
 function captionOverlayWanted(video) {
-  if (!isFuriganaActive || captionOverlayScans >= CAPTION_OVERLAY_MAX_SCANS) return false;
+  if (!isFuriganaActive) return false;
   if (currentSite === 'youtube' || isNetflixPage() || captionLayers.has(video)) return false;
   if (videoCaptionContainer?.isConnected || playerCaptionContainer(video)) return false;
   // A track the browser draws is handled by the track layer (bindVideoTextTracks).
@@ -367,7 +461,97 @@ function captionOverlayWanted(video) {
 
 /** The player box (content-dom's videoPlayerBox): where an unknown player's caption box is looked for. */
 function captionOverlayRoot(video, videoRect) {
-  return videoPlayerBox(video, videoRect);
+  const anchor = captionLightAnchor(video);
+  return anchor === video ? videoPlayerBox(video, videoRect) : anchor;
+}
+
+/** The player box's text nodes and the tree each is in, open shadow roots included, up to a bound. */
+function captionOverlayTexts(root) {
+  const texts = [];
+  const scopes = [root];
+  const shadowOf = typeof openShadowRootOf === 'function' ? openShadowRootOf : () => null;
+  const own = shadowOf(root);
+  if (own) scopes.push(own);
+  let visited = 0;
+  while (scopes.length) {
+    const scope = scopes.shift();
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      visited += 1;
+      if (visited > CAPTION_OVERLAY_MAX_VISITED) return texts;
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const inner = shadowOf(node);
+        if (inner) scopes.push(inner);
+        continue;
+      }
+      texts.push({ node, scope });
+      if (texts.length >= CAPTION_OVERLAY_MAX_NODES) return texts;
+    }
+  }
+  return texts;
+}
+
+/** A box's place over the video, as shares of the video's size (so a resize does not move it). */
+function captionOverlayPlace(rect, videoRect) {
+  return {
+    x: (rect.left + rect.width / 2 - videoRect.left) / (videoRect.width || 1),
+    y: (rect.top + rect.height / 2 - videoRect.top) / (videoRect.height || 1),
+  };
+}
+
+function captionPlacesNear(a, b, share) {
+  return Math.abs(a.x - b.x) <= share && Math.abs(a.y - b.y) <= share;
+}
+
+/** A comment stream's line, by the names on the box or the two around it. */
+function captionOverlayComment(box) {
+  let node = box;
+  for (let depth = 0; node && depth < 3; depth += 1, node = node.parentElement) {
+    if (CAPTION_OVERLAY_COMMENT_RE.test(`${node.className} ${node.id}`)) return true;
+  }
+  return false;
+}
+
+/**
+ * Note a line seen in a box; true once the place showed enough different lines.
+ * A player may keep one box and change its text, or make a new box for each
+ * line: then the place counts, once its earlier box is gone, and each line only
+ * when a second look finds it unmoved.
+ */
+function noteCaptionOverlayLine(box, place, text) {
+  let spot = captionOverlaySpots.find((item) => item.box === box);
+  if (!spot && !captionOverlayComment(box)) {
+    spot = captionOverlaySpots.find((item) => !item.box.isConnected && captionPlacesNear(item.place, place, CAPTION_OVERLAY_NEAR));
+    if (spot) Object.assign(spot, { box, replaced: true, last: null });
+  }
+  if (!spot) {
+    spot = { box, place, lines: new Set(), replaced: false, last: null };
+    captionOverlaySpots = [...captionOverlaySpots, spot].slice(-CAPTION_OVERLAY_MAX_SPOTS);
+  }
+  // A box that moved across the video (a scrolling comment) starts over.
+  if (Math.abs(spot.place.x - place.x) > CAPTION_OVERLAY_NEAR) Object.assign(spot, { place, lines: new Set(), replaced: false, last: null });
+  // Lines that differ only in numbers are a countdown or a clock, not captions.
+  const line = text.replace(/[0-9０-９:：.．,，]/g, '');
+  const steady = spot.last?.line === line && captionPlacesNear(spot.last.place, place, CAPTION_OVERLAY_STEADY);
+  spot.last = { line, place };
+  const isNew = !spot.lines.has(line);
+  if (isNew && (!spot.replaced || steady) && spot.lines.size < CAPTION_OVERLAY_CONFIRM_REPLACED) spot.lines.add(line);
+  // Something new over the video while looking only now and then: look closely again for a while.
+  if (isNew && captionOverlayScans > CAPTION_OVERLAY_MAX_SCANS) captionOverlayScans = CAPTION_OVERLAY_MAX_SCANS - 20;
+  return spot.lines.size >= (spot.replaced ? CAPTION_OVERLAY_CONFIRM_REPLACED : CAPTION_OVERLAY_CONFIRM_LINES);
+}
+
+/** Another video on the same page (the next episode): look for its captions and its subtitle file afresh. */
+function captionLayerWatchVideo(video) {
+  const key = video.currentSrc || video.src || location.href;
+  if (key === captionLayerVideoKey) return;
+  const first = !captionLayerVideoKey;
+  captionLayerVideoKey = key;
+  if (first) return;
+  captionOverlayScans = 0;
+  captionOverlaySpots = [];
+  captionVttLookedUp = false;
+  if (captionCueTrack?.source === 'vtt') clearCaptionCueTrack();
 }
 
 /** The box holding a line: its parents while they hold only Japanese text and no controls. */
@@ -411,43 +595,34 @@ function captionOverlayCrowded(box) {
  * Returns whether it is still looking.
  */
 function scanCaptionOverlay(video) {
+  captionLayerWatchVideo(video);
   if (!captionOverlayWanted(video)) return false;
   captionOverlayScans += 1;
+  if (captionOverlayScans > CAPTION_OVERLAY_MAX_TICKS) return false;
+  if (captionOverlayScans > CAPTION_OVERLAY_MAX_SCANS && captionOverlayScans % CAPTION_OVERLAY_SLOW_EVERY) return true;
   const videoRect = video.getBoundingClientRect();
   const root = captionOverlayRoot(video, videoRect);
-  if (!root) return true;
+  if (!root || !captionLayerVideoHost(video)) return true;
   const boxes = new Set();
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  let count = 0;
-  for (let node = walker.nextNode(); node && count < CAPTION_OVERLAY_MAX_NODES; node = walker.nextNode()) {
-    count += 1;
+  for (const { node, scope } of captionOverlayTexts(root)) {
     if (!captionHasJapanese(node.nodeValue)) continue;
     const parent = node.parentElement;
     if (!parent || parent.closest(CAPTION_OVERLAY_SKIP)) continue;
-    boxes.add(captionOverlayBox(parent, root));
+    boxes.add(captionOverlayBox(parent, scope));
   }
   for (const box of boxes) {
     const text = captionPieceKey(captionBoxText(box));
     if (!text || text.length > CAPTION_OVERLAY_MAX_CHARS || !captionHasJapanese(text)) continue;
     const rect = box.getBoundingClientRect();
     if (!captionOverlayPlaced(rect, videoRect) || captionOverlayCrowded(box)) continue;
-    const center = rect.left + rect.width / 2;
-    let seen = captionOverlaySeen.get(box);
-    // A box that moved across the video (a scrolling comment) starts over.
-    if (!seen || Math.abs(seen.center - center) > videoRect.width * 0.15) {
-      seen = { center, lines: new Set() };
-      captionOverlaySeen.set(box, seen);
-    }
-    // Lines that differ only in numbers are a countdown or a clock, not captions.
-    if (seen.lines.size < CAPTION_OVERLAY_CONFIRM_LINES) seen.lines.add(text.replace(/[0-9０-９:：.．,，]/g, ''));
-    if (seen.lines.size >= CAPTION_OVERLAY_CONFIRM_LINES) {
-      captionFoundVia = 'overlay';
-      mirrorPlayerCaptions(video, box, { overlay: true });
-      startCaptionLayerTimer();
-      return false;
-    }
+    if (!noteCaptionOverlayLine(box, captionOverlayPlace(rect, videoRect), text)) continue;
+    captionFoundVia = 'overlay';
+    captionOverlaySpots = [];
+    mirrorPlayerCaptions(video, box, { overlay: true });
+    startCaptionLayerTimer();
+    return false;
   }
-  return captionOverlayScans < CAPTION_OVERLAY_MAX_SCANS;
+  return true;
 }
 
 /** Lines processed meanwhile: redraw layers waiting for them. */
@@ -481,7 +656,7 @@ function stopCaptionLayerTimer() {
 
 /** Furigana is on: look at this page's videos now (and again when one plays). */
 function startCaptionLayers() {
-  for (const video of document.querySelectorAll('video')) bindVideoTextTracks(video);
+  for (const video of captionPageVideos()) bindVideoTextTracks(video);
 }
 
 /** Furigana was cleared: give the browser its tracks back and remove the layers. */
@@ -491,11 +666,14 @@ function stopCaptionLayers() {
     if (entry.track && entry.track.mode === 'hidden' && entry.kind === 'track') entry.track.mode = 'showing';
     entry.observer?.disconnect();
     entry.root.remove();
-    if (entry.overlay) entry.container.removeAttribute?.('data-tsukeru-caption-box');
+    if (entry.overlay) entry.container.removeAttribute?.(CAPTION_BOX_ATTR);
   }
+  for (const root of captionStyledRoots) root.querySelector(`style[${CAPTION_BOX_STYLE_ATTR}]`)?.remove();
+  captionStyledRoots.clear();
   captionLayers.clear();
   captionOverlayScans = 0;
-  captionOverlaySeen = new WeakMap();
+  captionOverlaySpots = [];
+  captionLayerVideoKey = '';
   document.documentElement.removeAttribute('data-tsukeru-player-captions');
   netflixCaptionObserver?.disconnect();
   netflixCaptionObserver = null;
@@ -516,6 +694,12 @@ function onCaptionLayerMedia(event) {
 
 function onCaptionLayerFullscreen() {
   for (const video of captionLayers.keys()) renderVideoLayer(video);
+}
+
+/** A video inside a web component: its media events stop at the component, so content-shadow passes them on. */
+function onCaptionShadowMedia(event) {
+  onCaptionLayerMedia(event);
+  onCaptionMediaEvent(event);
 }
 
 let captionLayerListenersBound = false;
@@ -568,10 +752,13 @@ async function findPlayerSubtitleFile(onScreenText) {
         best = { url, cues };
         break;
       }
-      if (!best || cues.length > best.cues.length) best = { url, cues };
+      // Without a match on screen, never an earlier video's file.
+      if (!captionVttUsed.has(url) && (!best || cues.length > best.cues.length)) best = { url, cues };
     } catch (_) { /* The next file, or live processing. */ }
   }
-  if (best) setCaptionCueTrack(`file:${best.url}`, 'vtt', best.cues);
+  if (!best) return;
+  captionVttUsed.add(best.url);
+  setCaptionCueTrack(`file:${best.url}`, 'vtt', best.cues);
 }
 
 /** The player draws styled (ASS) subtitles on a canvas, which has no text. */

@@ -997,6 +997,9 @@
   "supporter_state_none": {
     "message": "連結免費帳戶即可試用句子朗讀和解說。支持者可以使用更多。"
   },
+  "supporter_state_none_explain": {
+    "message": "連結免費帳戶即可試用句子解說。支持者可以使用更多。"
+  },
   "supporter_connect": {
     "message": "連結帳戶"
   },
@@ -1015,6 +1018,9 @@
   "supporter_state_free": {
     "message": "目前以免費帳戶連結。每週可以試用幾次句子朗讀和解說。"
   },
+  "supporter_state_free_explain": {
+    "message": "目前以免費帳戶連結。每週可以試用幾次句子解說。"
+  },
   "supporter_become": {
     "message": "成為支持者"
   },
@@ -1032,6 +1038,9 @@
   },
   "supporter_view_sign_in": {
     "message": "免費登入後，就能試用句子朗讀和解說。"
+  },
+  "supporter_view_sign_in_explain": {
+    "message": "免費登入後，就能試用句子解說。"
   },
   "supporter_view_col_free": {
     "message": "免費帳戶"
@@ -1108,8 +1117,14 @@
   "supporter_connected_toast": {
     "message": "Tsukeru 已連結你的支持者帳戶，現在可以使用句子朗讀。"
   },
+  "supporter_connected_plain_toast": {
+    "message": "Tsukeru 已連結你的支持者帳戶。"
+  },
   "supporter_connected_free_toast": {
     "message": "Tsukeru 已連結你的免費帳戶。每週可以試用幾次句子朗讀和解說。"
+  },
+  "supporter_connected_free_explain_toast": {
+    "message": "Tsukeru 已連結你的免費帳戶。每週可以試用幾次句子解說。"
   },
   "discover_filter_levels": {
     "message": "程度"
@@ -1338,6 +1353,15 @@
   },
   "caption_tip_track_off": {
     "message": "此影片有日語字幕。在播放器中開啟日語字幕（CC），字幕上就會顯示注音。"
+  },
+  "caption_turn_on_text": {
+    "message": "這部影片有日文字幕。"
+  },
+  "caption_turn_on_button": {
+    "message": "開啟日文字幕"
+  },
+  "caption_turn_on_failed": {
+    "message": "無法開啟。請在播放器的字幕選單中選擇日文。"
   },
   "caption_tools_label": {
     "message": "Tsukeru 字幕工具"

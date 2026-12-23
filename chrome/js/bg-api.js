@@ -1510,16 +1510,32 @@ export function cleanSupporterPerks(body) {
  * The Supporter view figures, kept 12 hours on this device. They are the same
  * for everyone, so the request carries no account token or cookie. A failed
  * request answers the last figures received, or null (the view then shows no
- * numbers).
+ * numbers). `fresh` asks even within the 12 hours. The figures also say which
+ * features are on: sentence audio's buttons show only while it has some.
  */
-export async function getSupporterPerks(now = Date.now()) {
+export function getSupporterPerks(now = Date.now(), { fresh = false } = {}) {
+  // Several tabs and frames may ask at once: they share one request.
+  if (!_supporterPerksRequest) {
+    _supporterPerksRequest = readSupporterPerks(now, fresh).finally(() => { _supporterPerksRequest = null; });
+  }
+  return _supporterPerksRequest;
+}
+
+/** Whether EZFurigana offers sentence audio now; false until its answer says so. */
+export async function sentenceAudioAvailable() {
+  return Boolean((await getSupporterPerks())?.sentenceAudio);
+}
+
+let _supporterPerksRequest = null;
+
+async function readSupporterPerks(now, fresh) {
   let stored = null;
   try {
     stored = (await chrome.storage.local.get(SUPPORTER_PERKS_KEY))[SUPPORTER_PERKS_KEY];
   } catch (_) { /* Asked again below. */ }
   const at = Number(stored?.fetchedAt);
   const kept = Number.isFinite(at) ? cleanSupporterPerks(stored?.body) : null;
-  if (kept && now >= at && now - at < SUPPORTER_PERKS_TTL_MS) return kept;
+  if (!fresh && kept && now >= at && now - at < SUPPORTER_PERKS_TTL_MS) return kept;
   try {
     const response = await fetch(`${API_BASE_URL}/api/extension/supporter-perks`, {
       method: 'GET',

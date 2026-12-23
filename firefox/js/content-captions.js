@@ -1,6 +1,6 @@
 /*
 Module: content-captions
-Purpose: Keep video caption furigana within the daily allowance: remember what the background allows, count playback while Japanese captions are being processed, and show the player's limit card and the "minutes left" note. Also starts every caption path when furigana is turned on, runs an embedded frame (a video player on another site) in captions-only mode, notes what a watched video's captions looked like for the usage counters, and answers the popup's caption tip (Japanese captions available but turned off).
+Purpose: Keep video caption furigana within the daily allowance: remember what the background allows, count playback while Japanese captions are being processed, and show the player's limit card and the "minutes left" note. Also starts every caption path when furigana is turned on, runs an embedded frame (a video player on another site) in captions-only mode, notes what a watched video's captions looked like for the usage counters, answers the popup's caption tip (Japanese captions available but turned off), and offers to turn them on in YouTube's player.
 
 Inputs:
 - The background's allowance answers (`captionAllowance`, `captionTick`, and `caption_limit` refusals of caption text).
@@ -12,7 +12,8 @@ Inputs:
 
 Outputs:
 - `captionGateOpen()` for the caption code, `noteCaptionText()` and `noteCaptionRefused()` from it.
-- One limit card and one short note inside the video player (or its fullscreen element).
+- One limit card, one short note and, on YouTube, one card offering to turn on Japanese captions inside the video player (or its fullscreen element).
+- `youtube-japanese-on` to page-captions when the reader presses that card's button.
 - `captionTick` and `captionSignIn` messages to the background (Supporters' playback ticks too: the background counts them only for the anonymous daily caption counter).
 - `captionStat` messages for the anonymous usage counters, once per page each: `played` when a watched video (playing with sound, at least 200×120 and visible) has played 5 seconds with furigana on, `found` when Japanese captions were found; and `noteTsukeruPrompt` when the limit card is shown.
 - `captionVideo` messages for the usage counters, per video: the player (a fixed name) and what its captions looked like after 30 seconds of watching (`track_off`, `no_japanese`, `styled`, `none`), and `found` or `found_overlay` once Japanese captions are found.
@@ -20,7 +21,7 @@ Outputs:
 
 Side Effects:
 - Adds capture listeners for media play/pause/ended on the document, one five-second timer only while a video plays with Japanese captions, and one one-second watch timer while a video plays with furigana on, until its captions' outcome is known (it also drives content-caption-layer's bounded search for an unknown player's caption box).
-- Writes `captionNotices` (the local day the card was closed and the note shown) to local storage.
+- Writes `captionNotices` (the local day the limit card was closed and the note shown, whether the turn-on card was closed for good, and how often it was left alone today) to local storage.
 
 Failure Modes:
 - Without an answer from the background (extension reloaded), captions keep the last known allowance; the background still refuses caption text past the limit.
@@ -40,6 +41,11 @@ const CAPTION_WARN_FREE_MS = 5 * 60 * 1000;
 const CAPTION_WARN_GUEST_MS = 60 * 1000;
 const CAPTION_NOTE_MS = 6000;
 const CAPTION_NOTICES_KEY = 'captionNotices';
+// The card offering Japanese captions on YouTube: after this much playback, for this long, and not again
+// today once it was left alone this often.
+const CAPTION_OFFER_PLAYED_MS = 3000;
+const CAPTION_OFFER_SHOW_MS = 12000;
+const CAPTION_OFFER_MAX_IGNORED = 3;
 const CAPTION_PLAYER_SELECTORS = [
   '#movie_player', '.html5-video-player', '.jwplayer', '.video-js', '.plyr', '.art-video-player', '.dplayer',
   '.shaka-video-container', '.mejs__container', '.flowplayer', '.watch-video',
@@ -54,6 +60,9 @@ let captionCard = null;
 let captionNote = null;
 let captionNoteTimer = 0;
 let captionNotices = null;
+let captionOffer = null;
+let captionOfferTimer = 0;
+let captionOfferVideo = '';
 let captionBindingsReady = false;
 const captionStatsNoted = new Set();
 
@@ -175,8 +184,14 @@ function captionResumeProcessing() {
 
 // ── Counting playback ────────────────────────────────────────────────────────
 
+/** The page's videos, those inside open web components included. */
+function captionPageVideos() {
+  const inComponents = typeof shadowVideos === 'function' ? shadowVideos() : [];
+  return [...document.querySelectorAll('video'), ...inComponents];
+}
+
 function captionPlayingVideo() {
-  for (const video of document.querySelectorAll('video')) {
+  for (const video of captionPageVideos()) {
     if (!video.paused && !video.ended && video.readyState > 2) return video;
   }
   return null;
@@ -240,7 +255,7 @@ function onCaptionMediaEvent(event) {
  */
 function captionWatchedVideo({ sound = true } = {}) {
   if (document.visibilityState !== 'visible' && !document.pictureInPictureElement) return null;
-  for (const video of document.querySelectorAll('video')) {
+  for (const video of captionPageVideos()) {
     if (video.paused || video.ended || video.readyState <= 2) continue;
     if (sound && (video.muted || video.volume === 0)) continue;
     const rect = video.getBoundingClientRect();
@@ -302,6 +317,7 @@ function captionWatchFor(video) {
   captionOutcomeSent = false;
   captionFoundSent = false;
   captionFoundVia = '';
+  removeCaptionOffer();
 }
 
 /** Japanese captions were found: note it once per video, with the player. */
@@ -309,6 +325,8 @@ function noteCaptionFound() {
   const video = captionPlayingVideo() || document.querySelector('video');
   if (!video) return;
   captionWatchFor(video);
+  // A video first noticed by its captions (a muted one) was found the same way.
+  if (captionLayers.get(video)?.overlay) captionFoundVia = 'overlay';
   if (captionFoundSent) return;
   captionFoundSent = true;
   captionOutcomeSent = true;
@@ -345,6 +363,7 @@ function captionWatchTick() {
   captionWatchFor(video);
   captionWatchMs += elapsed;
   if (captionWatchMs >= CAPTION_WATCH_PLAYED_MS) noteCaptionStat('played');
+  if (captionWatchMs >= CAPTION_OFFER_PLAYED_MS) void maybeOfferJapaneseCaptions(video);
   if (!captionOutcomeSent && captionWatchMs >= CAPTION_WATCH_OUTCOME_MS) {
     captionOutcomeSent = true;
     const outcome = captionVideoOutcome(video);
@@ -514,6 +533,7 @@ async function showCaptionLimitCard() {
   }
   removeCaptionCard();
   removeCaptionNote();
+  removeCaptionOffer();
   captionCard = buildCaptionCard(allowance);
   mountCaptionSurface(captionCard);
   noteTsukeruPrompt(allowance.state === 'guest_done' ? 'captions_sign_in' : 'extension_captions');
@@ -561,10 +581,95 @@ function removeCaptionNote() {
   captionNote = null;
 }
 
+// ── YouTube: Japanese captions exist but are off ─────────────────────────────
+
+/** Offer to turn on this YouTube video's Japanese captions, once a video, and never again once closed. */
+async function maybeOfferJapaneseCaptions(video) {
+  if (currentSite !== 'youtube') return;
+  const id = currentYoutubeVideoId();
+  if (!id || captionOfferVideo === id) return;
+  // An ad plays first: wait for the video itself.
+  if (document.querySelector('#movie_player.ad-showing')) return;
+  captionOfferVideo = id;
+  const notices = await loadCaptionNotices();
+  if (notices.offerClosed || (notices.offerIgnored?.day === captionToday() && notices.offerIgnored.count >= CAPTION_OFFER_MAX_IGNORED)) return;
+  // Not when the captions could not get furigana now.
+  if (captionAllowanceKnown === null) await refreshCaptionAllowance();
+  if (!captionAllowanceOpen()) return;
+  const tracks = await freshYoutubeCaptionTracks();
+  if (!tracks?.japanese || tracks.showing || !isFuriganaActive || currentYoutubeVideoId() !== id) return;
+  if (captionVideoOutcome(video) !== 'track_off') return;
+  showCaptionOffer(id);
+}
+
+function showCaptionOffer(id) {
+  removeCaptionOffer();
+  const root = captionSurface('tsukeru-caption-card');
+  root.dataset.kind = 'offer';
+  root.setAttribute('role', 'status');
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'tsukeru-caption-card-close';
+  close.textContent = '×';
+  close.title = t('content_close', undefined, 'Close');
+  close.setAttribute('aria-label', close.title);
+  const actions = document.createElement('div');
+  actions.className = 'tsukeru-caption-card-actions';
+  const turnOn = document.createElement('button');
+  turnOn.type = 'button';
+  turnOn.className = 'tsukeru-caption-card-primary';
+  turnOn.textContent = t('caption_turn_on_button', undefined, 'Turn on Japanese captions');
+  actions.append(turnOn);
+  root.append(close, captionText('p', 'tsukeru-caption-card-text', t('caption_turn_on_text', undefined, 'This video has Japanese captions.')), actions);
+  close.addEventListener('click', (event) => {
+    if (!event.isTrusted) return;
+    saveCaptionNotices({ offerClosed: true });
+    removeCaptionOffer();
+  });
+  turnOn.addEventListener('click', (event) => {
+    if (!event.isTrusted) return;
+    removeCaptionOffer();
+    void turnOnJapaneseCaptions(id);
+  });
+  captionOffer = root;
+  mountCaptionSurface(root);
+  const leave = () => {
+    // Never taken away from under the pointer or the keyboard.
+    if (root.matches(':hover, :focus-within')) {
+      captionOfferTimer = setTimeout(leave, 2000);
+      return;
+    }
+    const today = captionToday();
+    const before = captionNotices?.offerIgnored?.day === today ? captionNotices.offerIgnored.count : 0;
+    saveCaptionNotices({ offerIgnored: { day: today, count: before + 1 } });
+    removeCaptionOffer();
+  };
+  captionOfferTimer = setTimeout(leave, CAPTION_OFFER_SHOW_MS);
+}
+
+function removeCaptionOffer() {
+  if (captionOfferTimer) clearTimeout(captionOfferTimer);
+  captionOfferTimer = 0;
+  captionOffer?.remove();
+  captionOffer = null;
+}
+
+/** Ask YouTube's player (through page-captions) for the Japanese track, and say so if it did not change. */
+async function turnOnJapaneseCaptions(id) {
+  window.postMessage({ source: 'tsukeru-content-captions', kind: 'youtube-japanese-on', video: id }, location.origin);
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    if (currentYoutubeVideoId() !== id) return;
+    if ((await freshYoutubeCaptionTracks())?.showing) return;
+  }
+  showCaptionNote(t('caption_turn_on_failed', undefined, "Couldn't turn them on. Choose Japanese in the player's caption menu."));
+}
+
 /** Keep the card and note inside the player when it enters or leaves fullscreen. */
 function onCaptionFullscreenChange() {
   if (captionCard) mountCaptionSurface(captionCard);
   if (captionNote) mountCaptionSurface(captionNote);
+  if (captionOffer) mountCaptionSurface(captionOffer);
   if (captionTools?.root?.isConnected) mountCaptionSurface(captionTools.root);
   if (captionPanel?.isConnected) mountCaptionSurface(captionPanel);
 }
@@ -691,6 +796,7 @@ function stopCaptionAllowance() {
   stopCaptionWatch();
   removeCaptionCard();
   removeCaptionNote();
+  removeCaptionOffer();
 }
 
 function bindCaptionAllowance() {

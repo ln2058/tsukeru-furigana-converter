@@ -21,8 +21,10 @@ function load(browser) {
   const lineEnd = tooltip.indexOf('\n/** Below the sentence line');
   sandbox.escapeHtml = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   sandbox.t = (_key, _subs, fallback) => fallback;
+  sandbox.sentenceAudioOn = true;
   vm.runInNewContext(`${tooltip.slice(lineStart, lineEnd)}
 globalThis.renderLine = renderTooltipSentenceLine;`, sandbox);
+  sandbox.setAudio = (on) => { sandbox.sentenceAudioOn = on; };
   return sandbox;
 }
 
@@ -40,7 +42,7 @@ function el(tagName, children = [], attrs = {}) {
 }
 
 for (const browser of ['chrome', 'firefox']) {
-  const { TsukeruWords: Words, blockTextAround, renderLine } = load(browser);
+  const { TsukeruWords: Words, blockTextAround, renderLine, setAudio } = load(browser);
 
   test(`${browser} picks only the sentence holding the word`, () => {
     const lines = 'ウィキペディアへようこそ\nウィキペディアは誰でも編集できるフリー百科事典です\n1,526,611本の記事をあなたと';
@@ -100,5 +102,14 @@ for (const browser of ['chrome', 'firefox']) {
     assert.ok(late.includes(`>…${'あ'.repeat(10)}<mark class="tsukeru-sentence-word">傘</mark>`));
     assert.ok(late.includes(`data-sentence="${long}"`));
     assert.ok(!html.includes('tsukeru-supporter-tag'), 'everyone can try it, so no Supporter tag');
+  });
+
+  test(`${browser} keeps only Explain while sentence audio is off`, () => {
+    setAudio(false);
+    const html = renderLine('傘を持って行こう。', '傘');
+    setAudio(true);
+    assert.ok(html.includes('tsukeru-explain-btn'));
+    assert.ok(!html.includes('tsukeru-sentence-play') && !html.includes('傘'), 'nothing to play, as on the website');
+    assert.ok(renderLine('傘を持って行こう。', '傘').includes('tsukeru-sentence-play'), 'back once it is on');
   });
 }

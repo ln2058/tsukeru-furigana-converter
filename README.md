@@ -92,7 +92,7 @@ The extension sends data to EZFurigana when a feature requires it:
 
 - Japanese text when you apply furigana (never the page address). These requests include a random ID that changes every UTC day and another that changes every week, so EZFurigana can count daily and weekly users, and your browser's language (just the language, such as `en`), so it can see which languages readers use; there is no lasting install ID.
 - A word and its reading for dictionary, example, kanji, or audio requests.
-- The sentence you choose to play, with your account token, for sentence audio. EZFurigana sends that sentence to ElevenLabs to make the audio; the first time, Tsukeru says so and waits for Continue.
+- While EZFurigana offers sentence audio (off since December 2026): the sentence you choose to play, with your account token. EZFurigana sends that sentence to ElevenLabs to make the audio; the first time, Tsukeru says so and waits for Continue.
 - The sentence you choose to explain and your display language, with your account token. EZFurigana sends that sentence to OpenAI to write the explanation.
 - Words and readings when CSV export needs to look up missing definitions.
 - The captured word, reading, and context, plus any correction you enter, when you submit a reading report.

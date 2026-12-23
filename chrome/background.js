@@ -43,7 +43,7 @@ import {
   handlePlayAudio, handleFetchProxyAudio, handleReportReadingError,
   DEFAULT_SETTINGS, getRateLimitState, getAccountToken, getSupporterPlan, getSupporterStatus, hasSupporterToken, storeSupporterHandoff, supporterRefreshDue,
   fetchSentenceAudio, fetchExampleAudio, fetchSentenceExplanation, fetchDiscoverFeed, discoverArticle,
-  getSupporterPerks,
+  getSupporterPerks, sentenceAudioAvailable,
 } from './js/bg-api.js';
 import {
   MAX_TICK_MS, allowanceOpen, finishCaptionSignIn, getCaptionAllowance, noteCaptionPlayback, openCaptionSignIn,
@@ -336,7 +336,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     fetchSentenceAudio(message.text)
       .then((result) => sendResponse({ success: true, ...result }))
-      .catch((error) => sendResponse({ success: false, error: error?.code || 'tts_unavailable' }));
+      .catch((error) => {
+        const code = error?.code || 'tts_unavailable';
+        // It may have been switched off since the plan figures were read: read them again, so its buttons go.
+        if (code === 'tts_unavailable') void getSupporterPerks(Date.now(), { fresh: true }).catch(() => {});
+        sendResponse({ success: false, error: code });
+      });
+    return true;
+  }
+
+  // Pages and the popup show sentence audio's buttons only while EZFurigana offers it.
+  if (message?.action === 'sentenceAudioAvailable') {
+    if (sender.id !== chrome.runtime.id) return false;
+    sentenceAudioAvailable()
+      .then((available) => sendResponse({ success: true, available }))
+      .catch(() => sendResponse({ success: true, available: false }));
     return true;
   }
 

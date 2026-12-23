@@ -86,6 +86,8 @@ function requestPerks() {
       .catch(() => null)
       .then((perks) => {
         knownPerks = perks;
+        // popup.css shows My Words' play-sentence buttons only while this is on.
+        if (document.documentElement?.dataset) document.documentElement.dataset.sentenceAudio = perks?.sentenceAudio ? 'on' : 'off';
         return perks;
       });
   }
@@ -94,7 +96,12 @@ function requestPerks() {
 
 /** Ask for the figures as the popup opens, so the view usually has them at once. */
 export function prefetchSupporterPerks() {
-  void requestPerks();
+  return requestPerks();
+}
+
+/** Whether EZFurigana offers sentence audio now; false until its answer arrives. */
+export function sentenceAudioOffered() {
+  return Boolean(knownPerks?.sentenceAudio);
 }
 
 /** One plan's figure in a row, with its plan named for screen readers. */
@@ -155,9 +162,14 @@ function renderSignIn(perks, state) {
   if (!signedOut) return;
   const audio = perks?.sentenceAudio?.free;
   const explain = perks?.explain?.free;
-  document.getElementById('supporterViewSignInText').textContent = audio && audio === explain
-    ? t('supporter_view_sign_in_count', [formatCount(audio)], `Sign in for free to start: ${formatCount(audio)} sentences a week to listen to and explain.`)
-    : t('supporter_view_sign_in', undefined, 'Sign in for free to start listening to and explaining sentences.');
+  const signInText = document.getElementById('supporterViewSignInText');
+  if (!audio) {
+    signInText.textContent = t('supporter_view_sign_in_explain', undefined, 'Sign in for free to start explaining sentences.');
+  } else {
+    signInText.textContent = audio === explain
+      ? t('supporter_view_sign_in_count', [formatCount(audio)], `Sign in for free to start: ${formatCount(audio)} sentences a week to listen to and explain.`)
+      : t('supporter_view_sign_in', undefined, 'Sign in for free to start listening to and explaining sentences.');
+  }
   document.getElementById('supporterViewSignInLink').href = TsukeruI18n.signInUrl('tsukeru_connect');
 }
 

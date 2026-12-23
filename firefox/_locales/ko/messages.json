@@ -997,6 +997,9 @@
   "supporter_state_none": {
     "message": "무료 계정을 연결하면 문장 읽기와 설명을 체험할 수 있습니다. 서포터는 훨씬 더 많이 이용할 수 있습니다."
   },
+  "supporter_state_none_explain": {
+    "message": "무료 계정을 연결하면 문장 설명을 체험할 수 있습니다. 서포터는 훨씬 더 많이 이용할 수 있습니다."
+  },
   "supporter_connect": {
     "message": "계정 연결"
   },
@@ -1015,6 +1018,9 @@
   "supporter_state_free": {
     "message": "무료 계정으로 연결되어 있습니다. 문장 읽기와 설명을 매주 몇 번 체험할 수 있습니다."
   },
+  "supporter_state_free_explain": {
+    "message": "무료 계정으로 연결되어 있습니다. 문장 설명을 매주 몇 번 체험할 수 있습니다."
+  },
   "supporter_become": {
     "message": "서포터 되기"
   },
@@ -1032,6 +1038,9 @@
   },
   "supporter_view_sign_in": {
     "message": "무료로 로그인하면 문장 읽기와 설명을 써 볼 수 있습니다."
+  },
+  "supporter_view_sign_in_explain": {
+    "message": "무료로 로그인하면 문장 설명을 써 볼 수 있습니다."
   },
   "supporter_view_col_free": {
     "message": "무료 계정"
@@ -1108,8 +1117,14 @@
   "supporter_connected_toast": {
     "message": "Tsukeru가 서포터 계정에 연결되었습니다. 문장 읽기를 사용할 수 있습니다."
   },
+  "supporter_connected_plain_toast": {
+    "message": "Tsukeru가 서포터 계정에 연결되었습니다."
+  },
   "supporter_connected_free_toast": {
     "message": "Tsukeru가 무료 계정에 연결되었습니다. 문장 읽기와 설명을 매주 몇 번 체험할 수 있습니다."
+  },
+  "supporter_connected_free_explain_toast": {
+    "message": "Tsukeru가 무료 계정에 연결되었습니다. 문장 설명을 매주 몇 번 체험할 수 있습니다."
   },
   "discover_filter_levels": {
     "message": "레벨"
@@ -1338,6 +1353,15 @@
   },
   "caption_tip_track_off": {
     "message": "이 동영상에는 일본어 자막이 있습니다. 플레이어에서 일본어 자막(CC)을 켜면 자막에 후리가나가 표시됩니다."
+  },
+  "caption_turn_on_text": {
+    "message": "이 동영상에는 일본어 자막이 있습니다."
+  },
+  "caption_turn_on_button": {
+    "message": "일본어 자막 켜기"
+  },
+  "caption_turn_on_failed": {
+    "message": "자막을 켜지 못했습니다. 플레이어의 자막 메뉴에서 일본어를 선택하세요."
   },
   "caption_tools_label": {
     "message": "Tsukeru 자막 도구"

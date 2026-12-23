@@ -451,7 +451,7 @@ function onPageCaptionsMessage(event) {
   const video = typeof data.track.video === 'string' ? data.track.video.slice(0, 64) : '';
   const lang = typeof data.track.lang === 'string' ? data.track.lang.slice(0, 16) : '';
   if (data.kind === 'youtube-tracks' && currentSite === 'youtube') {
-    noteYoutubeCaptionTracks(video, data.body);
+    noteYoutubeCaptionTracks(video, data.body, lang);
   } else if (data.kind === 'youtube-json3' && currentSite === 'youtube') {
     // Only the video on screen: YouTube also loads tracks for previews.
     if (video && video !== currentYoutubeVideoId()) return;
@@ -461,7 +461,7 @@ function onPageCaptionsMessage(event) {
   }
 }
 
-function noteYoutubeCaptionTracks(video, body) {
+function noteYoutubeCaptionTracks(video, body, showing = '') {
   if (!video || body.length > 8000) return;
   let tracks;
   try {
@@ -471,10 +471,10 @@ function noteYoutubeCaptionTracks(video, body) {
   }
   if (!Array.isArray(tracks)) return;
   const langs = tracks.slice(0, 60).map((track) => (typeof track?.lang === 'string' ? track.lang : ''));
-  captionYoutubeTracks = { video, any: langs.length > 0, japanese: langs.some((lang) => /^ja\b/i.test(lang)) };
+  captionYoutubeTracks = { video, any: langs.length > 0, japanese: langs.some((lang) => /^ja\b/i.test(lang)), showing: /^ja\b/i.test(showing) };
 }
 
-/** The YouTube video on screen: { any, japanese } caption tracks, or null while unknown. */
+/** The YouTube video on screen: { any, japanese, showing } caption tracks (`showing`: Japanese ones were on when asked), or null while unknown. */
 function youtubeCaptionTracks() {
   if (currentSite !== 'youtube' || !captionYoutubeTracks) return null;
   return captionYoutubeTracks.video === currentYoutubeVideoId() ? captionYoutubeTracks : null;
@@ -484,6 +484,15 @@ function youtubeCaptionTracks() {
 function requestYoutubeCaptionTracks() {
   if (currentSite !== 'youtube' || youtubeCaptionTracks()) return;
   window.postMessage({ source: 'tsukeru-content-captions', kind: 'youtube-tracks-request' }, location.origin);
+}
+
+/** The track list and what shows now, asked again (null when the page does not answer). */
+async function freshYoutubeCaptionTracks() {
+  if (currentSite !== 'youtube') return null;
+  captionYoutubeTracks = null;
+  requestYoutubeCaptionTracks();
+  for (let wait = 0; wait < 5 && !youtubeCaptionTracks(); wait += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+  return youtubeCaptionTracks();
 }
 
 function onCaptionCueTime(event) {

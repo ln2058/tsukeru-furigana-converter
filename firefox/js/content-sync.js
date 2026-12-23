@@ -248,11 +248,20 @@ Security Notes:
   }
 
   // A new connection (or the popup's Connect button) gets a short confirmation.
-  function confirmConnection(stored, asked) {
+  async function confirmConnection(stored, asked) {
     if (!stored?.success || (!stored.changed && !asked) || typeof showToast !== 'function') return;
-    const message = stored.plan === 'supporter'
-      ? TsukeruI18n.t('supporter_connected_toast', undefined, 'Tsukeru is connected to your Supporter account. Sentence audio is on.')
-      : TsukeruI18n.t('supporter_connected_free_toast', undefined, 'Tsukeru is connected to your free account. You can try sentence audio and explanations a few times a week.');
+    const audio = await Promise.resolve(chrome.runtime.sendMessage({ action: 'sentenceAudioAvailable' })).catch(() => null);
+    const withAudio = audio?.available === true;
+    let message;
+    if (stored.plan === 'supporter') {
+      message = withAudio
+        ? TsukeruI18n.t('supporter_connected_toast', undefined, 'Tsukeru is connected to your Supporter account. Sentence audio is on.')
+        : TsukeruI18n.t('supporter_connected_plain_toast', undefined, 'Tsukeru is connected to your Supporter account.');
+    } else {
+      message = withAudio
+        ? TsukeruI18n.t('supporter_connected_free_toast', undefined, 'Tsukeru is connected to your free account. You can try sentence audio and explanations a few times a week.')
+        : TsukeruI18n.t('supporter_connected_free_explain_toast', undefined, 'Tsukeru is connected to your free account. You can try sentence explanations a few times a week.');
+    }
     showToast(message, { type: 'info', duration: 7000 });
   }
 

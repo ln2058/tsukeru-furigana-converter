@@ -10,7 +10,7 @@ Outputs:
 - Words in this video (counts by level and of new words; for Supporters the video's words join Words in this text), asked again while the subtitles are still being read.
 - My Words search: the open list filtered by word or reading (katakana and hiragana alike), cleared on switching lists, closed by Escape when empty, with a no-match line.
 - Rendered My Words and page word lists (each saved word with a pronunciation button; numbers that share a counter form one 〜年 row with their most frequent uses), Learning/Known/hide requests (a saved word's × hides it), Study mode updates, and CSV export downloads.
-- A saved word opens in place to its first meanings (the display language's cached translation when there is one, else English); its sentence has a "Play sentence" button (account audio).
+- A saved word opens in place to its first meanings (the display language's cached translation when there is one, else English); its sentence has a "Play sentence" button, shown only while EZFurigana offers sentence audio (account audio).
 - A word under Words in this text opens the dictionary popup on the page (or scrolls to it when the page cannot open one) and closes the extension popup.
 
 Side Effects:

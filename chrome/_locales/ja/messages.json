@@ -997,6 +997,9 @@
   "supporter_state_none": {
     "message": "無料アカウントと連携すると、文の読み上げと解説を試せます。サポーターならもっと多く使えます。"
   },
+  "supporter_state_none_explain": {
+    "message": "無料アカウントと連携すると、文の解説を試せます。サポーターならもっと多く使えます。"
+  },
   "supporter_connect": {
     "message": "アカウントを連携"
   },
@@ -1015,6 +1018,9 @@
   "supporter_state_free": {
     "message": "無料アカウントで連携中です。文の読み上げと解説を毎週数回試せます。"
   },
+  "supporter_state_free_explain": {
+    "message": "無料アカウントで連携中です。文の解説を毎週数回試せます。"
+  },
   "supporter_become": {
     "message": "サポーターになる"
   },
@@ -1032,6 +1038,9 @@
   },
   "supporter_view_sign_in": {
     "message": "無料でログインすると、文の読み上げと解説を試せます。"
+  },
+  "supporter_view_sign_in_explain": {
+    "message": "無料でログインすると、文の解説を試せます。"
   },
   "supporter_view_col_free": {
     "message": "無料アカウント"
@@ -1108,8 +1117,14 @@
   "supporter_connected_toast": {
     "message": "Tsukeruがサポーターのアカウントと連携しました。文の読み上げが使えます。"
   },
+  "supporter_connected_plain_toast": {
+    "message": "Tsukeruがサポーターのアカウントと連携しました。"
+  },
   "supporter_connected_free_toast": {
     "message": "Tsukeruが無料アカウントと連携しました。文の読み上げと解説を毎週数回試せます。"
+  },
+  "supporter_connected_free_explain_toast": {
+    "message": "Tsukeruが無料アカウントと連携しました。文の解説を毎週数回試せます。"
   },
   "discover_filter_levels": {
     "message": "レベル"
@@ -1338,6 +1353,15 @@
   },
   "caption_tip_track_off": {
     "message": "この動画には日本語字幕があります。プレーヤーで日本語字幕（CC）をオンにすると、字幕にふりがなが付きます。"
+  },
+  "caption_turn_on_text": {
+    "message": "この動画には日本語字幕があります。"
+  },
+  "caption_turn_on_button": {
+    "message": "日本語字幕をオンにする"
+  },
+  "caption_turn_on_failed": {
+    "message": "オンにできませんでした。プレーヤーの字幕メニューで日本語を選んでください。"
   },
   "caption_tools_label": {
     "message": "Tsukeruの字幕ツール"

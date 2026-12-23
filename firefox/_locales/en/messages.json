@@ -997,6 +997,9 @@
   "supporter_state_none": {
     "message": "Connect a free account to try sentence audio and explanations. Supporters get much more."
   },
+  "supporter_state_none_explain": {
+    "message": "Connect a free account to try sentence explanations. Supporters get much more."
+  },
   "supporter_connect": {
     "message": "Connect account"
   },
@@ -1015,6 +1018,9 @@
   "supporter_state_free": {
     "message": "Connected with a free account. You can try sentence audio and explanations a few times a week."
   },
+  "supporter_state_free_explain": {
+    "message": "Connected with a free account. You can try sentence explanations a few times a week."
+  },
   "supporter_become": {
     "message": "Become a Supporter"
   },
@@ -1032,6 +1038,9 @@
   },
   "supporter_view_sign_in": {
     "message": "Sign in for free to start listening to and explaining sentences."
+  },
+  "supporter_view_sign_in_explain": {
+    "message": "Sign in for free to start explaining sentences."
   },
   "supporter_view_col_free": {
     "message": "Free account"
@@ -1108,8 +1117,14 @@
   "supporter_connected_toast": {
     "message": "Tsukeru is connected to your Supporter account. Sentence audio is on."
   },
+  "supporter_connected_plain_toast": {
+    "message": "Tsukeru is connected to your Supporter account."
+  },
   "supporter_connected_free_toast": {
     "message": "Tsukeru is connected to your free account. You can try sentence audio and explanations a few times a week."
+  },
+  "supporter_connected_free_explain_toast": {
+    "message": "Tsukeru is connected to your free account. You can try sentence explanations a few times a week."
   },
   "discover_filter_levels": {
     "message": "Level"
@@ -1338,6 +1353,15 @@
   },
   "caption_tip_track_off": {
     "message": "This video has Japanese captions. Turn on Japanese captions in the player (CC) to see furigana on them."
+  },
+  "caption_turn_on_text": {
+    "message": "This video has Japanese captions."
+  },
+  "caption_turn_on_button": {
+    "message": "Turn on Japanese captions"
+  },
+  "caption_turn_on_failed": {
+    "message": "Couldn't turn them on. Choose Japanese in the player's caption menu."
   },
   "caption_tools_label": {
     "message": "Tsukeru caption tools"

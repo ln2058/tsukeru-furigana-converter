@@ -2,8 +2,14 @@
 
 ## 4.8.7 — 2026-12-23
 
+### Added
+
+- **Turn on Japanese captions from the player**: when a YouTube video has Japanese captions that are turned off, Tsukeru offers to turn them on with one press. It asks once a video, and never again once you close it.
+
 ### Changed
 
+- Captions are found in more video players: ones that make a new caption box for each line, and ones built as web components. The search also keeps going when captions start late, and starts over for the next video on the same page.
+- "Play sentence", Listen in the page buttons, and the play button in My Words now show only while EZFurigana offers sentence audio, as on the website. It is off at the moment. Explain, word audio and recorded example sentences are not affected.
 - Tsukeru sends fewer requests on pages you scroll and pages that keep changing: text just below the screen is grouped for a moment before it is sent, and text that changes nonstop (a countdown, for example) is updated less and less often. The first screen still gets furigana at once, and subtitle lines are not slowed down.
 - Updated the vocabulary estimate model to EZFurigana's new JLPT and word frequency lists.
 
@@ -11,6 +17,7 @@
 
 - On long pages, Tsukeru could process the same text over and over when its furigana could not be placed, or when the page kept putting its own text back, which used the processor and could send the same request many times. It now stops after three tries until the text changes.
 - On long pages, text that changed in a part that already had furigana stayed without furigana until you scrolled away and back.
+- After moving to another video on the same page, the last video's subtitle file is no longer used for it.
 
 ## 4.8.6 — 2026-12-04
 

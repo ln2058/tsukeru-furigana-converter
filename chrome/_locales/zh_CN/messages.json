@@ -997,6 +997,9 @@
   "supporter_state_none": {
     "message": "连接免费账号即可试用句子朗读和解析。支持者可以使用更多。"
   },
+  "supporter_state_none_explain": {
+    "message": "连接免费账号即可试用句子解析。支持者可以使用更多。"
+  },
   "supporter_connect": {
     "message": "连接账号"
   },
@@ -1015,6 +1018,9 @@
   "supporter_state_free": {
     "message": "已连接免费账号。每周可以试用几次句子朗读和解析。"
   },
+  "supporter_state_free_explain": {
+    "message": "已连接免费账号。每周可以试用几次句子解析。"
+  },
   "supporter_become": {
     "message": "成为支持者"
   },
@@ -1032,6 +1038,9 @@
   },
   "supporter_view_sign_in": {
     "message": "免费登录后，就能试用句子朗读和解析。"
+  },
+  "supporter_view_sign_in_explain": {
+    "message": "免费登录后，就能试用句子解析。"
   },
   "supporter_view_col_free": {
     "message": "免费账号"
@@ -1108,8 +1117,14 @@
   "supporter_connected_toast": {
     "message": "Tsukeru 已连接到你的支持者账号，现在可以使用句子朗读。"
   },
+  "supporter_connected_plain_toast": {
+    "message": "Tsukeru 已连接到你的支持者账号。"
+  },
   "supporter_connected_free_toast": {
     "message": "Tsukeru 已连接到你的免费账号。每周可以试用几次句子朗读和解析。"
+  },
+  "supporter_connected_free_explain_toast": {
+    "message": "Tsukeru 已连接到你的免费账号。每周可以试用几次句子解析。"
   },
   "discover_filter_levels": {
     "message": "等级"
@@ -1338,6 +1353,15 @@
   },
   "caption_tip_track_off": {
     "message": "此视频有日语字幕。在播放器中打开日语字幕（CC），字幕上就会显示注音。"
+  },
+  "caption_turn_on_text": {
+    "message": "此视频有日语字幕。"
+  },
+  "caption_turn_on_button": {
+    "message": "开启日语字幕"
+  },
+  "caption_turn_on_failed": {
+    "message": "无法开启。请在播放器的字幕菜单中选择日语。"
   },
   "caption_tools_label": {
     "message": "Tsukeru 字幕工具"

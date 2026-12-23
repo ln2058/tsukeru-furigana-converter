@@ -37,7 +37,7 @@ import { initReviewPrompt } from './popup-review.js';
 import { initLevelAsk } from './popup-level.js';
 import { initDiscover, resetDiscover, showDiscover } from './popup-discover.js';
 import { initKakurenboSlip } from './popup-kakurenbo.js';
-import { prefetchSupporterPerks, showSupporterView } from './popup-supporter.js';
+import { prefetchSupporterPerks, sentenceAudioOffered, showSupporterView } from './popup-supporter.js';
 import { storeReviewUrl } from './review-prompt.js';
 
 // ── Tab navigation ────────────────────────────────────────────────────────────
@@ -189,7 +189,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (supporterLink) supporterLink.href = getEzfuriganaPricingUrl('extension_header');
     // Never let the plan check stop the popup from starting.
     initSupporterCard();
-    prefetchSupporterPerks();
+    // The card's wording depends on whether sentence audio is on: draw it again if it is.
+    void prefetchSupporterPerks()?.then?.(() => { if (sentenceAudioOffered() && supporterStatus) renderSupporterCard(supporterStatus); });
 
     const shortcutText = document.getElementById('shortcut-text');
     if (shortcutText) void showToggleShortcut(shortcutText);
@@ -230,8 +231,12 @@ async function showToggleShortcut(element) {
 // ── EZFurigana account card ───────────────────────────────────────────────────
 
 const SUPPORTER_CARD = {
-  none: { text: () => t('supporter_state_none', undefined, 'Connect a free account to try sentence audio and explanations. Supporters get much more.'), meta: () => t('supporter_connect_hint', undefined, 'Opens the EZFurigana sign-in page. Once you sign in, Tsukeru connects by itself.'), action: () => t('supporter_connect', undefined, 'Connect account'), signIn: true },
-  free: { text: () => t('supporter_state_free', undefined, 'Connected with a free account. You can try sentence audio and explanations a few times a week.'), action: () => t('supporter_become', undefined, 'Become a Supporter'), pricing: true },
+  none: { text: () => (sentenceAudioOffered()
+    ? t('supporter_state_none', undefined, 'Connect a free account to try sentence audio and explanations. Supporters get much more.')
+    : t('supporter_state_none_explain', undefined, 'Connect a free account to try sentence explanations. Supporters get much more.')), meta: () => t('supporter_connect_hint', undefined, 'Opens the EZFurigana sign-in page. Once you sign in, Tsukeru connects by itself.'), action: () => t('supporter_connect', undefined, 'Connect account'), signIn: true },
+  free: { text: () => (sentenceAudioOffered()
+    ? t('supporter_state_free', undefined, 'Connected with a free account. You can try sentence audio and explanations a few times a week.')
+    : t('supporter_state_free_explain', undefined, 'Connected with a free account. You can try sentence explanations a few times a week.')), action: () => t('supporter_become', undefined, 'Become a Supporter'), pricing: true },
   supporter: { text: () => t('supporter_state_supporter', undefined, 'Connected as a Supporter'), action: () => t('supporter_manage', undefined, 'Manage account'), path: '/account' },
   disconnected: { text: () => t('supporter_state_disconnected', undefined, 'Disconnected from your EZFurigana account. Connect again to use your account in Tsukeru.'), action: () => t('supporter_connect', undefined, 'Connect account'), signIn: true },
   expired: { text: () => t('supporter_state_expired', undefined, 'Your Supporter connection expired. Open EZFurigana once to reconnect.'), action: () => t('supporter_reconnect', undefined, 'Reconnect'), signIn: true },
@@ -240,9 +245,11 @@ const SUPPORTER_CARD = {
 // The connection the account card shows, and where the Supporter view was opened.
 let supporterState = 'none';
 let supporterEntry = 'header';
+let supporterStatus = null;
 
 /** Show how this browser is connected; the header star follows the same answer. */
 function renderSupporterCard(status) {
+  supporterStatus = status;
   const card = document.getElementById('supporterCard');
   const state = SUPPORTER_CARD[status?.state] ? status.state : 'none';
   supporterState = state;

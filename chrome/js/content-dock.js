@@ -1,6 +1,6 @@
 /*
 Module: content-dock
-Purpose: Show the page dock at the bottom right of a page with furigana: furigana on/off, Listen and Explain for the text the reader selects, and a collapse button. Collapsed, it is one button showing the extension icon, faint and grey until pointed at; Settings > Page behavior turns it off.
+Purpose: Show the page dock at the bottom right of a page with furigana: furigana on/off, Listen (only while EZFurigana offers sentence audio) and Explain for the text the reader selects, and a collapse button. Collapsed, it is one button showing the extension icon, faint and grey until pointed at; Settings > Page behavior turns it off.
 
 Inputs:
 - Furigana state from content-main (`isFuriganaActive`, Tsukeru's ruby on the page), via `syncPageDock()`.
@@ -194,7 +194,13 @@ function renderPageDockLabels(dock) {
   pageDockLabel(dock.explain, t('content_dock_explain', undefined, 'Explain the selected text'));
   pageDockLabel(dock.collapse, t('content_dock_collapse', undefined, 'Hide these buttons'));
   pageDockLabel(dock.launcher, t('content_dock_expand', undefined, 'Show Tsukeru buttons'));
+  dock.listen.classList.toggle('tsukeru-hidden', !sentenceAudioOn);
   dock.root.dataset.collapsed = pageDockCollapsed ? 'true' : 'false';
+}
+
+/** Sentence audio was switched on or off. */
+function renderPageDockAudio() {
+  if (pageDock) renderPageDockLabels(pageDock);
 }
 
 function renderPageDockSelection(dock) {

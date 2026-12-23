@@ -305,9 +305,12 @@ for (const browserName of ['chrome', 'firefox']) {
     message({ source: 'tsukeru-page-captions', kind: 'youtube-tracks', track: { video: 'CBPJaMCuKow' }, body: 'not json' });
     assert.equal(api.youtubeCaptionTracks(), null);
     message({ source: 'tsukeru-page-captions', kind: 'youtube-tracks', track: { video: 'CBPJaMCuKow' }, body: '[{"lang":"en"},{"lang":"en","auto":true}]' });
-    assert.deepEqual(plain(api.youtubeCaptionTracks()), { video: 'CBPJaMCuKow', any: true, japanese: false });
+    assert.deepEqual(plain(api.youtubeCaptionTracks()), { video: 'CBPJaMCuKow', any: true, japanese: false, showing: false });
     message({ source: 'tsukeru-page-captions', kind: 'youtube-tracks', track: { video: 'CBPJaMCuKow' }, body: '[{"lang":"en"},{"lang":"ja","auto":true}]' });
     assert.equal(api.youtubeCaptionTracks().japanese, true);
+    assert.equal(api.youtubeCaptionTracks().showing, false, 'available, but not on');
+    message({ source: 'tsukeru-page-captions', kind: 'youtube-tracks', track: { video: 'CBPJaMCuKow', lang: 'ja' }, body: '[{"lang":"ja"}]' });
+    assert.equal(api.youtubeCaptionTracks().showing, true);
     assert.equal(api.track, null, 'a track list is not a subtitle file');
     const page = readFileSync(new URL(`../${browserName}/js/page-captions.js`, import.meta.url), 'utf8');
     assert.match(page, /lang: String\(track\?\.languageCode \|\| ''\)\.slice\(0, 16\),\s*auto: track\?\.kind === 'asr',/, 'only languages leave the page script');
@@ -374,7 +377,7 @@ globalThis.overlay = { captionOverlayPlaced, captionOverlayCrowded };`, sandbox)
 ${source.slice(source.indexOf('const CAPTION_PLAYER_KINDS'), source.indexOf('];', source.indexOf('const CAPTION_PLAYER_KINDS')) + 3)}
 let captionFoundVia = '';
 Object.defineProperty(globalThis, 'currentSite', { get: () => state.site });
-${pickFrom(source, 'function captionWatchedVideo')}${pickFrom(source, 'function captionPlayerKind')}${pickFrom(source, 'function captionVideoTracks')}${pickFrom(source, 'function captionJapaneseChosen')}${pickFrom(source, 'function captionVideoOutcome')}
+${pickFrom(source, 'function captionPageVideos')}${pickFrom(source, 'function captionWatchedVideo')}${pickFrom(source, 'function captionPlayerKind')}${pickFrom(source, 'function captionVideoTracks')}${pickFrom(source, 'function captionJapaneseChosen')}${pickFrom(source, 'function captionVideoOutcome')}
 globalThis.watch = { captionWatchedVideo, captionPlayerKind, captionVideoOutcome, setVia: (via) => { captionFoundVia = via; } };`, sandbox);
     const { captionWatchedVideo, captionPlayerKind, captionVideoOutcome, setVia } = sandbox.watch;
     const video = (tracks = [], closest = () => null) => ({ textTracks: tracks, closest });
