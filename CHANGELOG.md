@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.8.7 — 2026-12-23
+
+### Changed
+
+- Tsukeru sends fewer requests on pages you scroll and pages that keep changing: text just below the screen is grouped for a moment before it is sent, and text that changes nonstop (a countdown, for example) is updated less and less often. The first screen still gets furigana at once, and subtitle lines are not slowed down.
+- Updated the vocabulary estimate model to EZFurigana's new JLPT and word frequency lists.
+
+### Fixed
+
+- On long pages, Tsukeru could process the same text over and over when its furigana could not be placed, or when the page kept putting its own text back, which used the processor and could send the same request many times. It now stops after three tries until the text changes.
+- On long pages, text that changed in a part that already had furigana stayed without furigana until you scrolled away and back.
+
 ## 4.8.6 — 2026-12-04
 
 ### Added

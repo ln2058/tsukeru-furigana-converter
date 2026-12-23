@@ -23,6 +23,8 @@ Failure Modes:
 - A run whose result does not line up with its text nodes is left without furigana rather than moved between nodes.
 - Rate-limit failures surface as visible toasts and retry via sendFuriganaWithRateLimitRetry.
 - Partial dynamic processing failures are logged and skipped.
+- A long-page block whose result cannot be placed is tried MAX_PLACEMENT_ATTEMPTS times, then left plain until its text changes.
+- Text that keeps changing is sent at most once a second, then less often (textChangePace); its latest text is always sent in the end.
 - Lifecycle, viewport, container, and insertion checks discard stale asynchronous work before DOM mutation.
 
 Security Notes:
@@ -55,6 +57,17 @@ const LONG_PAGE_FALLBACK_SPLIT_CHAR_THRESHOLD = 2000;
 const VIEWPORT_PREFETCH_PX = 1200;
 const MIN_DELAY_MS = 200;
 const MAX_DELAY_MS = 2000;
+// Waits before sending page text found after the first screen, so nearby changes share one request.
+const VISIBLE_DRAIN_DELAY_MS = 100;
+const NEARBY_DRAIN_DELAY_MS = 400;
+// Text that keeps changing in one element: at least this long between requests, doubling after a few.
+const TEXT_CHANGE_MIN_GAP_MS = 1000;
+const TEXT_CHANGE_MAX_GAP_MS = 8000;
+const TEXT_CHANGE_FREE_SENDS = 3;
+// A change this long after the last one starts afresh, so subtitle lines are never slowed down.
+const TEXT_CHANGE_QUIET_MS = 1500;
+const DRAIN_TIMER_SLACK_MS = 5;
+const MAX_PLACEMENT_ATTEMPTS = 3;
 const DICTIONARY_MAX_SENSES = 3;
 // Player caption boxes (content-caption-layer's list, and an unknown player's box it found), Netflix's,
 // and Tsukeru's own caption layer.
@@ -1118,6 +1131,16 @@ function hasOwnedLongPageText(record, { includeVisibility = true } = {}) {
   return found;
 }
 
+/** The visible text a block still has to process, joined. */
+function getOwnedLongPageText(record) {
+  const parts = [];
+  walkOwnedLongPageTextNodes(record, (node) => {
+    parts.push(node.textContent || '');
+    return true;
+  });
+  return parts.join('\n');
+}
+
 function getConfiguredLongPageRoots(rootNode, siteConfig, container) {
   const element = rootNode?.nodeType === Node.TEXT_NODE ? rootNode.parentElement : rootNode;
   if (!element || !siteConfig?.selectors?.length) return element ? [element] : [];
@@ -2023,10 +2046,12 @@ function updateLongPageViewport(entry, settings, generation) {
     viewportNearbyBlocks.add(entry.target);
   }
 
-  if (record.state !== 'complete' && record.state !== 'processing') {
+  if (!['complete', 'failed', 'processing'].includes(record.state)) {
     record.state = 'queued';
     dynamicPendingTargets.add(record.element);
-    scheduleDynamicDrain(settings, dynamicContainer, generation, 0);
+    // The first screen is sent at once; later blocks wait a moment for their neighbours.
+    const delayMs = longPageFirstWorkState === 'pending' ? 0 : getNextDynamicDrainDelay();
+    scheduleDynamicDrain(settings, dynamicContainer, generation, delayMs);
   }
 }
 
@@ -2067,7 +2092,7 @@ function selectLongPageRecords() {
   const candidates = new Set([...viewportVisibleBlocks, ...viewportNearbyBlocks]);
   for (const element of candidates) {
     const record = longPageBlockByElement.get(element);
-    if (!record || record.state !== 'queued') continue;
+    if (!record || record.state !== 'queued' || !isTextChangeDue(element)) continue;
     if (!record.element.isConnected) {
       viewportVisibleBlocks.delete(element);
       viewportNearbyBlocks.delete(element);
@@ -2116,6 +2141,7 @@ function buildNextLongPageBatch() {
   for (const record of candidates) {
     if (!isLongPageBlockInBuffer(record) || record.state === 'complete' || record.state === 'processing') continue;
     let addedFromBlock = 0;
+    clearTextChangeDue(record.element);
     walkOwnedLongPageTextNodes(record, (node) => {
       if (processingQueue.has(node)) return true;
       const text = node.textContent || '';
@@ -2148,6 +2174,9 @@ function buildNextLongPageBatch() {
     if (addedFromBlock) {
       record.state = 'processing';
       touchedBlocks.add(record);
+    } else if (!batchFull && !oversizedNode && !hasOwnedLongPageText(record, { includeVisibility: false })) {
+      record.state = 'complete';
+      dynamicPendingTargets.delete(record.element);
     }
     if (batchFull || oversizedNode) break;
   }
@@ -2163,6 +2192,7 @@ function buildNextLongPageBatch() {
       sourceTexts: [oversizedNode.textContent || ''],
       touchedBlocks,
       oversizedNode,
+      full: true,
     };
   }
   if (!nodes.length) return null;
@@ -2173,6 +2203,7 @@ function buildNextLongPageBatch() {
     byteCount,
     sourceTexts,
     touchedBlocks,
+    full: batchFull,
   };
 }
 
@@ -2190,6 +2221,19 @@ function markLongPageFirstWorkFailed(error) {
   }
 }
 
+/**
+ * Whether a block with text left after its result came back may be sent again:
+ * no once the same text was left MAX_PLACEMENT_ATTEMPTS times in a row.
+ */
+function canRetryPlacement(record) {
+  const left = getOwnedLongPageText(record);
+  // Only hidden text is left: it waits until it shows, and nothing is sent for it.
+  if (!left) return true;
+  record.placementAttempts = record.unplacedText === left ? (record.placementAttempts || 0) + 1 : 1;
+  record.unplacedText = left;
+  return record.placementAttempts < MAX_PLACEMENT_ATTEMPTS;
+}
+
 function finalizeLongPageBatch(batch, operation, { allowRetry = true } = {}) {
   if (lifecycleGeneration !== operation.generation || !longPageMode) return;
   for (const record of batch.touchedBlocks) {
@@ -2197,15 +2241,22 @@ function finalizeLongPageBatch(batch, operation, { allowRetry = true } = {}) {
     record.state = 'waiting';
     if (!hasOwnedLongPageText(record, { includeVisibility: false })) {
       record.state = 'complete';
-      viewportVisibleBlocks.delete(record.element);
-      viewportNearbyBlocks.delete(record.element);
+      record.placementAttempts = 0;
       dynamicPendingTargets.delete(record.element);
+      // A watched block stays in the viewport sets, so text that changes in it later is processed too.
       const siteConfig = SITE_CONFIGS[currentSite] || SITE_CONFIGS.default;
       if (!(dynamicSettings?.watchDynamic || siteConfig.useIntersectionObserver) && intersectionObserver) {
         intersectionObserver.unobserve(record.element);
         observedIntersectionElements.delete(record.element);
         record.element.removeAttribute('data-tsukeru-observed');
+        viewportVisibleBlocks.delete(record.element);
+        viewportNearbyBlocks.delete(record.element);
       }
+      continue;
+    }
+    if (allowRetry && !canRetryPlacement(record)) {
+      record.state = 'failed';
+      dynamicPendingTargets.delete(record.element);
       continue;
     }
     if (allowRetry && isLongPageBlockInBuffer(record)) {
@@ -2224,10 +2275,12 @@ function processLongPageMutations(mutations, settings, container, generation) {
   for (const mutation of mutations) {
     if (mutation.type === 'characterData') {
       if (isExtensionOwnedElement(mutation.target) || isManagedWrapperNode(mutation.target)) continue;
+      if (!JAPANESE_CHAR_RE.test(mutation.target.textContent || '')) continue;
       const record = getRegisteredLongPageBlockForNode(mutation.target);
       if (record) {
         record.state = 'waiting';
         affected.add(record);
+        noteTextChange(record.element, NEARBY_DRAIN_DELAY_MS);
       }
       continue;
     }
@@ -2236,12 +2289,15 @@ function processLongPageMutations(mutations, settings, container, generation) {
     }
     for (const node of mutation.addedNodes || []) {
       if (isExtensionOwnedElement(node) || isManagedWrapperNode(node)) continue;
+      const isText = node.nodeType === Node.TEXT_NODE;
+      if (isText && !JAPANESE_CHAR_RE.test(node.textContent || '')) continue;
       const addedBlocks = registerLongPageBlocks(node, siteConfig, container);
       addedBlocks.forEach(observeLongPageBlock);
       const record = getLongPageRecordForTarget(node);
       if (record) {
         record.state = 'waiting';
         affected.add(record);
+        noteTextChange(record.element, NEARBY_DRAIN_DELAY_MS, { slowDown: isText });
       }
     }
   }
@@ -2251,7 +2307,10 @@ function processLongPageMutations(mutations, settings, container, generation) {
       dynamicPendingTargets.add(record.element);
     }
   }
-  if (dynamicPendingTargets.size || cleanupPending) scheduleDynamicDrain(settings, container, generation, 0);
+  if (dynamicPendingTargets.size || cleanupPending) {
+    const delayMs = getNextDynamicDrainDelay();
+    scheduleDynamicDrain(settings, container, generation, cleanupPending ? Math.min(delayMs, NEARBY_DRAIN_DELAY_MS) : delayMs);
+  }
 }
 
 function addIntersectionCandidates(root, container, siteConfig) {
@@ -2372,8 +2431,96 @@ function collectDynamicTextNodes(targets, container, siteConfig) {
   return Array.from(nodes);
 }
 
+// ── Pacing for text that keeps changing ───────────────────────────────────────
+// A countdown, a ticker, or a page that puts its own text back would otherwise be
+// sent as fast as the server answers. Each changing element has its own pace, so
+// it never holds up the rest of the page.
+let textChangePace = new WeakMap(); // element -> { sends, activeAt, sentAt, dueAt }
+let dynamicDrainAt = 0;
+
+/** A change in `element`: decide when its text may be sent. A pending time stays, so constant changes cannot postpone it. */
+function noteTextChange(element, baseDelayMs, { slowDown = true } = {}) {
+  if (!element) return;
+  const now = getMonotonicNow();
+  const pace = textChangePace.get(element) || { sends: 0, activeAt: -Infinity, sentAt: -Infinity, dueAt: null };
+  textChangePace.set(element, pace);
+  if (slowDown) {
+    if (now - pace.activeAt >= TEXT_CHANGE_QUIET_MS) pace.sends = 0;
+    pace.activeAt = now;
+  }
+  if (pace.dueAt !== null) return;
+  const doublings = slowDown ? Math.max(0, pace.sends - TEXT_CHANGE_FREE_SENDS) : 0;
+  const gap = Math.min(TEXT_CHANGE_MAX_GAP_MS, TEXT_CHANGE_MIN_GAP_MS * 2 ** doublings);
+  pace.dueAt = Math.max(now + baseDelayMs, pace.sentAt + gap);
+}
+
+function clearTextChangeDue(element) {
+  const pace = textChangePace.get(element);
+  if (pace) pace.dueAt = null;
+}
+
+function isTextChangeDue(element) {
+  const dueAt = textChangePace.get(element)?.dueAt ?? null;
+  return dueAt === null || dueAt <= getMonotonicNow() + DRAIN_TIMER_SLACK_MS;
+}
+
+function noteTextSent(elements) {
+  const now = getMonotonicNow();
+  for (const element of elements) {
+    const pace = textChangePace.get(element) || { sends: 0, activeAt: -Infinity, dueAt: null };
+    pace.sends += 1;
+    pace.sentAt = now;
+    textChangePace.set(element, pace);
+  }
+}
+
+/** The result is in: a page that changes the text back right away counts as still changing. */
+function noteTextSettled(elements) {
+  const now = getMonotonicNow();
+  for (const element of elements) {
+    const pace = textChangePace.get(element);
+    if (pace) pace.activeAt = now;
+  }
+}
+
+/** The element whose pace a pending target follows: a long page's block, or the parent of changed text. */
+function getPaceElement(target) {
+  return target?.nodeType === Node.TEXT_NODE ? target.parentElement : target;
+}
+
+/** How long until the next pending target should be sent (Infinity with none). */
+function getNextDynamicDrainDelay() {
+  const now = getMonotonicNow();
+  const siteConfig = SITE_CONFIGS[currentSite] || SITE_CONFIGS.default;
+  let next = Infinity;
+  for (const target of dynamicPendingTargets) {
+    const dueAt = textChangePace.get(getPaceElement(target))?.dueAt ?? null;
+    let delay = siteConfig.debounceDelay;
+    if (dueAt !== null) delay = Math.max(VISIBLE_DRAIN_DELAY_MS, dueAt - now);
+    else if (longPageMode) delay = viewportVisibleBlocks.has(target) ? VISIBLE_DRAIN_DELAY_MS : NEARBY_DRAIN_DELAY_MS;
+    next = Math.min(next, delay);
+  }
+  return next;
+}
+
+/** After a drain that sent nothing: wake up again only for text whose time has not come yet. */
+function scheduleWaitingTextChanges(settings, container, generation) {
+  for (const target of dynamicPendingTargets) {
+    if (isTextChangeDue(getPaceElement(target))) continue;
+    scheduleDynamicDrain(settings, container, generation, getNextDynamicDrainDelay());
+    return;
+  }
+}
+
+/** Drain after `delayMs`; an earlier time replaces a later one already set. */
 function scheduleDynamicDrain(settings, container, generation, delayMs) {
-  if (!isDynamicWorkCurrent(generation, container) || dynamicDrainTimer !== null || dynamicProcessingOperation) return;
+  if (!isDynamicWorkCurrent(generation, container) || dynamicProcessingOperation || !Number.isFinite(delayMs)) return;
+  const drainAt = getMonotonicNow() + Math.max(0, delayMs);
+  if (dynamicDrainTimer !== null) {
+    if (drainAt >= dynamicDrainAt - DRAIN_TIMER_SLACK_MS) return;
+    clearTimeout(dynamicDrainTimer);
+  }
+  dynamicDrainAt = drainAt;
   dynamicSettings = settings;
   dynamicDrainContainer = container;
   dynamicDrainTimer = setTimeout(() => {
@@ -2389,7 +2536,7 @@ function enqueueDynamicTargets(targets, settings, container = dynamicContainer, 
   if (longPageMode) {
     for (const target of targets) {
       const record = getLongPageRecordForTarget(target);
-      if (!record || record.state === 'complete' || !isLongPageBlockInBuffer(record)) continue;
+      if (!record || ['complete', 'failed'].includes(record.state) || !isLongPageBlockInBuffer(record)) continue;
       if (record.state !== 'processing') record.state = 'queued';
       dynamicPendingTargets.add(record.element);
     }
@@ -2400,8 +2547,7 @@ function enqueueDynamicTargets(targets, settings, container = dynamicContainer, 
     if (target && target.isConnected !== false) dynamicPendingTargets.add(target);
   }
   if (dynamicPendingTargets.size) {
-    const siteConfig = SITE_CONFIGS[currentSite] || SITE_CONFIGS.default;
-    scheduleDynamicDrain(settings, container, generation, delayMs || siteConfig.debounceDelay);
+    scheduleDynamicDrain(settings, container, generation, delayMs || getNextDynamicDrainDelay());
   }
 }
 
@@ -2416,6 +2562,8 @@ function processMutations(mutations, settings, container = dynamicContainer, gen
   for (const mutation of mutations) {
     if (mutation.type === 'characterData') {
       if (isExtensionOwnedElement(mutation.target) || isManagedWrapperNode(mutation.target)) continue;
+      if (!JAPANESE_CHAR_RE.test(mutation.target.textContent || '')) continue;
+      noteTextChange(mutation.target.parentElement, siteConfig.debounceDelay);
       targets.push(mutation.target);
       continue;
     }
@@ -2424,6 +2572,10 @@ function processMutations(mutations, settings, container = dynamicContainer, gen
     }
     mutation.addedNodes?.forEach((node) => {
       if (isExtensionOwnedElement(node) || isManagedWrapperNode(node)) return;
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (!JAPANESE_CHAR_RE.test(node.textContent || '')) return;
+        noteTextChange(node.parentElement, siteConfig.debounceDelay);
+      }
       targets.push(node);
       if (intersectionObserver) addIntersectionCandidates(node, container, siteConfig);
     });
@@ -2436,6 +2588,7 @@ async function drainLongPageQueue(settings, container, generation) {
   const batch = buildNextLongPageBatch();
   if (!batch) {
     cleanupIntersectionTargets(container);
+    scheduleWaitingTextChanges(settings, container, generation);
     return;
   }
 
@@ -2447,6 +2600,8 @@ async function drainLongPageQueue(settings, container, generation) {
   };
   dynamicProcessingOperation = operation;
   batch.nodes.forEach((node) => processingQueue.set(node, operation));
+  const sentElements = Array.from(batch.touchedBlocks, (record) => record.element);
+  noteTextSent(sentElements);
   let allowRetry = true;
 
   try {
@@ -2488,6 +2643,7 @@ async function drainLongPageQueue(settings, container, generation) {
     batch.nodes.forEach((node) => {
       if (processingQueue.get(node) === operation) processingQueue.delete(node);
     });
+    noteTextSettled(sentElements);
     if (isDynamicOperationCurrent(operation)) {
       finalizeLongPageBatch(batch, operation, { allowRetry });
     }
@@ -2502,7 +2658,8 @@ async function drainLongPageQueue(settings, container, generation) {
         isDynamicWorkCurrent(currentGeneration, currentContainer) &&
         dynamicPendingTargets.size
       ) {
-        scheduleDynamicDrain(currentSettings, currentContainer, currentGeneration, 0);
+        // A full request means more text is ready now, so the rest follows at once.
+        scheduleDynamicDrain(currentSettings, currentContainer, currentGeneration, batch.full ? 0 : getNextDynamicDrainDelay());
       }
     }
   }
@@ -2513,14 +2670,20 @@ async function drainDynamicQueue(settings, container, generation) {
   if (longPageMode) {
     return drainLongPageQueue(settings, container, generation);
   }
-  const targets = Array.from(dynamicPendingTargets);
-  dynamicPendingTargets.clear();
+  const targets = [];
+  for (const target of Array.from(dynamicPendingTargets)) {
+    const paceElement = getPaceElement(target);
+    if (target.isConnected !== false && !isTextChangeDue(paceElement)) continue;
+    dynamicPendingTargets.delete(target);
+    if (target.isConnected !== false) targets.push(target);
+  }
+  targets.forEach((target) => clearTextChangeDue(getPaceElement(target)));
   const siteConfig = SITE_CONFIGS[currentSite] || SITE_CONFIGS.default;
   const nodes = collectDynamicTextNodes(targets, container, siteConfig)
     .filter((node) => !processingQueue.has(node) && isProcessableTextNode(node));
   if (!nodes.length) {
     cleanupIntersectionTargets(container);
-    if (dynamicPendingTargets.size) scheduleDynamicDrain(settings, container, generation, 0);
+    scheduleDynamicDrain(settings, container, generation, getNextDynamicDrainDelay());
     return;
   }
 
@@ -2532,6 +2695,8 @@ async function drainDynamicQueue(settings, container, generation) {
   };
   dynamicProcessingOperation = operation;
   nodes.forEach((node) => processingQueue.set(node, operation));
+  const sentElements = new Set(nodes.map((node) => node.parentElement).filter(Boolean));
+  noteTextSent(sentElements);
 
   try {
     const batches = buildBatches(nodes);
@@ -2570,6 +2735,7 @@ async function drainDynamicQueue(settings, container, generation) {
     nodes.forEach((node) => {
       if (processingQueue.get(node) === operation) processingQueue.delete(node);
     });
+    noteTextSettled(sentElements);
     if (dynamicProcessingOperation === operation) {
       dynamicProcessingOperation = null;
       if (dynamicContainer === container) cleanupIntersectionTargets(container);
@@ -2577,7 +2743,7 @@ async function drainDynamicQueue(settings, container, generation) {
       const currentGeneration = lifecycleGeneration;
       const currentSettings = dynamicSettings || settings;
       if (currentContainer && isDynamicWorkCurrent(currentGeneration, currentContainer) && dynamicPendingTargets.size) {
-        scheduleDynamicDrain(currentSettings, currentContainer, currentGeneration, 0);
+        scheduleDynamicDrain(currentSettings, currentContainer, currentGeneration, getNextDynamicDrainDelay());
       }
     }
   }
@@ -2683,6 +2849,7 @@ function stopWatchingDynamicContent() {
   dynamicDrainTimer = null;
   dynamicDrainContainer = null;
   dynamicPendingTargets.clear();
+  textChangePace = new WeakMap();
   cleanupPending = false;
   dynamicContainer = null;
   dynamicSettings = null;
