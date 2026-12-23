@@ -17,6 +17,7 @@
 
 - On long pages, Tsukeru could process the same text over and over when its furigana could not be placed, or when the page kept putting its own text back, which used the processor and could send the same request many times. It now stops after three tries until the text changes.
 - On long pages, text that changed in a part that already had furigana stayed without furigana until you scrolled away and back.
+- When Tsukeru could not get the short-lived pass it needs for a request (a brief connection problem, for example), it now asks for one again and retries once, instead of showing an error.
 - After moving to another video on the same page, the last video's subtitle file is no longer used for it.
 
 ## 4.8.6 — 2026-12-04

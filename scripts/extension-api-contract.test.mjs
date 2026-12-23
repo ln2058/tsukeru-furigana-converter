@@ -629,6 +629,32 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.equal(exhausted.calls.filter(({ url }) => url.endsWith('/api/extension/nonce')).length, 2);
   });
 
+  test(`${browserName} asks for a nonce again and retries once when the first nonce request failed`, async () => {
+    const nonceCalls = (fixture) => fixture.calls.filter(({ url }) => url.endsWith('/api/extension/nonce')).length;
+    const furiganaCalls = (fixture) => fixture.calls.filter(({ url }) => url.endsWith('/api/extension/furigana'));
+    const required = () => response(403, { error: 'Nonce required' });
+    const html = () => response(200, { html: '<ruby>猫</ruby>' }, { 'content-type': 'application/json' });
+    const down = () => response(500, { error: 'Unavailable' });
+    const nonce = () => response(200, { nonce: 'nonce-2', expires_in: 600 });
+
+    const page = loadApi(browserName, queuedRoute([required(), html()], [down(), nonce()]));
+    assert.equal((await page.api.fetchFromAPI('猫', {})).processedHTML, '<ruby>猫</ruby>');
+    assert.deepEqual(furiganaCalls(page).map(({ options }) => options.body.get('ext_nonce')), [null, 'nonce-2']);
+    assert.equal(nonceCalls(page), 2);
+
+    const lookup = loadApi(browserName, queuedRoute([required(), response(200, { entries: [] })], [down(), nonce()]));
+    await lookup.api.lookupDefinition('猫', 'ねこ', 'hiragana');
+    assert.equal(new URL(lookup.calls.at(-1).url).searchParams.get('ext_nonce'), 'nonce-2');
+
+    const stillDown = loadApi(browserName, queuedRoute([required(), html()], [down(), down()]));
+    await assert.rejects(() => stillDown.api.fetchFromAPI('猫', {}), /Nonce required/);
+    assert.equal(furiganaCalls(stillDown).length, 1, 'never repeated without a nonce');
+
+    const refusedAgain = loadApi(browserName, queuedRoute([required(), required(), html()], [down(), nonce(), nonce()]));
+    await assert.rejects(() => refusedAgain.api.fetchFromAPI('猫', {}), /Nonce required/);
+    assert.equal(furiganaCalls(refusedAgain).length, 2, 'one retry only');
+  });
+
   test(`${browserName} preserves nonce rate-limit metadata and does not retry generic rate/auth failures`, async () => {
     const refreshLimited = loadApi(browserName, queuedRoute([
       response(403, { error: 'Invalid or expired nonce' })

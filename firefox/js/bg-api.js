@@ -853,16 +853,22 @@ export async function fetchFromAPI(textContent, settings, { caption = false } = 
       } catch (error) {
         if (
           error?.status === 403
-          && nonce
           && endpoint.includes('/api/extension/')
           && !nonceRetryUsed
           && isRecognizedNonceFailure(error.body)
         ) {
           nonceRetryUsed = true;
-          _resetExtNonce('furigana-403');
-          nonceResult = await _getExtNonceForFurigana();
-          nonce = nonceResult.nonce;
-          if (nonceResult.rateLimit) nonceRateLimit = nonceResult.rateLimit;
+          // Refused for an old nonce, or because the first nonce request failed and none was sent.
+          const hadNonce = Boolean(nonce);
+          nonce = _extNonce && _extNonce !== nonce ? _extNonce : null;
+          if (!nonce) {
+            _resetExtNonce('furigana-403');
+            nonceResult = await _getExtNonceForFurigana();
+            nonce = nonceResult.nonce;
+            if (nonceResult.rateLimit) nonceRateLimit = nonceResult.rateLimit;
+          }
+          // Asking again without one would only be refused again.
+          if (!nonce && !hadNonce) throw error;
           response = await fetchWithCooldown(endpoint, {
             method: 'POST',
             body: buildFormData(),
@@ -1233,7 +1239,8 @@ async function requestExtensionJsonWithNonce(url, nonce, retryState, operation =
       throw createApiError(response, {}, 'API response was not valid JSON', operation);
     }
   } catch (error) {
-    if (error?.status === 403 && nonce && !retryState.nonceRetryUsed && isRecognizedNonceFailure(error.body)) {
+    // Also when no nonce was sent because fetching one had failed.
+    if (error?.status === 403 && !retryState.nonceRetryUsed && isRecognizedNonceFailure(error.body)) {
       retryState.nonceRetryUsed = true;
       const refreshedNonce = await refreshNonceForApiRequest(nonce);
       return requestExtensionJsonWithNonce(url, refreshedNonce, retryState, operation, extraHeaders);
