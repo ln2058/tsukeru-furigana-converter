@@ -183,6 +183,21 @@
   "settings_option_reading_romaji": {
     "message": "ローマ字"
   },
+  "settings_romaji_style": {
+    "message": "ローマ字の方式"
+  },
+  "romaji_style_hepburn": {
+    "message": "ヘボン式"
+  },
+  "romaji_style_plain": {
+    "message": "ヘボン式（長音記号なし）"
+  },
+  "romaji_style_doubled": {
+    "message": "母音を重ねる"
+  },
+  "romaji_style_kunrei": {
+    "message": "訓令式"
+  },
   "settings_label_highlight_mode": {
     "message": "ハイライト"
   },

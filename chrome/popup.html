@@ -88,10 +88,19 @@
         <h2 class="section-title" data-i18n="settings_section_reading">Reading</h2>
         <div class="setting-row">
           <span id="furiganaTypeLabel" class="setting-label" data-i18n="settings_label_reading_type">Reading type</span>
+          <div class="kana-control">
           <div class="segments kana-segments" id="furiganaType" role="group" aria-labelledby="furiganaTypeLabel">
             <button type="button" class="segment" data-value="hiragana" aria-pressed="true" aria-label="Hiragana" title="Hiragana" data-i18n-aria-label="settings_option_reading_hiragana" data-i18n-title="settings_option_reading_hiragana">あ</button>
             <button type="button" class="segment" data-value="katakana" aria-pressed="false" aria-label="Katakana" title="Katakana" data-i18n-aria-label="settings_option_reading_katakana" data-i18n-title="settings_option_reading_katakana">ア</button>
-            <button type="button" class="segment" data-value="romaji" aria-pressed="false" aria-label="Romaji" title="Romaji" data-i18n-aria-label="settings_option_reading_romaji" data-i18n-title="settings_option_reading_romaji">ro</button>
+            <button type="button" class="segment romaji-trigger" data-value="romaji" id="romajiTrigger" aria-haspopup="menu" aria-expanded="false" aria-controls="romajiMenu" aria-pressed="false" aria-label="Romaji" title="Romaji" data-i18n-aria-label="settings_option_reading_romaji" data-i18n-title="settings_option_reading_romaji">ro<svg class="romaji-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          </div>
+            <!-- Opens from "ro" once romaji is on, as on EZFurigana; the examples are 東京 in each style. -->
+            <div id="romajiMenu" class="romaji-menu" role="menu" aria-label="Romaji style" data-i18n-aria-label="settings_romaji_style" hidden>
+              <button type="button" class="romaji-option" role="menuitemradio" tabindex="-1" data-romaji-style="romaji-hepburn" aria-checked="false"><span class="romaji-example" lang="ja-Latn">Tōkyō</span><span class="romaji-name" data-i18n="romaji_style_hepburn">Hepburn</span></button>
+              <button type="button" class="romaji-option" role="menuitemradio" tabindex="-1" data-romaji-style="romaji-plain" aria-checked="false"><span class="romaji-example" lang="ja-Latn">Tokyo</span><span class="romaji-name" data-i18n="romaji_style_plain">Hepburn, no macrons</span></button>
+              <button type="button" class="romaji-option" role="menuitemradio" tabindex="-1" data-romaji-style="romaji" aria-checked="false"><span class="romaji-example" lang="ja-Latn">Toukyou</span><span class="romaji-name" data-i18n="romaji_style_doubled">Doubled vowels</span></button>
+              <button type="button" class="romaji-option" role="menuitemradio" tabindex="-1" data-romaji-style="romaji-kunrei" aria-checked="false"><span class="romaji-example" lang="ja-Latn">Tôkyô</span><span class="romaji-name" data-i18n="romaji_style_kunrei">Kunrei-shiki</span></button>
+            </div>
           </div>
         </div>
         <div class="setting-block level-ask" data-level-ask data-mode="change">
@@ -182,7 +191,7 @@
         </label>
         <div class="settings-preview" aria-hidden="true">
           <span class="preview-label" data-i18n="settings_preview_label">Preview</span>
-          <div class="preview-sample" id="rubyPreview" lang="ja"><ruby>漢字<rt id="rubyPreviewReading">かんじ</rt></ruby></div>
+          <div class="preview-sample" id="rubyPreview" lang="ja"><ruby><span id="rubyPreviewWord">漢字</span><rt id="rubyPreviewReading">かんじ</rt></ruby></div>
         </div>
         <fieldset class="appearance-controls" id="appearanceControls">
           <legend class="visually-hidden" data-i18n="settings_section_appearance">Appearance</legend>

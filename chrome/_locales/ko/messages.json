@@ -183,6 +183,21 @@
   "settings_option_reading_romaji": {
     "message": "로마지"
   },
+  "settings_romaji_style": {
+    "message": "로마자 표기 방식"
+  },
+  "romaji_style_hepburn": {
+    "message": "헵번식"
+  },
+  "romaji_style_plain": {
+    "message": "헵번식(장음 기호 없음)"
+  },
+  "romaji_style_doubled": {
+    "message": "모음 겹쳐 쓰기"
+  },
+  "romaji_style_kunrei": {
+    "message": "훈령식"
+  },
   "settings_label_highlight_mode": {
     "message": "강조 표시"
   },

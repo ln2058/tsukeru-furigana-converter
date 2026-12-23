@@ -183,6 +183,21 @@
   "settings_option_reading_romaji": {
     "message": "罗马字"
   },
+  "settings_romaji_style": {
+    "message": "罗马音拼法"
+  },
+  "romaji_style_hepburn": {
+    "message": "平文式"
+  },
+  "romaji_style_plain": {
+    "message": "平文式（不标长音）"
+  },
+  "romaji_style_doubled": {
+    "message": "重复元音"
+  },
+  "romaji_style_kunrei": {
+    "message": "训令式"
+  },
   "settings_label_highlight_mode": {
     "message": "高亮显示"
   },

@@ -308,6 +308,20 @@ input[type="text"]:focus { border-color: var(--blue); outline: none; }
 .segments > :first-child,
 .size-stepper > :first-child { border-left: 0; }
 .kana-segments .segment { width: 32px; padding: 0; font-size: 12px; }
+/* "ro" and its style menu, as on EZFurigana: the arrow shows once romaji is on, when pressing "ro" opens the menu. */
+.kana-control { position: relative; flex: 0 0 auto; }
+.kana-segments .romaji-trigger[aria-pressed="true"] { width: 44px; }
+.romaji-chevron { display: none; width: 11px; height: 11px; margin-left: 3px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.25; }
+.romaji-trigger[aria-pressed="true"] .romaji-chevron { display: inline-block; }
+.romaji-trigger[aria-expanded="true"] .romaji-chevron { transform: rotate(180deg); }
+.romaji-menu { position: absolute; z-index: 20; top: 100%; right: 0; width: max-content; min-width: 210px; max-width: 300px; margin-top: 6px; padding: 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); box-shadow: 0 8px 18px rgba(0, 0, 0, .18); color: var(--text); }
+.romaji-menu[hidden] { display: none; }
+.romaji-option { display: grid; width: 100%; min-height: 34px; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; margin: 0; padding: 4px 10px; border: 0; border-radius: 3px; background: transparent; color: inherit; cursor: pointer; font-family: inherit; text-align: left; }
+.romaji-option:hover { background: var(--surface-hover); }
+.romaji-option[aria-checked="true"] { background: var(--blue-soft); }
+.romaji-option:focus-visible { outline: 2px solid var(--blue-readable); outline-offset: -2px; }
+.romaji-example { font-size: 12.5px; font-weight: 700; }
+.romaji-name { color: var(--muted); font-size: 11.5px; }
 .segment:hover,
 .stepper-button:not(:disabled):hover,
 .level-chip:hover { background: var(--surface-hover); color: var(--text); }

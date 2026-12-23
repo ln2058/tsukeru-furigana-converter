@@ -183,6 +183,21 @@
   "settings_option_reading_romaji": {
     "message": "Romaji"
   },
+  "settings_romaji_style": {
+    "message": "Romaji style"
+  },
+  "romaji_style_hepburn": {
+    "message": "Hepburn"
+  },
+  "romaji_style_plain": {
+    "message": "Hepburn, no macrons"
+  },
+  "romaji_style_doubled": {
+    "message": "Doubled vowels"
+  },
+  "romaji_style_kunrei": {
+    "message": "Kunrei-shiki"
+  },
   "settings_label_highlight_mode": {
     "message": "Highlight"
   },

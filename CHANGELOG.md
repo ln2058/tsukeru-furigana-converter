@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Romaji styles**: choose how romaji readings are spelled, as on EZFurigana: Hepburn (Tōkyō), Hepburn without macrons (Tokyo), doubled vowels (Toukyou, as before) or Kunrei-shiki (Tôkyô). With romaji on, press "ro" again in Settings to open the list. Tsukeru remembers your style when you switch to kana and back.
 - **Turn on Japanese captions from the player**: when a YouTube video has Japanese captions that are turned off, Tsukeru offers to turn them on with one press. It asks once a video, and never again once you close it.
 
 ### Changed

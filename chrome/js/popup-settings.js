@@ -3,7 +3,7 @@ Module: popup-settings
 Purpose: Manage popup settings, display language and UI theme, the live furigana preview, the sites with automatic furigana, content-script bootstrapping, and apply/clear actions.
 
 Inputs:
-- Settings controls (reading-type and popup-size segments, level chips, switches, ruby style toolbar) and theme-toggle events, system theme changes, active-tab info, stored sync settings (including UI language/theme and My Words display settings), and the popup theme cache.
+- Settings controls (reading-type segments with the romaji style menu, popup-size segments, level chips, switches, ruby style toolbar) and theme-toggle events, system theme changes, active-tab info, stored sync settings (including UI language/theme and My Words display settings), and the popup theme cache.
 
 Outputs:
 - The popup's one-time caption tip (`showCaptionTip`): a notice when the tab's started video has Japanese captions turned off.
@@ -33,6 +33,8 @@ export const DEFAULT_SETTINGS = {
   jlptLevel: 5,
   gradeLevel: 4,
   furiganaType: 'hiragana',
+  // The last romaji style used, so leaving romaji and coming back keeps it.
+  romajiStyle: 'romaji',
   highlightMode: 'off',
   watchDynamic: true,
   removeCustomStyling: false,
@@ -572,6 +574,86 @@ export function describeLevel(level) {
   return t('settings_level_desc_jlpt', [list], `Furigana on words in ${list} and words outside the JLPT lists.`);
 }
 
+// The romaji furigana types, as on EZFurigana: 'romaji' is spelled out as the kana are
+// (toukyou), the rest are its styles. Each one's preview reading of 東京.
+const ROMAJI_PREVIEWS = {
+  'romaji-hepburn': 'tōkyō',
+  'romaji-plain': 'tokyo',
+  romaji: 'toukyou',
+  'romaji-kunrei': 'tôkyô',
+};
+const ROMAJI_TYPES = Object.keys(ROMAJI_PREVIEWS);
+
+function isRomajiType(value) {
+  return ROMAJI_TYPES.includes(value);
+}
+
+/** The stored reading type and last romaji style, or their defaults when not valid. */
+export function readFuriganaType(stored) {
+  const type = stored?.furiganaType;
+  const furiganaType = ['hiragana', 'katakana'].includes(type) || isRomajiType(type) ? type : DEFAULT_SETTINGS.furiganaType;
+  const last = isRomajiType(stored?.romajiStyle) ? stored.romajiStyle : DEFAULT_SETTINGS.romajiStyle;
+  return { furiganaType, romajiStyle: isRomajiType(furiganaType) ? furiganaType : last };
+}
+
+/**
+ * The style menu under "ro", as on EZFurigana: the first press turns romaji on
+ * in its last style, and pressing it again opens the menu.
+ */
+export function bindFuriganaType({ group, trigger, menu, getType, getStyle, choose }) {
+  const options = () => Array.from(menu.querySelectorAll('[data-romaji-style]'));
+  const setOpen = (open, { returnFocus = false } = {}) => {
+    menu.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+    if (open) (options().find((option) => option.getAttribute('aria-checked') === 'true') || options()[0])?.focus();
+    else if (returnFocus) trigger.focus();
+  };
+  group.querySelectorAll('button[data-value]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (button !== trigger) {
+        setOpen(false);
+        choose(button.dataset.value);
+      } else if (isRomajiType(getType())) {
+        setOpen(menu.hidden);
+      } else {
+        choose(getStyle());
+      }
+    });
+  });
+  options().forEach((option) => {
+    option.addEventListener('click', () => {
+      choose(option.dataset.romajiStyle);
+      setOpen(false, { returnFocus: true });
+    });
+  });
+  menu.addEventListener('keydown', (event) => {
+    const list = options();
+    const index = list.indexOf(document.activeElement);
+    const next = {
+      ArrowDown: (index + 1) % list.length,
+      ArrowUp: (index - 1 + list.length) % list.length,
+      Home: 0,
+      End: list.length - 1,
+    }[event.key];
+    if (next !== undefined) {
+      event.preventDefault();
+      list[next].focus();
+    } else if (event.key === 'Tab') {
+      setOpen(false);
+    }
+  });
+  // Capture: Escape closes only the menu, not the popup around it.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || menu.hidden) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    setOpen(false, { returnFocus: true });
+  }, true);
+  document.addEventListener('pointerdown', (event) => {
+    if (!menu.hidden && !menu.contains(event.target) && !trigger.contains(event.target)) setOpen(false);
+  });
+}
+
 function clampRubySize(value) {
   if (!Number.isFinite(value)) return DEFAULT_SETTINGS.rubySize;
   const stepped = Number((Math.round(value / RUBY_SIZE_STEP) * RUBY_SIZE_STEP).toFixed(2));
@@ -584,6 +666,7 @@ export async function initSettingsForm() {
   const applyBtn = document.getElementById('applyBtn');
   const clearBtn = document.getElementById('clearBtn');
   const furiganaTypeGroup = document.getElementById('furiganaType');
+  const romajiMenu = document.getElementById('romajiMenu');
   const levelRows = document.getElementById('levelRows');
   const levelDescription = document.getElementById('levelDescription');
   const watchDynamicCheckbox = document.getElementById('watchDynamic');
@@ -605,11 +688,13 @@ export async function initSettingsForm() {
   const rubyColorSwatch = document.getElementById('rubyColorSwatch');
   const rubyColorInput = document.getElementById('rubyColor');
   const preview = document.getElementById('rubyPreview');
+  const previewWord = document.getElementById('rubyPreviewWord');
   const previewReading = document.getElementById('rubyPreviewReading');
   let rateLimitInterval = null;
   let pageApplied = false;
   let level = normalizeLevel(DEFAULT_SETTINGS);
   let furiganaType = DEFAULT_SETTINGS.furiganaType;
+  let romajiStyle = DEFAULT_SETTINGS.romajiStyle;
   let highlightMode = DEFAULT_SETTINGS.highlightMode;
   let rubySize = DEFAULT_SETTINGS.rubySize;
   let rubyColor = DEFAULT_SETTINGS.rubyColor;
@@ -745,17 +830,23 @@ export async function initSettingsForm() {
     preview.style.setProperty('--preview-ruby-weight', rubyWeight);
     preview.dataset.customStyle = custom ? 'on' : 'off';
     preview.dataset.highlight = highlightMode;
-    previewReading.textContent = furiganaType === 'katakana'
-      ? 'カンジ'
-      : furiganaType === 'romaji'
-        ? 'kanji'
-        : 'かんじ';
+    // 漢字 is the same in every romaji style; 東京 shows how they differ.
+    previewWord.textContent = isRomajiType(furiganaType) ? '東京' : '漢字';
+    previewReading.textContent = ROMAJI_PREVIEWS[furiganaType] || (furiganaType === 'katakana' ? 'カンジ' : 'かんじ');
+  }
+
+  function renderFuriganaType() {
+    setPressed(furiganaTypeGroup, isRomajiType(furiganaType) ? 'romaji' : furiganaType);
+    romajiMenu.querySelectorAll('[data-romaji-style]').forEach((option) => {
+      option.setAttribute('aria-checked', String(option.dataset.romajiStyle === furiganaType));
+    });
   }
 
   function collectSettings() {
     return {
       ...level,
       furiganaType,
+      romajiStyle,
       highlightMode,
       watchDynamic: watchDynamicCheckbox.checked,
       pageDock: pageDockCheckbox.checked,
@@ -771,9 +862,7 @@ export async function initSettingsForm() {
   // Load stored settings
   const stored = await chrome.storage.sync.get(DEFAULT_SETTINGS);
   level = normalizeLevel(stored);
-  furiganaType = ['hiragana', 'katakana', 'romaji'].includes(stored.furiganaType)
-    ? stored.furiganaType
-    : DEFAULT_SETTINGS.furiganaType;
+  ({ furiganaType, romajiStyle } = readFuriganaType(stored));
   highlightMode = ['off', 'jlpt', 'pos'].includes(stored.highlightMode)
     ? stored.highlightMode
     : DEFAULT_SETTINGS.highlightMode;
@@ -785,7 +874,7 @@ export async function initSettingsForm() {
   customStylingCheckbox.checked = stored.removeCustomStyling !== true;
   hideKnownCheckbox.checked = stored.hideKnownFurigana !== false;
   popupSize = ['small', 'medium', 'large'].includes(stored.popupSize) ? stored.popupSize : DEFAULT_SETTINGS.popupSize;
-  setPressed(furiganaTypeGroup, furiganaType);
+  renderFuriganaType();
   setPressed(popupSizeGroup, popupSize);
   levelRows.querySelectorAll('.level-chip[data-level-system="grade"]').forEach((chip) => {
     const grade = Number(chip.dataset.level);
@@ -830,10 +919,19 @@ export async function initSettingsForm() {
     }
   };
 
-  onSegment(furiganaTypeGroup, (value) => {
-    furiganaType = value;
-    renderAppearance();
-    saveSettings();
+  bindFuriganaType({
+    group: furiganaTypeGroup,
+    trigger: document.getElementById('romajiTrigger'),
+    menu: romajiMenu,
+    getType: () => furiganaType,
+    getStyle: () => romajiStyle,
+    choose: (value) => {
+      furiganaType = value;
+      if (isRomajiType(value)) romajiStyle = value;
+      renderFuriganaType();
+      renderAppearance();
+      saveSettings();
+    },
   });
   // Open tooltips pick the new size up through chrome.storage.onChanged.
   onSegment(popupSizeGroup, (value) => {
