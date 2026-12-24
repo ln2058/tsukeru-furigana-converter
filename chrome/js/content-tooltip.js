@@ -41,6 +41,7 @@ Failure Modes:
 - Completed dictionary results are TTL-bound and size-bounded; shared in-flight requests are retained only until settlement.
 
 Security Notes:
+- The page can reach this popup's elements, so controls that ask the background for something act only on trusted clicks, on the word, sentence or recording kept here when they were drawn, never on what the element says when it is pressed.
 - Escapes/sanitizes rendered content; AI ruby and sentence explanations use DOM text nodes. Only trusted clicks can generate translations: a reader's click on View translation, or, for a Supporter, the trusted click that opened the word.
 - Toast links go only to fixed EZFurigana pages (account Connect or pricing), never to page input.
 - Dictionary source links go only to a checked TKGJE entry page or fixed TKGJE/JMdict pages, always with noreferrer so the reader's page is not sent.
@@ -715,18 +716,21 @@ function addTooltipInteractionHandlers(reportInfo = null) {
 
   const speakerBtn = tooltip.querySelector('.tsukeru-tooltip-speaker:not(.tsukeru-example-audio)');
   if (speakerBtn) {
+    const { word, reading } = speakerBtn.dataset;
     speakerBtn.onclick = (e) => {
       e.stopPropagation();
-      speakWord(speakerBtn.dataset.word, speakerBtn.dataset.reading, speakerBtn);
+      if (!e.isTrusted) return;
+      speakWord(word, reading, speakerBtn);
     };
   }
 
   const sentenceBtn = tooltip.querySelector('.tsukeru-sentence-play');
   if (sentenceBtn) {
+    const sentence = sentenceBtn.dataset.sentence || '';
     sentenceBtn.onclick = (e) => {
       e.stopPropagation();
       if (!e.isTrusted) return;
-      speakSentence(sentenceBtn);
+      speakSentence(sentenceBtn, sentence);
     };
   }
 
@@ -1166,7 +1170,7 @@ function appendAttachedExamples(tooltip, senses) {
       const play = document.createElement('button');
       play.type = 'button';
       play.className = 'tooltip-audio-btn tsukeru-tooltip-speaker tsukeru-example-audio';
-      play.dataset.exampleId = example.audioId;
+      const exampleId = example.audioId;
       const label = t('content_play_example', undefined, 'Play example sentence');
       play.title = label;
       play.setAttribute('aria-label', label);
@@ -1174,7 +1178,7 @@ function appendAttachedExamples(tooltip, senses) {
       play.addEventListener('click', (event) => {
         event.stopPropagation();
         if (!event.isTrusted) return;
-        playSupporterAudio(play, { action: 'playExample', exampleId: play.dataset.exampleId });
+        playSupporterAudio(play, { action: 'playExample', exampleId });
       });
       japanese.append(play);
     }
@@ -1373,7 +1377,7 @@ function selectTooltipTab(tooltip, name) {
   });
   const kanjiPanel = tooltip.querySelector('.tsukeru-kanji-panel');
   if (name === 'kanji' && kanjiPanel?.dataset.state === 'idle') {
-    loadKanjiBreakdown(tooltip.dataset.word);
+    loadKanjiBreakdown(tooltip._activeWordInfo?.word);
   }
   requestAnimationFrame(() => positionTooltip(tooltip._activeRuby, tooltip));
 }
@@ -1383,10 +1387,11 @@ function bindTooltipTabs(tooltip) {
   tabs.forEach((tab, index) => {
     tab.onclick = (event) => {
       event.stopPropagation();
+      if (!event.isTrusted) return;
       selectTooltipTab(tooltip, tab.dataset.tab);
     };
     tab.onkeydown = (event) => {
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      if (!event.isTrusted || (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft')) return;
       event.preventDefault();
       const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
       selectTooltipTab(tooltip, next.dataset.tab);
@@ -1557,8 +1562,7 @@ function watchSentenceAudio() {
 const SENTENCE_AUDIO_NOTICE_KEY = 'sentenceAudioNoticeSeen';
 
 /** Read the sentence shown on the "Play sentence" line with account audio, after the first-use notice. */
-async function speakSentence(buttonElement) {
-  const sentence = buttonElement.dataset.sentence || '';
+async function speakSentence(buttonElement, sentence) {
   if (!sentence || buttonElement.classList.contains('speaking')) return;
   const notice = dictionaryTooltip?.querySelector('.tsukeru-explain-notice');
   if (notice && !(await noticeSeen(SENTENCE_AUDIO_NOTICE_KEY))) {
@@ -2225,7 +2229,8 @@ function extractSentenceContext(element) {
     container = element.parentElement?.closest('div, li, td, span');
   }
   if (!container) container = element.parentElement;
-  if (!container) return getPlainTextWithoutReadings(element);
+  // HTML, like every other answer here.
+  if (!container) return escapeHtml(getPlainTextWithoutReadings(element));
 
   const markerAttr = 'data-tsukeru-target';
   const hadMarker = element.hasAttribute(markerAttr);
@@ -2605,9 +2610,11 @@ function renderTooltipProgress(tooltip, record, { ankiDirect = false } = {}) {
     first.textContent = on ? `✓ ${firstLabel}` : firstLabel;
   };
   options.forEach((option) => {
+    const { state } = option.dataset;
     option.addEventListener('click', async (event) => {
       event.stopPropagation();
-      const next = option.getAttribute('aria-pressed') === 'true' ? 'ignored' : option.dataset.state;
+      if (!event.isTrusted) return;
+      const next = option.getAttribute('aria-pressed') === 'true' ? 'ignored' : state;
       const updated = await setCheckedWordState(record, next, tooltip._activeRuby);
       if (!updated) return;
       status.textContent = '';
@@ -2616,6 +2623,7 @@ function renderTooltipProgress(tooltip, record, { ankiDirect = false } = {}) {
   });
   first.addEventListener('click', async (event) => {
     event.stopPropagation();
+    if (!event.isTrusted) return;
     const on = first.getAttribute('aria-pressed') !== 'true';
     const result = await setCheckedWordReviewFirst(record, on, tooltip._activeRuby);
     if (result.full) {

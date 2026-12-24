@@ -39,6 +39,9 @@
 - Common words one level below yours were added on the first click, although easy words should wait for a second one.
 - Closing the popup while an Anki file was being made lost the file, although its cards were counted. The finished cards now wait in My Words for up to a week, and saving or sending them uses no more cards.
 - On YouTube, furigana could push the last character of a caption line onto a row of its own.
+- Sites whose address contains "x.com", such as Netflix and Dropbox, were treated as X, so text that loaded later could stay without furigana.
+- The dictionary popup's buttons now answer only to your own clicks, not to a page's scripts.
+- An Anki export that stops answering now ends with an error instead of blocking the next one.
 - The dictionary popup could open in a space too small to show the meaning, although there was more room on the other side of the word. Its close button now always stays in the top right corner.
 
 ### Permissions

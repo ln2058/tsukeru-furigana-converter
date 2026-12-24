@@ -1,12 +1,12 @@
 /*
 Module: utils
-Purpose: Provide shared helpers for kana normalization, escaping, timing, IDs, and safe furigana HTML sanitization.
+Purpose: Provide shared helpers for kana normalization, timing, IDs, and safe furigana HTML sanitization.
 
 Inputs:
 - Raw strings, HTML fragments, and timing values.
 
 Outputs:
-- Normalized text, escaped/sanitized HTML, generated IDs, and sleep promises.
+- Normalized text, sanitized HTML, generated IDs, and sleep promises.
 
 Side Effects:
 - None.
@@ -18,17 +18,11 @@ Security Notes:
 - Sanitizer enforces a strict allowlist to reduce HTML injection risk.
 */
 // Shared utility functions for all extension contexts.
-// NOTE: escapeHtml and sanitizeSafeFuriganaHtml are DOM-dependent;
-//       they must not be called from the service worker (bg-api.js imports kata2hira only).
+// NOTE: sanitizeSafeFuriganaHtml is DOM-dependent;
+//       it must not be called from the service worker (bg-api.js imports kata2hira only).
 
 export function kata2hira(str) {
   return (str || '').replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
-}
-
-export function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text || '';
-  return div.innerHTML;
 }
 
 export function sleep(ms) {

@@ -226,9 +226,10 @@ function getPlainTextWithoutReadings(node) {
 }
 
 function getPlainTextFromHtml(html) {
-  const container = document.createElement('div');
-  container.innerHTML = String(html || '');
-  return getPlainTextWithoutReadings(container);
+  // A template's content is inert: nothing in it loads or runs.
+  const template = document.createElement('template');
+  template.innerHTML = String(html || '');
+  return getPlainTextWithoutReadings(template.content);
 }
 
 function getPageWordsSnippet(node, maxLength = 72) {
@@ -404,9 +405,10 @@ function shouldUseViewportProcessing(plan, siteConfig) {
 
 function detectSite() {
   const hostname = window.location.hostname;
-  if (hostname.includes('twitter.com') || hostname.includes('x.com')) return 'twitter';
-  if (hostname.includes('youtube.com')) return 'youtube';
-  if (hostname.includes('reddit.com')) return 'reddit';
+  // The whole domain: netflix.com and dropbox.com end in "x.com" too.
+  if (/(?:^|\.)(?:twitter|x)\.com$/.test(hostname)) return 'twitter';
+  if (/(?:^|\.)youtube\.com$/.test(hostname)) return 'youtube';
+  if (/(?:^|\.)reddit\.com$/.test(hostname)) return 'reddit';
   return 'default';
 }
 
@@ -1921,8 +1923,9 @@ function trimSegments(segments, windowSize, isLeft) {
 }
 
 function buildCenteredSnippet(html, markerAttr, leftWindowSize, rightWindowSize) {
-  const temp = document.createElement('div');
-  temp.innerHTML = html;
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const temp = template.content;
 
   const target = temp.querySelector(`ruby[${markerAttr}], span[${markerAttr}]`);
   if (!target) return '';

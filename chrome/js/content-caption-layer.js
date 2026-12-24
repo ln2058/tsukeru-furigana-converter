@@ -759,15 +759,20 @@ const CAPTION_SITE_HOSTS = {
   u_next: /(?:^|\.)unext\.jp$/,
 };
 
+/** The streaming site this page belongs to, or 'other'. */
+function captionSiteName() {
+  return Object.keys(CAPTION_SITE_HOSTS).find((name) => CAPTION_SITE_HOSTS[name].test(location.hostname)) || 'other';
+}
+
 /** Whether EZFurigana switched off reading this site's subtitle files (its own captions still get furigana). */
 function captionSiteOff() {
-  const site = Object.keys(CAPTION_SITE_HOSTS).find((name) => CAPTION_SITE_HOSTS[name].test(location.hostname)) || 'other';
-  return plusPlan?.perks?.sitesOff?.includes(site) === true;
+  return plusPlan?.perks?.sitesOff?.includes(captionSiteName()) === true;
 }
 
 /** A subtitle file, or one part of it, from the page's player (untrusted page data). */
 function noteSiteSubtitles(track, body) {
-  if (currentSite === 'youtube' || isNetflixPage() || captionSiteOff()) return;
+  // page-captions runs only on these sites: anywhere else the message is the page's own.
+  if (captionSiteName() === 'other' || captionSiteOff()) return;
   const group = typeof track?.group === 'string' ? track.group.slice(0, 300) : '';
   const cues = parseSubtitleFile(body);
   if (!cues.length || captionCueTrack?.source === 'reader') return;

@@ -620,6 +620,7 @@ export async function getSupporterPlan(now = Date.now(), { fresh = false } = {})
       credentials: 'omit',
       mode: 'cors',
       cache: 'no-store',
+      redirect: 'error',
     });
   } catch (_) {
     return lastPlan();
@@ -1242,7 +1243,8 @@ export async function fetchWithCooldown(url, options = {}, operation = 'furigana
   try {
     let response;
     try {
-      response = await fetch(url, { ...requestOptions, signal: controller.signal });
+      // Page text and the account token never follow a redirect elsewhere.
+      response = await fetch(url, { ...requestOptions, redirect: 'error', signal: controller.signal });
     } catch (error) {
       if (error?.name === 'AbortError') throw error;
       throw Object.assign(new Error('API request failed'), { errorCode: 'network_error' });
@@ -1462,7 +1464,7 @@ export async function handlePlayAudio(word, reading) {
 
   let waitedOnRateLimit = false;
   for (const audioUrl of urlsToTry) {
-    const response = await fetch(audioUrl, { redirect: 'error' });
+    const response = await fetch(audioUrl, { credentials: 'omit', redirect: 'error' });
     if (response.status === 429) {
       const body = await response.json().catch(() => ({}));
       const retryAfterHeader = Number.parseInt(response.headers.get('Retry-After') || '', 10);
@@ -1670,6 +1672,9 @@ async function readPlusPerks(now) {
 
 const MAX_ANKI_DECK_BYTES = 60 * 1024 * 1024;
 const MAX_ANKI_JSON_BYTES = 2 * 1024 * 1024;
+// Progress arrives word by word: one unfinished message, and the wait for the next, are bounded.
+const MAX_ANKI_MESSAGE_CHARS = 64 * 1024;
+const ANKI_STREAM_IDLE_MS = 3 * 60 * 1000;
 const ANKI_EXPORT_ID_RE = /^[A-Za-z0-9_-]{22}$/;
 
 async function ankiFetch(path, options = {}) {
@@ -1719,32 +1724,55 @@ export async function fetchAnkiDeck(id) {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+/** The stream's next part; rejects when none comes for `idleMs`. */
+function readWithin(reader, idleMs) {
+  let timer;
+  const idle = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Anki export stalled')), idleMs); });
+  return Promise.race([reader.read(), idle]).finally(() => clearTimeout(timer));
+}
+
 /** Build a deck on EZFurigana, which counts its cards: `{ id, cards }`, for fetchAnkiDeck. */
-export async function buildAnkiDeck(body, onProgress = () => {}) {
+export async function buildAnkiDeck(body, onProgress = () => {}, { idleMs = ANKI_STREAM_IDLE_MS } = {}) {
   const response = await ankiFetch('export', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
   const reader = response.body.getReader();
+  const failed = () => {
+    reader.cancel().catch(() => {});
+    return Object.assign(new Error('Anki export failed'), { code: 'export_failed' });
+  };
   const decoder = new TextDecoder();
   let buffer = '';
   let done = null;
   for (;;) {
-    const { value, done: ended } = await reader.read();
+    let part;
+    try {
+      part = await readWithin(reader, idleMs);
+    } catch (_) {
+      throw failed();
+    }
+    const { value, done: ended } = part;
     if (value) buffer += decoder.decode(value, { stream: !ended });
     let end = buffer.indexOf('\n\n');
     while (end >= 0) {
       const chunk = buffer.slice(0, end);
       buffer = buffer.slice(end + 2);
       if (chunk.startsWith('data: ')) {
-        const event = JSON.parse(chunk.slice(6));
+        let event;
+        try {
+          event = JSON.parse(chunk.slice(6)) || {};
+        } catch (_) {
+          throw failed();
+        }
         if (event.type === 'progress') onProgress(Number(event.done) || 0, Number(event.total) || 0);
         else if (event.type === 'done') done = event;
       }
       end = buffer.indexOf('\n\n');
     }
     if (ended) break;
+    if (buffer.length > MAX_ANKI_MESSAGE_CHARS) throw failed();
   }
   if (!done || !ANKI_EXPORT_ID_RE.test(String(done.id))) throw Object.assign(new Error('Anki export failed'), { code: 'export_failed' });
   return { id: String(done.id), cards: Number(done.cards) || 0 };
@@ -1921,7 +1949,7 @@ export async function handleFetchProxyAudio(url) {
   }
   if (parsedUrl.port !== '' && parsedUrl.port !== '443') throw new Error('Disallowed audio port');
 
-  const response = await fetch(parsedUrl.toString(), { redirect: 'error' });
+  const response = await fetch(parsedUrl.toString(), { credentials: 'omit', redirect: 'error' });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const blob = await readBoundedResponseBlob(response, {
     maxBytes: MAX_AUDIO_RESPONSE_BYTES,
@@ -1948,6 +1976,7 @@ export async function handleReportReadingError(payload = {}, source) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Source': source },
       credentials: 'omit',
+      redirect: 'error',
       body: JSON.stringify({
         word, reading, context_sentence,
         correct_reading: correct_reading || suggested_reading || null,

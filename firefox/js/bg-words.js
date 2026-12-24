@@ -21,7 +21,8 @@ Failure Modes:
 
 Security Notes:
 - This module is the only writer, so concurrent tabs cannot overwrite each other's changes.
-- Sync is accepted only from this extension's content script on https://www.ezfurigana.com (default port).
+- Sync is accepted only from this extension's content script on https://www.ezfurigana.com (default port), in the page itself and not a frame.
+- The whole list, and removing from it, are answered only to the popup and the background, never to a web page's tab.
 - Records hold no page URLs; nothing here sends words over the network.
 */
 import './word-rules.js';
@@ -202,8 +203,9 @@ async function holdForReader(message) {
   }
 }
 
+/** Whether a message comes from this extension's script on an EZFurigana page itself, not a frame in it. */
 export function isEzfuriganaSender(sender) {
-  if (!sender || sender.id !== chrome.runtime.id) return false;
+  if (!sender || sender.id !== chrome.runtime.id || (sender.frameId ?? 0) !== 0) return false;
   try {
     const url = new URL(sender.url || sender.tab?.url || '');
     return url.origin === 'https://www.ezfurigana.com';
@@ -217,12 +219,21 @@ const WORD_ACTIONS = new Set([
   'wordsRemove', 'wordsClear', 'wordsAddMany', 'wordsSyncStart', 'wordsSyncFinish',
 ]);
 
+// The whole list, and removing from it, are for the popup and the background only.
+const POPUP_WORD_ACTIONS = new Set(['wordsList', 'wordsRemove', 'wordsClear']);
+
+/** Whether a message comes from a web page's tab. The popup can itself be open in a tab, so its address decides. */
+function fromWebPage(sender) {
+  return Boolean(sender?.tab) && !String(sender.url || '').startsWith(chrome.runtime.getURL(''));
+}
+
 export function isWordsAction(action) {
   return WORD_ACTIONS.has(action);
 }
 
 /** Answer one word message; rejects on storage failure. */
 export async function handleWordsMessage(message, sender) {
+  if (POPUP_WORD_ACTIONS.has(message.action) && fromWebPage(sender)) return { success: false, error: 'Not allowed' };
   switch (message.action) {
     case 'wordsGetStates': {
       const store = await loadStore();
