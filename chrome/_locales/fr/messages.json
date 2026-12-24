@@ -1697,6 +1697,9 @@
   "plus_lede": {
     "message": "Des furigana plus précis, sans limite quotidienne sur les pages et les vidéos."
   },
+  "plus_col_free": {
+    "message": "Gratuit"
+  },
   "plus_col": {
     "message": "Plus"
   },

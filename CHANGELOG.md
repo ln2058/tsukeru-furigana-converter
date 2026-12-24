@@ -25,6 +25,7 @@
 - **My Words adds fewer words you don't need**: a word you click is not added when your level or the vocabulary estimate says you probably know it, when it is on no word list (mostly names), or when it has no dictionary entry. The dictionary popup says why, and Learning still adds it. Except for words without an entry, looking one up again on another day adds it.
 - **Names in the dictionary popup**: a name without a dictionary entry says what it is, such as a person's name or a place name, and shows its reading and audio.
 - **AI-checked readings take less room in the popup**: a small pill beside the page's level bar, like the one on EZFurigana. Click it for what our own AI model changed.
+- **The Tsukeru Plus page in the popup is easier to compare**: one table with Free and Plus side by side.
 - **Words in My Words open the full dictionary**: the same popup as on pages, over the list, with the translation into your language, the Kanji tab and examples, instead of a short line of meanings.
 - **Export to Anki makes the cards in the popup** instead of opening EZFurigana, and brings back the Anki box if you closed it. The box can now also be closed while there are no new cards; it returns when there are. The website's export is under More options.
 - **Clearer buttons at the top of the popup**: `</>` for the source code, a star for store reviews, and a finer Supporter symbol that matches them.

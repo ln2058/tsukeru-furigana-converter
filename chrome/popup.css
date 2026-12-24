@@ -866,6 +866,14 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .supporter-view-values { margin-top: 7px; }
 .supporter-view-value { color: var(--text); font-size: 12px; line-height: 1.4; }
 .supporter-view-value-supporter { color: var(--ink); font-weight: 650; }
+/* Tsukeru Plus beside the free plan (popup-plus.js). */
+.plus-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; line-height: 1.35; }
+.plus-table :is(th, td) { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; font-weight: 400; overflow-wrap: break-word; }
+.plus-table thead :is(th, td) { padding-block: 7px; font-size: 11px; font-weight: 650; }
+.plus-table tr > :first-child { width: 38%; padding-inline-start: 0; }
+.plus-table tbody .plus-table-title { color: var(--text); font-size: 12.5px; font-weight: 650; }
+.plus-table .plus-table-free { width: 29%; color: var(--muted); }
+.plus-table .plus-table-plus { background: var(--blue-soft); color: var(--ink); font-weight: 650; }
 .supporter-view-note { margin: 10px 0 0; color: var(--text); font-size: 11.5px; line-height: 1.5; }
 .supporter-view-note strong { font-weight: 650; }
 .supporter-view-solo { display: flex; align-items: center; gap: 7px; margin: 12px 0 0; color: var(--text); font-size: 12px; }

@@ -1714,6 +1714,9 @@
   "plus_lede": {
     "message": "더 정확한 후리가나를 페이지와 동영상에서 하루 제한 없이."
   },
+  "plus_col_free": {
+    "message": "무료"
+  },
   "plus_col": {
     "message": "Plus"
   },

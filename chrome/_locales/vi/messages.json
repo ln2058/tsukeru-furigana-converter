@@ -1697,6 +1697,9 @@
   "plus_lede": {
     "message": "Furigana chính xác hơn, không giới hạn hằng ngày cho trang và video."
   },
+  "plus_col_free": {
+    "message": "Miễn phí"
+  },
   "plus_col": {
     "message": "Plus"
   },

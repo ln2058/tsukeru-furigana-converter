@@ -1714,6 +1714,9 @@
   "plus_lede": {
     "message": "更準確的振假名，網頁和影片都沒有每日限制。"
   },
+  "plus_col_free": {
+    "message": "免費"
+  },
   "plus_col": {
     "message": "Plus"
   },

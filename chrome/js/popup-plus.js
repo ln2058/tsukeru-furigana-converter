@@ -147,10 +147,35 @@ export function orderPlusRows(rows, language) {
   return [...rows].sort((a, b) => rank(a) - rank(b));
 }
 
-function plusCell(tier, value) {
-  const cell = node('div', `supporter-view-value supporter-view-value-${tier === 'plus' ? 'supporter' : 'free'}`);
-  cell.append(node('span', 'visually-hidden', `${tier === 'plus' ? 'Tsukeru Plus' : t('supporter_view_col_free', undefined, 'Free account')}: `), node('span', '', value));
-  return cell;
+/** The plans side by side, a feature a row; a Supporter sees only what they have. */
+function plusTable(rows, supporter) {
+  const table = node('table', 'plus-table');
+  const line = (tag, title, free, plus) => {
+    const row = node('tr');
+    const cell = (className, value, scope) => {
+      const element = node(scope ? 'th' : 'td', className, value);
+      if (scope) element.setAttribute('scope', scope);
+      return element;
+    };
+    const head = tag === 'thead';
+    row.append(head ? node('td') : cell('plus-table-title', title, 'row'));
+    if (!supporter) row.append(cell('plus-table-free', free, head && 'col'));
+    row.append(cell('plus-table-plus', plus, head && 'col'));
+    return row;
+  };
+  const head = node('thead');
+  head.append(line('thead', '', t('plus_col_free', undefined, 'Free'), t('plus_col', undefined, 'Plus')));
+  const body = node('tbody');
+  body.append(...rows.map((row) => line('tbody', row.title, row.free, row.plus)));
+  table.append(head, body);
+  return table;
+}
+
+/** Under the table: what a row's short title leaves out. */
+function plusRowNote(row) {
+  const note = node('p', 'supporter-view-note');
+  note.append(node('strong', '', row.title), node('br'), row.text);
+  return note;
 }
 
 async function startTrial(button) {
@@ -191,21 +216,8 @@ export function renderPlusView(entry = 'header') {
   const host = document.getElementById('supporterViewPlans');
   host.dataset.figures = 'shown';
   host.dataset.plan = supporter ? 'supporter' : 'free';
-  const head = node('div', 'supporter-view-head');
-  head.setAttribute('aria-hidden', 'true');
-  if (!supporter) head.append(node('span', 'supporter-view-col', t('supporter_view_col_free', undefined, 'Free account')));
-  head.append(node('span', 'supporter-view-col supporter-view-col-supporter', t('plus_col', undefined, 'Plus')));
-  const rows = orderPlusRows(plusRows(perks), TsukeruI18n.language()).map((row) => {
-    const item = node('section', 'supporter-view-row');
-    item.append(node('h3', 'supporter-view-row-title', row.title));
-    if (row.text) item.append(node('p', 'supporter-view-row-desc', row.text));
-    const values = node('div', 'supporter-view-values');
-    if (!supporter) values.append(plusCell('free', row.free));
-    values.append(plusCell('plus', row.plus));
-    item.append(values);
-    return item;
-  });
-  host.replaceChildren(head, ...rows);
+  const rows = orderPlusRows(plusRows(perks), TsukeruI18n.language());
+  host.replaceChildren(plusTable(rows, supporter), ...rows.filter((row) => row.text).map(plusRowNote));
   document.querySelectorAll('.supporter-view-website-note, #supporterViewSolo').forEach((element) => { element.hidden = true; });
 
   const action = document.getElementById('supporterViewAction');

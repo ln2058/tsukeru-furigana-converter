@@ -1697,6 +1697,9 @@
   "plus_lede": {
     "message": "Furigana más preciso, sin límite diario en páginas ni vídeos."
   },
+  "plus_col_free": {
+    "message": "Gratis"
+  },
   "plus_col": {
     "message": "Plus"
   },

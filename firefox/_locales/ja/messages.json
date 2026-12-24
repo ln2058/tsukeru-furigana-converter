@@ -1714,6 +1714,9 @@
   "plus_lede": {
     "message": "より正確なふりがなを、ページでも動画でも1日の上限なしで。"
   },
+  "plus_col_free": {
+    "message": "無料"
+  },
   "plus_col": {
     "message": "Plus"
   },

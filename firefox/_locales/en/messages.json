@@ -1714,6 +1714,9 @@
   "plus_lede": {
     "message": "More accurate furigana, and no daily limit on pages and videos."
   },
+  "plus_col_free": {
+    "message": "Free"
+  },
   "plus_col": {
     "message": "Plus"
   },
