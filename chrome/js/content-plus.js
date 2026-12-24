@@ -172,6 +172,8 @@ function showPageLimit(allowance) {
   }
   removePageLimitCard();
   const guest = allowance.plan === 'guest';
+  // Guests and free accounts are counted apart, the view and the click under the same name.
+  const placement = guest ? 'extension_page_limit_guest' : 'extension_page_limit';
   const trial = guest || plusPlan?.status?.trialAvailable === true;
   const card = document.createElement('div');
   card.className = 'tsukeru-plan-card';
@@ -190,10 +192,10 @@ function showPageLimit(allowance) {
   actions.className = 'tsukeru-plan-card-actions';
   const primary = document.createElement('a');
   primary.className = 'tsukeru-plan-card-primary';
-  primary.href = planOffer('extension_page_limit').href;
+  primary.href = planOffer(placement).href;
   primary.target = '_blank';
   primary.rel = 'noopener noreferrer';
-  primary.textContent = trial ? t('plus_start_trial', undefined, 'Start free trial') : planOffer('extension_page_limit').label;
+  primary.textContent = trial ? t('plus_start_trial', undefined, 'Start free trial') : planOffer(placement).label;
   const later = document.createElement('button');
   later.type = 'button';
   later.className = 'tsukeru-plan-card-later';
@@ -213,5 +215,5 @@ function showPageLimit(allowance) {
   for (const button of [close, later]) button.addEventListener('click', (event) => { if (event.isTrusted) removePageLimitCard(); });
   pageLimitCard = card;
   document.body.appendChild(card);
-  noteTsukeruPrompt(guest ? 'page_limit_sign_in' : 'extension_page_limit');
+  noteTsukeruPrompt(placement);
 }

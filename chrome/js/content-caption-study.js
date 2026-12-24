@@ -20,6 +20,7 @@ Side Effects:
 - Keeps the Lines panel's place and size, for normal viewing and for fullscreen, in local storage once it is moved or resized.
 - Adds a Tsukeru caption layer to the video for the reader's own file (content-caption-layer).
 - Sends chosen words to the background (`wordsAddMany`), which keeps My Words and Anki.
+- Notes that the Lines panel was used, for the anonymous usage counters (`noteTsukeruFeature`).
 
 Failure Modes:
 - Once the daily caption allowance is used the panel closes, pausing and repeating stop, and opening it shows the limit card.
@@ -478,6 +479,7 @@ function showCaptionTranscript() {
     offerCaptionsForLines(body);
     return;
   }
+  noteTsukeruFeature('lines');
   const list = document.createElement('ol');
   list.className = 'tsukeru-transcript-lines';
   list.append(...cues.map(transcriptRow));

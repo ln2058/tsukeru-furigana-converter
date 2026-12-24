@@ -16,6 +16,7 @@ Side Effects:
 - Uses the account's monthly Anki cards for each deck built.
 - With Anki desktop on: imports the deck into Anki, stores its video pictures in Anki's media, and removes the temporary deck file.
 - Keeps `ankiDirect` (whether to send to Anki desktop) in local storage.
+- Counts a day on which Anki took cards, for the anonymous usage counters (`bg-stats`).
 
 Failure Modes:
 - Errors carry a `code`: account_required, card_limit (with `allowance`), nothing_new, anki_closed, anki_denied, anki_failed, rate_limited, export_failed, anki_unavailable.
@@ -29,6 +30,7 @@ Security Notes:
 - Words, sentences and pictures are never logged.
 */
 import { buildAnkiDeck, fetchAnkiAllowance, fetchAnkiDeck } from './bg-api.js';
+import { noteFeatureUsed } from './bg-stats.js';
 import { handleWordsMessage } from './bg-words.js';
 import './i18n.js';
 
@@ -280,6 +282,7 @@ export function ankiBusy() {
 /** Hand a deck to Anki, then forget it. */
 async function deliver(deck) {
   await importDeck(deck);
+  void noteFeatureUsed('anki_desktop');
   await dropDeck(deck.id);
 }
 

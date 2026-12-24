@@ -12,11 +12,12 @@ const word = (text, reading, day, state = 'learning') => ({
 const RECORDS = [word('傘', 'かさ', '02'), word('本', 'ほん', '01'), word('空', 'そら', '03'), word('山', 'やま', '01', 'known')];
 
 function load(browser, { sent = [], used = 0, limit = 30, direct = true, permission = true, anki = {}, files = {} } = {}) {
-  const calls = { decks: [], anki: [], files: [] };
+  const calls = { decks: [], anki: [], files: [], features: [] };
   const local = new Map([['ankiDirect', direct]]);
   const sandbox = {
     Promise, Date, Map, Set, Number, String, Object, Uint8Array, TextEncoder, crypto, AbortSignal, btoa, console, setInterval: () => 0, clearInterval() {},
     TsukeruI18n: { ready: async () => {}, language: () => 'zh-TW' },
+    noteFeatureUsed: async (feature) => { calls.features.push(feature); return true; },
     handleWordsMessage: async (message) => (message.action === 'wordsList' ? { records: RECORDS } : { success: true, record: { id: '傘\u0000かさ' } }),
     fetchAnkiAllowance: async () => ({ used, limit, maxWords: 500, sent }),
     buildAnkiDeck: async (body) => { calls.decks.push(plain(body)); return { id: `deck${calls.decks.length}`, cards: body.words.length }; },
@@ -63,9 +64,11 @@ for (const browser of ['chrome', 'firefox']) {
 
     const refused = load(browser, { anki: { importPackage: false } });
     assert.equal((await refused.ask('ankiSend')).error, 'anki_failed');
+    assert.deepEqual(refused.calls.features, [], 'a deck Anki did not take is not counted as sent');
     refused.anki.importPackage = true;
     assert.equal((await refused.ask('ankiSend')).success, true);
     assert.equal(refused.calls.decks.length, 1);
+    assert.deepEqual(refused.calls.features, ['anki_desktop']);
   });
 
   test(`${browser} a word added from a video takes its picture to Anki, never to EZFurigana`, async () => {

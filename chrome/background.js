@@ -5,7 +5,7 @@ Purpose: Route extension events and messages between popup/content scripts and b
 Inputs:
 - Shared UI catalogs, uiLocale storage changes, runtime install, command, and context menu events.
 - Browser update notices (`runtime.onUpdateAvailable`).
-- Message actions and payloads from popup/content scripts, including video caption playback ticks and the caption limit card's sign-in, the usage counters' `captionStat`, `captionVideo` and `promptViewed` notes (via `bg-stats`), the top page's request for an embedded frame's caption tip (`frameCaptionHint`), content scripts' request for content.css text for shadow roots (`getContentStyles`), My Words, the vocabulary estimate, EZFurigana sync actions, the Discover feed, and Discover reading (visits, progress, votes, articles not found and the popup's notes, via `bg-discover`).
+- Message actions and payloads from popup/content scripts, including video caption playback ticks and the caption limit card's sign-in, the usage counters' `captionStat`, `captionVideo`, `promptViewed` and `featureUsed` notes (via `bg-stats`), the top page's request for an embedded frame's caption tip (`frameCaptionHint`), content scripts' request for content.css text for shadow roots (`getContentStyles`), My Words, the vocabulary estimate, EZFurigana sync actions, the Discover feed, and Discover reading (visits, progress, votes, articles not found and the popup's notes, via `bg-discover`).
 - Browser startup and tab activation, which refresh the review badge.
 
 Outputs:
@@ -33,7 +33,7 @@ Security Notes:
 - Page text is refused (`page_limit`) for a new page once the day's characters are used without Tsukeru Plus (`bg-plan`).
 - Anki messages come from the popup; a page's content script may only add one word (`bg-anki`).
 - Caption text is refused (`caption_limit`) once the video caption allowance is used (`bg-captions`); caption requests add only the `x-extension-surface: captions` header.
-- Usage counter notes are accepted only from this extension; the caption site is taken from the address the browser reports for the sending frame, reduced to a fixed site name by `bg-stats`; a placement, player and caption outcome must each be one of a fixed list.
+- Usage counter notes are accepted only from this extension; the caption site is taken from the address the browser reports for the sending frame, reduced to a fixed site name by `bg-stats`; a placement, feature, player and caption outcome must each be one of a fixed list.
 - Automatic furigana is decided from the tab address the browser reports for a top-level page, never from a URL the page sends, or once for a tab the popup opened from Discover.
 - Discover opens only articles in the stored feed, chosen by ID; the popup never supplies the address.
 - Discover reading progress is taken only from this extension's content script in the top frame of the tab opened from Discover; the article it belongs to comes from the stored visit, never from the page.
@@ -55,8 +55,8 @@ import {
   MAX_TICK_MS, allowanceOpen, finishCaptionSignIn, getCaptionAllowance, noteCaptionPlayback, openCaptionSignIn,
 } from './js/bg-captions.js';
 import {
-  CAPTION_OUTCOMES, CAPTION_PLAYERS, CAPTION_RESULTS, PROMPT_PLACEMENTS, flushStats, noteCaptionLimit, noteCaptionSite,
-  noteCaptionVideo, notePageLimit, notePromptViewed,
+  CAPTION_OUTCOMES, CAPTION_PLAYERS, CAPTION_RESULTS, FEATURES, PROMPT_PLACEMENTS, flushStats, noteCaptionLimit, noteCaptionSite,
+  noteCaptionVideo, noteFeatureUsed, notePageLimit, notePromptViewed,
 } from './js/bg-stats.js';
 import { discoverVisitFor, missingFromTab, noteDiscoverEvent, noteDiscoverProgress, startDiscoverVisit, voteFromTab } from './js/bg-discover.js';
 import { handleWordsMessage, isEzfuriganaSender, isWordsAction, refreshWordBadge } from './js/bg-words.js';
@@ -304,6 +304,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (isWordsAction(message?.action)) {
     handleWordsMessage(message, sender)
       .then(async (answer) => {
+        if (message.action === 'wordsAddMany' && answer.success) void noteFeatureUsed('add_all');
         // "Add all to Anki" from a video: the words are saved first, whatever Anki answers.
         if (message.action !== 'wordsAddMany' || message.anki !== true || !answer.success) return sendResponse(answer);
         const { ids, ...added } = answer;
@@ -630,6 +631,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.action === 'promptViewed') {
     if (sender.id !== chrome.runtime.id || !PROMPT_PLACEMENTS.has(message.placement)) return false;
     notePromptViewed(message.placement).then((counted) => sendResponse({ success: counted }));
+    return true;
+  }
+
+  if (message?.action === 'featureUsed') {
+    if (sender.id !== chrome.runtime.id || !FEATURES.has(message.feature)) return false;
+    noteFeatureUsed(message.feature).then((counted) => sendResponse({ success: counted }));
     return true;
   }
 

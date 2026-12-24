@@ -108,6 +108,8 @@ globalThis.api = { handleFuriganaRequest, extensionPlan };`, sandbox);
     const plus = await run({ plan: 'supporter', tier: 'plus', trial_until: null, ai_pass: { token: aiPass, expires_at: now + 20000 } });
     assert.equal(plus.pass, aiPass);
     assert.equal(plus.plan, 'plus');
+    const trial = await run({ plan: 'supporter', tier: 'plus', trial_until: now + 86400, ai_pass: null });
+    assert.equal(trial.plan, 'trial', 'a trial is counted apart from paid Plus');
     assert.deepEqual(plain(plus.result.ai), { active: true, checked: 1, eligible: 2, improved: 1, limitReached: false });
     assert.equal(plus.result.sentChars, 1);
     assert.deepEqual(plus.kept, ['h:本|hiragana|0|ai'], 'checked readings are kept apart');

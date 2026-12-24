@@ -32,7 +32,7 @@ function load(browserName, { plan = 'free', postOk = true } = {}) {
     },
   };
   vm.runInNewContext(`${source}
-globalThis.api = { captionSiteFor, minutesBand, cleanStats, enqueueStat, closeCaptionDay, addCaptionTime, markCaptionLimit, noteCaptionTime, noteCaptionLimit, noteCaptionSite, noteCaptionVideo, notePromptViewed, flushStats, STATS_KEY, PROMPT_PLACEMENTS };`, sandbox);
+globalThis.api = { captionSiteFor, minutesBand, cleanStats, enqueueStat, closeCaptionDay, addCaptionTime, markCaptionLimit, noteCaptionTime, noteCaptionLimit, noteCaptionSite, noteCaptionVideo, notePromptViewed, noteFeatureUsed, flushStats, STATS_KEY, PROMPT_PLACEMENTS };`, sandbox);
   return { api: sandbox.api, local, posts, sandbox };
 }
 
@@ -132,6 +132,36 @@ for (const browserName of ['chrome', 'firefox']) {
       ['caption_video', { site: 'other', player: 'jwplayer', outcome: 'found_overlay', plan: 'guest' }],
     ]);
     assert.equal(JSON.stringify(stored).includes('example'), false, 'never the address');
+  });
+
+  test(`${browserName} a feature is counted once a day by a fixed name, with a trial apart from paid Plus`, async () => {
+    const { api, local } = load(browserName, { plan: 'trial', postOk: false });
+    const now = Date.UTC(2026, 11, 25, 3);
+    for (const feature of ['lines', 'lines', 'add_all', 'anki_desktop']) await api.noteFeatureUsed(feature, now);
+    assert.equal(await api.noteFeatureUsed('https://evil.example', now), false);
+    assert.deepEqual(plain(local.get(api.STATS_KEY).queue), ['lines', 'add_all', 'anki_desktop']
+      .map((feature) => ({ name: 'feature_used', dims: { feature, plan: 'trial' } })));
+    await api.noteFeatureUsed('lines', now + DAY);
+    assert.equal(local.get(api.STATS_KEY).queue.length, 4, 'the next day counts again');
+  });
+
+  test(`${browserName} features are counted where they happen, and only fixed names are accepted`, () => {
+    const read = (name) => readFileSync(new URL(`../${browserName}/${name}`, import.meta.url), 'utf8');
+    const background = read('background.js');
+    assert.match(background.match(/if \(message\?\.action === 'featureUsed'\) \{[\s\S]*?\n  \}/)[0], /sender\.id !== chrome\.runtime\.id \|\| !FEATURES\.has\(message\.feature\)/);
+    assert.match(background, /message\.action === 'wordsAddMany' && answer\.success\) void noteFeatureUsed\('add_all'\)/);
+    const panel = read('js/content-caption-study.js').match(/function showCaptionTranscript\(\) \{[\s\S]*?\n\}/)[0];
+    assert.ok(panel.indexOf("noteTsukeruFeature('lines')") > panel.indexOf('if (!cues.length)'), 'an empty panel is not counted');
+  });
+
+  test(`${browserName} the page-limit card counts its view and its link under one name, guests apart`, () => {
+    const source = readFileSync(new URL(`../${browserName}/js/content-plus.js`, import.meta.url), 'utf8');
+    const card = source.match(/function showPageLimit\(allowance\) \{[\s\S]*?\n\}/)[0];
+    assert.match(card, /guest \? 'extension_page_limit_guest' : 'extension_page_limit'/);
+    assert.match(card, /primary\.href = planOffer\(placement\)\.href/);
+    assert.match(card, /noteTsukeruPrompt\(placement\)/);
+    const { api } = load(browserName);
+    for (const name of ['extension_page_limit_guest', 'extension_page_limit']) assert.ok(api.PROMPT_PLACEMENTS.has(name));
   });
 
   test(`${browserName} the background accepts only fixed caption video values, and the backend knows them all`, () => {

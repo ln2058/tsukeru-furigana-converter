@@ -1,14 +1,15 @@
 /*
 Module: bg-stats
-Purpose: Keep Tsukeru's anonymous usage counters in the background: how many minutes of video caption furigana a reader used each day and whether the allowance ran out, which video sites a reader tried captions on (and whether Japanese captions were found there), what a watched video's captions looked like in which player, and which upgrade prompts were shown. Each counter is queued at most once per local day and sent to EZFurigana in batches.
+Purpose: Keep Tsukeru's anonymous usage counters in the background: how many minutes of video caption furigana a reader used each day and whether the allowance ran out, which video sites a reader tried captions on (and whether Japanese captions were found there), what a watched video's captions looked like in which player, which upgrade prompts were shown, and which of a few Plus-related features were used. Each counter is queued at most once per local day and sent to EZFurigana in batches.
 
 Inputs:
 - Caption playback ticks and allowance refusals from `bg-captions` and the background's caption handlers.
 - `captionStat` (`played` or `found`), `captionVideo` (a player and an outcome) and `promptViewed` (a placement) messages, checked in background.js, with the sender frame's address for the site.
+- `noteFeatureUsed` from the background and `bg-anki`, and the Lines panel's `featureUsed` message (checked in background.js).
 - The connection state from `bg-api` (`extensionPlan`, local storage only).
 
 Outputs:
-- Batched `{ name, dims }` counters posted through `bg-api` (`postExtensionStats`): `caption_day` { plan, minutes, limit }, `caption_site` { site, result, plan }, `caption_video` { site, player, outcome, plan } and `prompt_viewed` { placement, plan }.
+- Batched `{ name, dims }` counters posted through `bg-api` (`postExtensionStats`): `caption_day` { plan, minutes, limit }, `caption_site` { site, result, plan }, `caption_video` { site, player, outcome, plan }, `prompt_viewed` { placement, plan }, `page_limit` { plan } and `feature_used` { feature, plan }.
 
 Side Effects:
 - `chrome.storage.local`: `tsukeruStats` (the local day, the counters already queued that day, the unsent queue, when it was last sent, and the current caption day's milliseconds, plan and whether the allowance ran out).
@@ -35,8 +36,11 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const PROMPT_PLACEMENTS = new Set([
   'extension_header', 'extension_account', 'extension_captions', 'extension_video_words',
   'extension_translation', 'extension_explain', 'extension_sentence_audio', 'captions_sign_in',
-  'extension_page_limit', 'extension_ai', 'extension_anki', 'page_limit_sign_in', 'trial_offer',
+  'extension_page_limit', 'extension_page_limit_guest', 'extension_ai', 'extension_anki', 'trial_offer',
 ]);
+// The Lines panel opened with lines, a video's new words added in one press, and cards Anki on this computer took.
+// Kept in step with the backend's FEATURES (app/services/extension_stats.py).
+export const FEATURES = new Set(['lines', 'add_all', 'anki_desktop']);
 export const CAPTION_RESULTS = new Set(['played', 'found']);
 // The player a watched video plays in (from what the page shows), and what its captions looked like.
 // Kept in step with the backend's PLAYERS and OUTCOMES (app/services/extension_stats.py).
@@ -222,6 +226,17 @@ export function notePromptViewed(placement, now = Date.now()) {
     { name: 'prompt_viewed', dims: { placement, plan } },
     localDay(now),
     `prompt:${placement}`,
+  ))), now);
+}
+
+/** One of `FEATURES` was used. */
+export function noteFeatureUsed(feature, now = Date.now()) {
+  if (!FEATURES.has(feature)) return Promise.resolve(false);
+  return settle(planNow().then((plan) => update((record) => enqueueStat(
+    closeCaptionDay(record, localDay(now)),
+    { name: 'feature_used', dims: { feature, plan } },
+    localDay(now),
+    `feature:${feature}`,
   ))), now);
 }
 

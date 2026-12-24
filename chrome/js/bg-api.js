@@ -27,7 +27,7 @@ Failure Modes:
 Security Notes:
 - Treat all backend responses as untrusted until sanitized by content scripts.
 - Never sends page URLs: furigana requests carry only the text and settings.
-- Sends only the per-worker session ID and the manifest version as identifying headers, plus, on furigana requests, a random day ID replaced each UTC day, a random week ID replaced each ISO week (UTC), the browser UI language's primary subtag, the connection as one of four plan buckets (`x-extension-plan`), and `x-extension-surface: captions` for video caption text; no stable install ID and no account token.
+- Sends only the per-worker session ID and the manifest version as identifying headers, plus, on furigana requests, a random day ID replaced each UTC day, a random week ID replaced each ISO week (UTC), the browser UI language's primary subtag, the connection as one of a few plan buckets (`x-extension-plan`: guest, free, trial, plus, supporter or lapsed), and `x-extension-surface: captions` for video caption text; no stable install ID and no account token.
 - The usage counters carry only fixed metric names and fixed dimension values, without cookies, account token, session ID or any identifier.
 - Sends the account token only to account endpoints (the plan check, sentence audio, sentence explanations, and localized dictionary lookups that may create a new entry, which count against the account's allowance; a free account's cache-only lookups too, so its weekly count shows), never with furigana or English dictionary requests.
 - For a Tsukeru Plus or Supporter account, furigana requests carry the AI-reading pass (`x-tsukeru-pass`): the backend issued it, it names no account and changes every day. The account token itself never goes with page text.
@@ -493,7 +493,9 @@ export async function aiReadingPass(now = Date.now()) {
  * this browser). From local storage only.
  */
 export async function extensionPlan(now = Date.now()) {
-  const { state, tier } = await getSupporterStatus(now);
+  const { state, tier, trialUntil } = await getSupporterStatus(now);
+  // A free trial is counted apart from paid Plus.
+  if (state === 'supporter' && trialUntil) return 'trial';
   if (state === 'supporter' && tier === 'plus') return 'plus';
   if (state === 'free' || state === 'supporter') return state;
   if (state === 'expired' || state === 'disconnected') return 'lapsed';
