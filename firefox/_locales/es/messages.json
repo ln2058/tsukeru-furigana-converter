@@ -96,7 +96,7 @@
     "message": "Botones en la página"
   },
   "settings_page_dock_hint": {
-    "message": "Activar furigana, Escuchar y Explicar, abajo a la derecha en las páginas con furigana."
+    "message": "Activar o desactivar el furigana, Escuchar y Explicar, abajo a la derecha en las páginas con furigana."
   },
   "settings_show_pitch": {
     "message": "Mostrar siempre el acento tonal"
@@ -171,7 +171,7 @@
     "message": "Furigana solo en las palabras que no están en las listas del JLPT."
   },
   "settings_level_desc_grade": {
-    "message": "Furigana en los kanji a partir de $1, además de lecturas especiales y palabras con más de una lectura."
+    "message": "Furigana en los kanji a partir del nivel escolar «$1», además de lecturas especiales y palabras con más de una lectura."
   },
   "settings_level_desc_non_joyo": {
     "message": "Furigana solo en kanji no jōyō, lecturas especiales y palabras con más de una lectura."
@@ -714,7 +714,7 @@
     "message": "Probablemente conoces estas $1 palabras"
   },
   "sort_hint": {
-    "message": "Toca las que conoces."
+    "message": "Pulsa las que conoces."
   },
   "select_all": {
     "message": "Seleccionar todo"
@@ -816,7 +816,7 @@
     "message": "La selección es demasiado larga. Selecciona hasta $1 caracteres."
   },
   "content_state_tap_to_hide": {
-    "message": "Toca otra vez para ocultar esta palabra de Mis palabras"
+    "message": "Pulsa otra vez para ocultar esta palabra de Mis palabras"
   },
   "hidden_words_count": {
     "message": "Ocultas ($1)"
@@ -1290,7 +1290,7 @@
     "message": "Nueva selección hoy"
   },
   "discover_finished_toast": {
-    "message": "Lee hasta el final. Hoy cuenta para tu racha."
+    "message": "Leído hasta el final. Hoy cuenta para tu racha."
   },
   "discover_recent": {
     "message": "Leídos hace poco"
@@ -1359,7 +1359,7 @@
     "message": "Sin límite diario"
   },
   "caption_styled_hint": {
-    "message": "Este reproductor dibuja los subtítulos con estilo como imágenes. Desactiva los subtítulos con estilo (ASS) en el reproductor para tener furigana."
+    "message": "Este reproductor muestra los subtítulos con estilo como imágenes. Desactiva los subtítulos con estilo (ASS) en el reproductor para tener furigana."
   },
   "caption_tip_track_off": {
     "message": "Este vídeo tiene subtítulos en japonés. Actívalos en el reproductor (CC) para verlos con furigana."
@@ -1407,7 +1407,7 @@
     "message": "Leyendo los subtítulos…"
   },
   "video_words_none": {
-    "message": "Aún no se conoce ninguna línea de subtítulos de este vídeo."
+    "message": "Aún no hay líneas de subtítulos de este vídeo."
   },
   "video_words_other": {
     "message": "Otras"
@@ -1473,7 +1473,7 @@
     "message": "Líneas de este vídeo"
   },
   "caption_lines_none": {
-    "message": "No se conoce ninguna línea de subtítulos de este vídeo. Puedes abrir tu propio archivo de subtítulos."
+    "message": "No hay líneas de subtítulos de este vídeo. Puedes abrir tu propio archivo de subtítulos."
   },
   "caption_second_none": {
     "message": "No se encontraron subtítulos en ese idioma."
@@ -1512,7 +1512,7 @@
     "message": "Has usado los $1 caracteres gratis de hoy."
   },
   "page_limit_guest_text": {
-    "message": "Inicia sesión gratis y ten $1 al día, o prueba gratis durante 7 días Tsukeru Plus, sin límite diario. No necesitas tarjeta."
+    "message": "Inicia sesión gratis para tener $1 caracteres al día, o prueba gratis durante 7 días Tsukeru Plus, sin límite diario. No necesitas tarjeta."
   },
   "page_limit_trial_text": {
     "message": "Tsukeru Plus no tiene límite diario en páginas ni subtítulos. Pruébalo gratis durante 7 días, sin tarjeta."
@@ -1536,7 +1536,7 @@
     "message": "Añadida a Mis palabras. Inicia sesión gratis para enviarla a Anki."
   },
   "anki_added_waiting": {
-    "message": "Lista en Mis palabras: $1 tarjetas nuevas."
+    "message": "Tarjetas nuevas listas en Mis palabras: $1."
   },
   "anki_error_closed": {
     "message": "Abre Anki en este ordenador y envía tus tarjetas nuevas desde Mis palabras."

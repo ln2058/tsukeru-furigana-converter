@@ -150,7 +150,7 @@
     "message": "Trên N1"
   },
   "settings_level_grade": {
-    "message": "Lớp ở trường"
+    "message": "Cấp lớp"
   },
   "settings_level_grade_n": {
     "message": "Lớp $1"
@@ -714,7 +714,7 @@
     "message": "Có lẽ bạn biết $1 từ này"
   },
   "sort_hint": {
-    "message": "Chạm vào những từ bạn biết."
+    "message": "Bấm vào những từ bạn biết."
   },
   "select_all": {
     "message": "Chọn tất cả"
@@ -816,7 +816,7 @@
     "message": "Đoạn đã chọn quá dài. Hãy chọn tối đa $1 ký tự."
   },
   "content_state_tap_to_hide": {
-    "message": "Chạm lần nữa để ẩn từ này khỏi Từ của tôi"
+    "message": "Bấm lần nữa để ẩn từ này khỏi Từ của tôi"
   },
   "hidden_words_count": {
     "message": "Đã ẩn ($1)"
@@ -1290,7 +1290,7 @@
     "message": "Hôm nay có bài chọn mới"
   },
   "discover_finished_toast": {
-    "message": "Đọc đến hết. Hôm nay được tính vào chuỗi của bạn."
+    "message": "Bạn đã đọc hết bài. Hôm nay được tính vào chuỗi của bạn."
   },
   "discover_recent": {
     "message": "Đọc gần đây"
@@ -1359,7 +1359,7 @@
     "message": "Không giới hạn hằng ngày"
   },
   "caption_styled_hint": {
-    "message": "Trình phát này vẽ phụ đề có kiểu thành hình ảnh. Hãy tắt phụ đề có kiểu (ASS) trong trình phát để có furigana."
+    "message": "Trình phát này hiển thị phụ đề có kiểu dưới dạng hình ảnh. Hãy tắt phụ đề có kiểu (ASS) trong trình phát để có furigana."
   },
   "caption_tip_track_off": {
     "message": "Video này có phụ đề tiếng Nhật. Hãy bật phụ đề tiếng Nhật trong trình phát (CC) để xem furigana."
@@ -1371,7 +1371,7 @@
     "message": "Bật phụ đề tiếng Nhật"
   },
   "caption_turn_on_failed": {
-    "message": "Không bật được. Hãy chọn tiếng Nhật trong trình đơn phụ đề của trình phát."
+    "message": "Không bật được. Hãy chọn tiếng Nhật trong menu phụ đề của trình phát."
   },
   "caption_tools_label": {
     "message": "Công cụ phụ đề Tsukeru"
@@ -1446,7 +1446,7 @@
     "message": "Thêm"
   },
   "caption_panel_move": {
-    "message": "Kéo để di chuyển. Nhấp đúp để đưa về chỗ cũ."
+    "message": "Kéo để di chuyển. Bấm đúp để đưa về chỗ cũ."
   },
   "caption_panel_resize": {
     "message": "Kéo để đổi kích thước"
@@ -1461,7 +1461,7 @@
     "message": "Hiện phụ đề sớm hơn"
   },
   "caption_shift": {
-    "message": "Canh giờ"
+    "message": "Đồng bộ"
   },
   "caption_line_jump": {
     "message": "Phát từ dòng này"
@@ -1479,7 +1479,7 @@
     "message": "Không tìm thấy phụ đề bằng ngôn ngữ đó."
   },
   "caption_second_hint": {
-    "message": "Đưa con trỏ vào đây để đọc. Nhấp để luôn hiện rõ."
+    "message": "Đưa con trỏ vào đây để đọc. Bấm để luôn hiện rõ."
   },
   "video_words_no_new": {
     "message": "Không có từ mới để thêm."
@@ -1719,7 +1719,7 @@
     "message": "Mô hình AI của riêng chúng tôi đã đọc từng câu và sửa các cách đọc này."
   },
   "ai_private": {
-    "message": "Việc kiểm tra này chạy trên máy chủ của chúng tôi. Văn bản của bạn không được gửi cho công ty AI bên ngoài để làm việc này."
+    "message": "Việc kiểm tra này chạy trên máy chủ của chúng tôi. Chúng tôi không gửi văn bản của bạn cho công ty AI bên ngoài để làm việc này."
   },
   "ai_all_fine": {
     "message": "Mô hình AI của riêng chúng tôi đã kiểm tra các từ có nhiều cách đọc trên trang này. Không cần sửa từ nào."

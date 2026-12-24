@@ -171,7 +171,7 @@
     "message": "Furigana só nas palavras que não estão nas listas do JLPT."
   },
   "settings_level_desc_grade": {
-    "message": "Furigana nos kanji a partir de $1, além de leituras especiais e palavras com mais de uma leitura."
+    "message": "Furigana nos kanji a partir do $1, além de leituras especiais e palavras com mais de uma leitura."
   },
   "settings_level_desc_non_joyo": {
     "message": "Furigana só em kanji não jōyō, leituras especiais e palavras com mais de uma leitura."
@@ -714,7 +714,7 @@
     "message": "Você provavelmente conhece estas $1 palavras"
   },
   "sort_hint": {
-    "message": "Toque nas que você conhece."
+    "message": "Clique nas que você conhece."
   },
   "select_all": {
     "message": "Selecionar tudo"
@@ -816,7 +816,7 @@
     "message": "A seleção é longa demais. Selecione até $1 caracteres."
   },
   "content_state_tap_to_hide": {
-    "message": "Toque de novo para ocultar esta palavra de Minhas palavras"
+    "message": "Clique de novo para ocultar esta palavra de Minhas palavras"
   },
   "hidden_words_count": {
     "message": "Ocultas ($1)"
@@ -1272,7 +1272,7 @@
     "message": "Lido"
   },
   "discover_card_started": {
-    "message": "Começado"
+    "message": "Iniciado"
   },
   "discover_show_all": {
     "message": "Mostrar todos os artigos"
@@ -1290,7 +1290,7 @@
     "message": "Nova seleção hoje"
   },
   "discover_finished_toast": {
-    "message": "Leia até o fim. Hoje conta para a sua sequência."
+    "message": "Lido até o fim. Hoje conta para a sua sequência."
   },
   "discover_recent": {
     "message": "Lidos recentemente"
@@ -1359,7 +1359,7 @@
     "message": "Sem limite diário"
   },
   "caption_styled_hint": {
-    "message": "Este player desenha as legendas estilizadas como imagens. Desative as legendas estilizadas (ASS) no player para ter furigana."
+    "message": "Este player exibe as legendas estilizadas como imagens. Desative as legendas estilizadas (ASS) no player para ter furigana."
   },
   "caption_tip_track_off": {
     "message": "Este vídeo tem legendas em japonês. Ative-as no player (CC) para vê-las com furigana."
@@ -1407,7 +1407,7 @@
     "message": "Lendo as legendas…"
   },
   "video_words_none": {
-    "message": "Nenhuma linha de legenda deste vídeo é conhecida ainda."
+    "message": "Ainda não há linhas de legenda deste vídeo."
   },
   "video_words_other": {
     "message": "Outras"
@@ -1473,7 +1473,7 @@
     "message": "Linhas deste vídeo"
   },
   "caption_lines_none": {
-    "message": "Nenhuma linha de legenda deste vídeo é conhecida. Você pode abrir seu próprio arquivo de legendas."
+    "message": "Não há linhas de legenda deste vídeo. Você pode abrir seu próprio arquivo de legendas."
   },
   "caption_second_none": {
     "message": "Nenhuma legenda foi encontrada nesse idioma."
@@ -1512,7 +1512,7 @@
     "message": "Você usou os $1 caracteres grátis de hoje."
   },
   "page_limit_guest_text": {
-    "message": "Entre de graça e tenha $1 por dia, ou teste grátis por 7 dias o Tsukeru Plus, sem limite diário. Não precisa de cartão."
+    "message": "Entre de graça para ter $1 caracteres por dia, ou teste grátis por 7 dias o Tsukeru Plus, sem limite diário. Não precisa de cartão."
   },
   "page_limit_trial_text": {
     "message": "O Tsukeru Plus não tem limite diário em páginas nem legendas. Teste grátis por 7 dias, sem cartão."
@@ -1536,7 +1536,7 @@
     "message": "Adicionada a Minhas palavras. Entre de graça para enviá-la ao Anki."
   },
   "anki_added_waiting": {
-    "message": "Pronta em Minhas palavras: $1 cartões novos."
+    "message": "Cartões novos prontos em Minhas palavras: $1."
   },
   "anki_error_closed": {
     "message": "Abra o Anki neste computador e envie seus cartões novos em Minhas palavras."
@@ -1557,7 +1557,7 @@
     "message": "Adicionar ao Anki"
   },
   "anki_added": {
-    "message": "Adicionada"
+    "message": "Adicionado"
   },
   "anki_sign_in": {
     "message": "Entre de graça para enviar suas palavras ao Anki."
@@ -1689,7 +1689,7 @@
     "message": "O teste não começou. Tente de novo em instantes."
   },
   "plus_lede_supporter": {
-    "message": "Tudo isto está incluído no Supporter. Obrigado!"
+    "message": "Tudo isso está incluído no Supporter. Obrigado!"
   },
   "plus_lede_active": {
     "message": "O Tsukeru Plus está ativo. Obrigado!"

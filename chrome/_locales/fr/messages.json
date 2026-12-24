@@ -96,7 +96,7 @@
     "message": "Boutons sur la page"
   },
   "settings_page_dock_hint": {
-    "message": "Activer les furigana, Écouter et Expliquer, en bas à droite des pages avec furigana."
+    "message": "Afficher ou masquer les furigana, Écouter et Expliquer, en bas à droite des pages avec furigana."
   },
   "settings_show_pitch": {
     "message": "Toujours afficher l'accent de hauteur"
@@ -171,7 +171,7 @@
     "message": "Furigana seulement sur les mots absents des listes du JLPT."
   },
   "settings_level_desc_grade": {
-    "message": "Furigana sur les kanji à partir de $1, ainsi que sur les lectures spéciales et les mots à plusieurs lectures."
+    "message": "Furigana sur les kanji à partir du niveau scolaire « $1 », ainsi que sur les lectures spéciales et les mots à plusieurs lectures."
   },
   "settings_level_desc_non_joyo": {
     "message": "Furigana seulement sur les kanji hors jōyō, les lectures spéciales et les mots à plusieurs lectures."
@@ -714,7 +714,7 @@
     "message": "Vous connaissez probablement ces $1 mots"
   },
   "sort_hint": {
-    "message": "Touchez ceux que vous connaissez."
+    "message": "Cliquez sur ceux que vous connaissez."
   },
   "select_all": {
     "message": "Tout sélectionner"
@@ -816,7 +816,7 @@
     "message": "La sélection est trop longue. Sélectionnez jusqu'à $1 caractères."
   },
   "content_state_tap_to_hide": {
-    "message": "Touchez à nouveau pour masquer ce mot de Mes mots"
+    "message": "Cliquez à nouveau pour masquer ce mot dans Mes mots"
   },
   "hidden_words_count": {
     "message": "Masqués ($1)"
@@ -1008,7 +1008,7 @@
     "message": "Ordre des traits de $1"
   },
   "content_play_strokes": {
-    "message": "Lire l'ordre des traits"
+    "message": "Animer l'ordre des traits"
   },
   "content_pause_strokes": {
     "message": "Pause"
@@ -1035,7 +1035,7 @@
     "message": "Connecter un compte"
   },
   "supporter_connect_hint": {
-    "message": "Ouvre la page de connexion d'EZFurigana. Une fois connecté, Tsukeru se relie tout seul."
+    "message": "Ouvre la page de connexion d'EZFurigana. Une fois que vous êtes connecté, Tsukeru se connecte automatiquement."
   },
   "supporter_state_supporter": {
     "message": "Connecté en tant que Supporter"
@@ -1059,7 +1059,7 @@
     "message": "Supporter"
   },
   "supporter_view_lede": {
-    "message": "Supporter garde Tsukeru gratuit pour tous et augmente vos limites pour étudier au quotidien."
+    "message": "Supporter permet à Tsukeru de rester gratuit pour tous et augmente vos limites pour étudier au quotidien."
   },
   "supporter_view_lede_supporter": {
     "message": "Vous êtes Supporter. Merci !"
@@ -1290,7 +1290,7 @@
     "message": "Nouvelle sélection aujourd'hui"
   },
   "discover_finished_toast": {
-    "message": "Lisez jusqu'au bout. Aujourd'hui compte pour votre série."
+    "message": "Lu jusqu'au bout. Aujourd'hui compte pour votre série."
   },
   "discover_recent": {
     "message": "Lus récemment"
@@ -1308,7 +1308,7 @@
     "message": "Connectez-vous gratuitement pour avoir $1 minutes de furigana dans les sous-titres par jour. La vidéo continue pendant la connexion."
   },
   "caption_limit_free_title": {
-    "message": "Les $1 minutes gratuites d'aujourd'hui sont utilisées."
+    "message": "Les $1 minutes gratuites d'aujourd'hui sont épuisées."
   },
   "caption_limit_free_text": {
     "message": "Les furigana et le dictionnaire dans les sous-titres sont en pause jusqu'à demain. Les Supporters n'ont pas de limite quotidienne."
@@ -1359,7 +1359,7 @@
     "message": "Pas de limite quotidienne"
   },
   "caption_styled_hint": {
-    "message": "Ce lecteur dessine les sous-titres stylisés comme des images. Désactivez les sous-titres stylisés (ASS) dans le lecteur pour avoir les furigana."
+    "message": "Ce lecteur affiche les sous-titres stylisés sous forme d'images. Désactivez les sous-titres stylisés (ASS) dans le lecteur pour avoir les furigana."
   },
   "caption_tip_track_off": {
     "message": "Cette vidéo a des sous-titres japonais. Activez-les dans le lecteur (CC) pour y voir les furigana."
@@ -1407,7 +1407,7 @@
     "message": "Lecture des sous-titres…"
   },
   "video_words_none": {
-    "message": "Aucune ligne de sous-titres n'est encore connue pour cette vidéo."
+    "message": "Aucune ligne de sous-titres n'est encore disponible pour cette vidéo."
   },
   "video_words_other": {
     "message": "Autres"
@@ -1443,7 +1443,7 @@
     "message": "Deuxième langue"
   },
   "caption_study_more": {
-    "message": "Autres"
+    "message": "Options"
   },
   "caption_panel_move": {
     "message": "Faites glisser pour déplacer. Double-cliquez pour remettre en place."
@@ -1473,13 +1473,13 @@
     "message": "Lignes de cette vidéo"
   },
   "caption_lines_none": {
-    "message": "Aucune ligne de sous-titres n'est connue pour cette vidéo. Vous pouvez ouvrir votre propre fichier."
+    "message": "Aucune ligne de sous-titres n'est disponible pour cette vidéo. Vous pouvez ouvrir votre propre fichier."
   },
   "caption_second_none": {
     "message": "Aucun sous-titre n'a été trouvé dans cette langue."
   },
   "caption_second_hint": {
-    "message": "Passez le curseur ici pour le lire. Cliquez pour le garder lisible."
+    "message": "Passez le curseur ici pour le lire. Cliquez pour le garder visible."
   },
   "video_words_no_new": {
     "message": "Aucun nouveau mot à ajouter."
@@ -1536,7 +1536,7 @@
     "message": "Ajouté à Mes mots. Connectez-vous gratuitement pour l'envoyer à Anki."
   },
   "anki_added_waiting": {
-    "message": "Prêt dans Mes mots : $1 nouvelles cartes."
+    "message": "Nouvelles cartes prêtes dans Mes mots : $1."
   },
   "anki_error_closed": {
     "message": "Ouvrez Anki sur cet ordinateur, puis envoyez vos nouvelles cartes depuis Mes mots."
@@ -1629,7 +1629,7 @@
     "message": "Connecté avec Tsukeru Plus"
   },
   "page_popup_done": {
-    "message": "Pages : les $1 caractères d'aujourd'hui sont utilisés"
+    "message": "Pages : les $1 caractères d'aujourd'hui sont épuisés"
   },
   "page_popup_left": {
     "message": "Pages : encore $1 caractères sur $2 aujourd'hui"
