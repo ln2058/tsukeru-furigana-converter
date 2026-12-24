@@ -22,6 +22,7 @@
 - **Tidier dictionary popup**: the word, its reading and its badges share one line with the audio button, so the meaning starts higher. Meanings stand out more, and examples have a rail of their own.
 - **Pitch accent appears when you play a word** in the dictionary popup, instead of always. To see it all the time, turn on "Always show pitch accent" in Settings.
 - **Explain shows the sentence**: the button in the dictionary popup holds the sentence it is about, and pressing it opens the sentence with furigana, above its explanation. The page buttons and video captions show furigana there too. The parts it quotes have furigana too, and a free account sees how many explanations are left this week.
+- **Clearer buttons at the top of the popup**: `</>` for the source code, a star for store reviews, and a finer Supporter symbol that matches them.
 - Links to plans open the Tsukeru Plus page once it is on sale.
 - Updates are applied as soon as Tsukeru is idle.
 

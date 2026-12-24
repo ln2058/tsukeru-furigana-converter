@@ -228,11 +228,10 @@ textarea:focus-visible {
 .header-link-icon svg { display: block; width: 16px; height: 16px; }
 .header-link-icon:hover { border-color: var(--border); background: var(--surface-hover); color: var(--blue); }
 .header-link-icon.supporter-icon { color: var(--star); }
-.header-link-icon.supporter-icon svg { width: 15px; height: 15px; }
 .header-link-icon.supporter-icon:hover { color: var(--star); }
-/* Pixel icons on the 7x7 grid (sun, moon, code, review) stay crisp at whole multiples. */
+/* Pixel icons 7 cells high (code, star, Supporter) stay crisp at 2 px a cell. */
 .header-link-icon svg[viewBox="0 0 7 7"] { width: 14px; height: 14px; }
-.header-link-icon svg[viewBox="0 0 9 7"] { width: 18px; height: 14px; }
+.header-link-icon svg[viewBox="0 0 11 7"] { width: 22px; height: 14px; }
 .header-link-icon:active { transform: translateY(1px); }
 
 .header-theme-toggle { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; margin: 0 0 0 6px; position: relative; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--muted); appearance: none; }
@@ -874,7 +873,7 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .supporter-view-note strong { font-weight: 650; }
 .supporter-view-solo { display: flex; align-items: center; gap: 7px; margin: 12px 0 0; color: var(--text); font-size: 12px; }
 .supporter-view-solo[hidden] { display: none; }
-.supporter-view-solo svg { width: 11px; height: 11px; color: var(--star); }
+.supporter-view-solo svg { flex: 0 0 auto; width: 10px; height: 10px; color: var(--star); }
 .supporter-view-primary { display: block; margin-top: 14px; padding: 9px 12px; border: 1px solid var(--blue-dark); border-radius: var(--radius); background: var(--blue); color: #fff; font-size: 13px; font-weight: 650; text-align: center; text-decoration: none; }
 .supporter-view-primary:hover { background: var(--blue-dark); }
 .supporter-view-primary:focus-visible,

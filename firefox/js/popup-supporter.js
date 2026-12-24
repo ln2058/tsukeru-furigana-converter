@@ -211,7 +211,7 @@ function noteViewShown({ state, entry }) {
 }
 
 /**
- * Show the view for a connection state, opened from the header star or the
+ * Show the view for a connection state, opened from the header button or the
  * account card. Renders at once, then again when the figures arrive.
  */
 export function showSupporterView(state, entry) {
