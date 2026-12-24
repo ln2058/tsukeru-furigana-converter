@@ -27,7 +27,7 @@
 - **AI-checked readings take less room in the popup**: a small pill beside the page's level bar, like the one on EZFurigana. Click it for what our own AI model changed.
 - **The Tsukeru Plus page in the popup is easier to compare**: one table with Free and Plus side by side.
 - **Words in My Words open the full dictionary**: the same popup as on pages, over the list, with the translation into your language, the Kanji tab and examples, instead of a short line of meanings.
-- **Export to Anki makes the cards in the popup** instead of opening EZFurigana, and brings back the Anki box if you closed it. The box can now also be closed while there are no new cards; it returns when there are. The website's export is under More options.
+- **Export to Anki makes the cards in the popup** instead of opening EZFurigana, and brings back the Anki box if you closed it. The box can now be closed. Closed without new cards, it returns when there are some; closed after this month's cards are used up, it returns when you have cards again. The website's export is under More options.
 - **Clearer buttons at the top of the popup**: `</>` for the source code, a star for store reviews, and a finer Supporter symbol that matches them.
 - Links to plans open the Tsukeru Plus page once it is on sale.
 - Updates are applied as soon as Tsukeru is idle.

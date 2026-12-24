@@ -82,7 +82,7 @@ globalThis.show = showOneTimeNote;`, sandbox);
     assert.equal((await open()).ankiCard.hidden, true);
     answer = { success: true, connected: true, newCards: 3 };
     const signedIn = await open();
-    assert.deepEqual([signedIn.ankiCard.hidden, signedIn.ankiCardClose.hidden], [false, true]);
+    assert.deepEqual([signedIn.ankiCard.hidden, signedIn.ankiCardClose.hidden], [false, false]);
 
     // Without new cards it can be closed too, until there are cards to send.
     answer = { success: true, connected: true, newCards: 0 };
@@ -104,6 +104,25 @@ globalThis.show = showOneTimeNote;`, sandbox);
     polls.shift()();
     await settle();
     assert.deepEqual([building.ankiCardSend.hidden, building.ankiCardTitle.textContent], [false, '3 cards are ready']);
+    assert.equal(building.ankiCardClose.hidden, true, 'finished cards are already counted, so they stay in sight');
+
+    // Past the month's limit it can be closed, until cards are left again.
+    const month = { success: true, connected: true, newCards: 64, limit: 30 };
+    const close = async (card) => { card.ankiCardClose.listeners.click(); await settle(); };
+    answer = { ...month, used: 30 };
+    const spent = await open();
+    assert.deepEqual([spent.ankiCard.hidden, spent.ankiCardClose.hidden, spent.ankiCardText.textContent], [false, false, '0 of 30 left this month']);
+    await close(spent);
+    answer = { ...month, used: 30, newCards: 70 };
+    assert.equal((await open()).ankiCard.hidden, true, 'more words do not bring it back');
+    answer = { ...month, used: 0 };
+    const next = await open();
+    assert.equal(next.ankiCard.hidden, false, 'a new month does');
+    // Closed with cards to send, it stays closed, past the limit too.
+    await close(next);
+    assert.equal((await open()).ankiCard.hidden, true);
+    answer = { ...month, used: 30 };
+    assert.equal((await open()).ankiCard.hidden, true);
   });
 
   test(`${browser} Export to Anki brings the closed box back, and makes the new cards there`, async () => {
@@ -112,7 +131,7 @@ globalThis.show = showOneTimeNote;`, sandbox);
       const menu = { open: true, removeAttribute() { this.open = false; } };
       elements.ankiExportBtn.closest = () => menu;
       Object.assign(elements.ankiCard, { scrollIntoView() {}, focus() {} });
-      const stored = { ankiSignInClosed: true, ankiEmptyClosed: true };
+      const stored = { ankiSignInClosed: true, ankiEmptyClosed: true, ankiCardsClosed: 'cards' };
       const asked = [];
       const sandbox = {
         Promise, Math, String, document, planLink: () => ({}), t: (_key, _values, fallback) => fallback, TsukeruI18n: {}, window: {},
@@ -128,7 +147,7 @@ globalThis.show = showOneTimeNote;`, sandbox);
       vm.runInNewContext(`${strip(read(browser, 'js/popup-anki.js'))}\ninitAnkiCard();\nglobalThis.refresh = refreshAnkiCard;`, sandbox);
       await sandbox.refresh();
       const before = elements.ankiCard.hidden;
-      assert.equal(before, !(answer.newCards > 0) && !answer.building);
+      assert.equal(before, !answer.building);
       elements.ankiExportBtn.listeners.click();
       for (let turn = 0; turn < 5; turn += 1) await settle();
       assert.deepEqual(stored, {});

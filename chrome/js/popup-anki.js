@@ -4,14 +4,14 @@ Purpose: "Send to Anki" at the top of My Words: how many cards are new, sending 
 
 Inputs:
 - The background's Anki answers (`ankiStatus`, `ankiSend`, `ankiFile`, `ankiSaved`, `ankiDirect`) and `ankiProgress` messages.
-- Clicks on the card's buttons and on Export to Anki in the list's Export menu; `ankiSignInClosed` and `ankiEmptyClosed` in local storage.
+- Clicks on the card's buttons and on Export to Anki in the list's Export menu; `ankiSignInClosed`, `ankiEmptyClosed` and `ankiCardsClosed` in local storage.
 
 Outputs:
 - The card's text, progress and result; an .apkg file saved by the browser.
 
 Side Effects:
 - Asks the browser for the optional permission to reach AnkiConnect on this computer, only from the reader's click.
-- Remembers that the sign-in offer, or the card without new cards, was closed. The offer comes back once the reader is signed in, the card when there are cards to send, and both when they choose Export to Anki.
+- Remembers that the card was closed, and in which state: the sign-in offer comes back once the reader is signed in, the card without new cards when there are some, the card past the month's limit when cards are left again. Closed with cards to send, it stays closed. Export to Anki always brings it back. Finished cards waiting to be saved cannot be closed, as they are already counted.
 
 Failure Modes:
 - Every refusal has its own sentence and leaves the cards new; a deck Anki did not take, or one finished after the popup closed, waits here and can be sent or saved without using more cards.
@@ -26,10 +26,14 @@ const ANKI_ORIGIN = 'http://127.0.0.1/*';
 const ANKI_CONNECT_PAGE = 'https://ankiweb.net/shared/info/2055492159';
 const SIGN_IN_CLOSED_KEY = 'ankiSignInClosed';
 const EMPTY_CLOSED_KEY = 'ankiEmptyClosed';
+// 'cards' or 'limit': what the card with new cards was closed as.
+const CARDS_CLOSED_KEY = 'ankiCardsClosed';
+const CLOSED_KEYS = [SIGN_IN_CLOSED_KEY, EMPTY_CLOSED_KEY, CARDS_CLOSED_KEY];
 let status = null;
 let busy = false;
 let signInClosed = false;
 let emptyClosed = false;
+let cardsClosed = '';
 let buildingTimer = 0;
 const BUILDING_POLL_MS = 1500;
 
@@ -70,6 +74,25 @@ function working() {
   return busy || status?.building === true;
 }
 
+/** What the card is about now: 'signIn', 'waiting' (finished cards), 'cards', 'limit' (new cards, none left this month) or 'empty'. */
+function cardState() {
+  if (status?.connected !== true) return 'signIn';
+  if (status.waiting > 0) return 'waiting';
+  if (!(status.newCards > 0)) return 'empty';
+  return status.limit && status.used >= status.limit ? 'limit' : 'cards';
+}
+
+/** Whether the reader closed the card as it is now. */
+function closedNow() {
+  switch (cardState()) {
+    case 'signIn': return signInClosed;
+    case 'empty': return emptyClosed;
+    case 'cards': return cardsClosed === 'cards';
+    case 'limit': return cardsClosed !== '';
+    default: return false;
+  }
+}
+
 function render(note = '') {
   const card = el('ankiCard');
   if (!card) return;
@@ -91,10 +114,10 @@ function render(note = '') {
   direct.textContent = status?.direct
     ? t('anki_direct_off', undefined, 'Stop sending to Anki desktop')
     : t('anki_direct_on', undefined, 'Send straight to Anki desktop');
-  el('ankiCardClose').hidden = working() || ready;
+  el('ankiCardClose').hidden = working() || cardState() === 'waiting';
   card.setAttribute('aria-busy', String(working()));
   // The result of what the reader just did always shows.
-  card.hidden = !note && !working() && !ready && (status?.connected === true ? emptyClosed : signInClosed);
+  card.hidden = !note && !working() && closedNow();
 }
 
 function offerPlus() {
@@ -162,9 +185,10 @@ async function toggleDirect() {
 
 export async function refreshAnkiCard() {
   if (busy) return;
-  const stored = await chrome.storage.local.get([SIGN_IN_CLOSED_KEY, EMPTY_CLOSED_KEY]).catch(() => ({}));
+  const stored = await chrome.storage.local.get(CLOSED_KEYS).catch(() => ({}));
   signInClosed = stored?.[SIGN_IN_CLOSED_KEY] === true;
   emptyClosed = stored?.[EMPTY_CLOSED_KEY] === true;
+  cardsClosed = ['cards', 'limit'].includes(stored?.[CARDS_CLOSED_KEY]) ? stored[CARDS_CLOSED_KEY] : '';
   status = await ask({ action: 'ankiStatus' });
   render();
   // A deck started before the popup was closed: show it as soon as it is ready.
@@ -172,19 +196,29 @@ export async function refreshAnkiCard() {
   if (status?.building) buildingTimer = setTimeout(refreshAnkiCard, BUILDING_POLL_MS);
 }
 
-/** Close the sign-in offer, or the card while it has nothing to send. */
+/** Close the card as it is now; `closedNow` says when it comes back. */
 function closeCard() {
-  const connected = status?.connected === true;
-  if (connected) emptyClosed = true;
-  else signInClosed = true;
+  const state = cardState();
+  if (state === 'waiting') return;
+  let closed;
+  if (state === 'signIn') {
+    signInClosed = true;
+    closed = { [SIGN_IN_CLOSED_KEY]: true };
+  } else if (state === 'empty') {
+    emptyClosed = true;
+    closed = { [EMPTY_CLOSED_KEY]: true };
+  } else {
+    cardsClosed = state;
+    closed = { [CARDS_CLOSED_KEY]: state };
+  }
   el('ankiCard').hidden = true;
-  chrome.storage.local.set({ [connected ? EMPTY_CLOSED_KEY : SIGN_IN_CLOSED_KEY]: true }).catch(() => {});
+  chrome.storage.local.set(closed).catch(() => {});
 }
 
 /** Export to Anki in the Export menu: bring the card back, closed or not, and make the new cards there. */
 async function exportToAnki() {
   el('ankiExportBtn').closest('details')?.removeAttribute('open');
-  await chrome.storage.local.remove([SIGN_IN_CLOSED_KEY, EMPTY_CLOSED_KEY]).catch(() => {});
+  await chrome.storage.local.remove(CLOSED_KEYS).catch(() => {});
   await refreshAnkiCard();
   const card = el('ankiCard');
   card.scrollIntoView({ block: 'center' });
