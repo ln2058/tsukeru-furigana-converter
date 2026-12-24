@@ -728,7 +728,7 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .word-hidden-panel > .word-ledger-helper { margin: 0 2px; }
 .word-hidden-panel .word-ledger-list { margin: 8px 0 0; }
 .word-ledger-first { color: var(--blue-readable); font-size: 9px; font-weight: 600; white-space: nowrap; }
-.word-ledger-row { display: grid; grid-template-areas: "term actions" "sentence actions" "entry entry"; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 2px; min-height: 48px; padding: 7px 6px 7px 12px; border-bottom: 1px solid var(--border); }
+.word-ledger-row { display: grid; grid-template-areas: "term actions" "sentence actions"; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 2px; min-height: 48px; padding: 7px 6px 7px 12px; border-bottom: 1px solid var(--border); }
 .word-ledger-row:last-child { border-bottom: 0; }
 .word-ledger-term { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; min-width: 0; grid-area: term; }
 .word-ledger-word { color: var(--text); font-size: 16px; line-height: 1.3; }
@@ -740,7 +740,6 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .word-ledger-listen.is-playing { background: var(--surface-hover); color: var(--blue-readable); }
 .word-ledger-open { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; min-width: 0; margin: -2px -4px; padding: 2px 4px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .word-ledger-open:hover { background: var(--surface-hover); }
-.word-ledger-open[aria-expanded="true"] .word-ledger-word { color: var(--blue-readable); }
 .word-ledger-sentence-row { display: flex; align-items: center; gap: 6px; min-width: 0; grid-area: sentence; }
 .word-ledger-sentence-play { margin: -3px 0 -3px -4px; }
 /* Shown only while EZFurigana offers sentence audio (popup-supporter.js). */
@@ -748,10 +747,6 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .word-ledger-audio-notice { grid-column: 1 / -1; margin: 4px 0 2px; padding: 7px 9px; border: 1px solid var(--blue-border); border-radius: 3px; background: var(--blue-soft); color: var(--text); font-size: 11px; line-height: 1.45; }
 .word-ledger-audio-notice p { margin: 0; }
 .word-ledger-audio-continue { margin-top: 6px; padding: 3px 10px; border: 1px solid var(--blue); border-radius: 3px; background: var(--blue); color: #fff; cursor: pointer; font: inherit; font-weight: 650; }
-.word-ledger-entry { grid-area: entry; margin: 4px 0 2px; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.word-ledger-senses { margin: 0; padding-inline-start: 18px; color: var(--text); font-size: 12px; }
-.word-ledger-senses li + li { margin-top: 2px; }
-.word-ledger-senses rt { font-size: 8px; }
 .word-ledger-sentence { overflow: hidden; min-width: 0; grid-area: sentence; color: var(--muted); font-size: 11px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 .word-ledger-sentence mark.context-highlight { border-radius: 2px; background: color-mix(in srgb, var(--star) 28%, transparent); color: inherit; }
 .word-ledger-actions { display: flex; gap: 1px; grid-area: actions; }

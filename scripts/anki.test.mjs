@@ -124,7 +124,7 @@ for (const browser of ['chrome', 'firefox']) {
         ...element(), _lookupVersion: 1, classList: { contains: () => true }, querySelectorAll: () => [], querySelector: () => ({}),
       };
       const sandbox = {
-        document: { createElement: element }, t: (_key, _subs, fallback) => fallback, requestAnimationFrame() {},
+        document: { createElement: element }, t: (_key, _subs, fallback) => fallback, requestAnimationFrame() {}, wordStates: new Map(),
         chrome: { storage: { local: { get: async (defaults) => ({ ...defaults, ...stored }) } } },
       };
       const start = source.indexOf('function heldText');

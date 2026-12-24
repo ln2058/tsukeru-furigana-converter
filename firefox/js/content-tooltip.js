@@ -20,6 +20,7 @@ Outputs:
 - In ja/ko/zh-CN/zh-TW, translation controls at the top of the Meaning tab: View translation with the new translations a guest or free account has left this week, an AI translation / English switch once translated, and a Supporter line when none are left. Supporters' translations start without a click.
 - `tsukeru-learning`, `tsukeru-known`, and `tsukeru-revealed` classes and Study/known-reading attributes on the page.
 - `openTooltipForWord` opens the tooltip on a word named by the extension popup's Words in this text (`openWordTooltip`).
+- `openSavedWordTooltip` opens it for a My Words record inside the extension popup (popup-dictionary.js), without counting a lookup.
 - A `pageWordsChanged` runtime notice once furigana insertions pause (at most every few seconds while they continue), so an open popup re-lists the page's words.
 
 Side Effects:
@@ -274,6 +275,48 @@ function openTooltipForWord(word, reading) {
   return { found: true };
 }
 
+/**
+ * Open the tooltip for a My Words record inside the extension popup. A hidden
+ * element stands in for the page's word: it carries the word, and the sentence
+ * saved with it (`tsukeruSaved`). Opening it is not a lookup, so the record is
+ * handed in and its count and reviews stay as they are.
+ */
+async function openSavedWordTooltip(record, sentence, { trusted = false, onClose = null } = {}) {
+  hideDefinitionTooltip();
+  loadTooltipSizePreference();
+  watchPlusPlan();
+  watchSentenceAudio();
+  await refreshSentenceAudio();
+  let anchor = document.getElementById('tsukeru-saved-word');
+  if (!anchor) {
+    anchor = document.createElement('span');
+    anchor.id = 'tsukeru-saved-word';
+    anchor.className = 'analysis-word';
+    anchor.hidden = true;
+    document.body.appendChild(anchor);
+  }
+  Object.assign(anchor.dataset, {
+    surface: record.word,
+    dictForm: record.word,
+    // A kana word's reading is the word itself, so none is shown.
+    reading: record.reading === record.word ? '' : record.reading,
+    lookupReading: record.reading,
+    jlpt: String(record.level || ''),
+  });
+  const readings = Array.isArray(record.sentenceReadings?.[sentence]) ? record.sentenceReadings[sentence] : [];
+  anchor.tsukeruSaved = {
+    identity: { id: record.id, word: record.word, reading: record.reading },
+    context: { sentence, readings, shown: readings.map(([start, length, reading]) => [start, length, reading]) },
+  };
+  // An explanation kept with the word opens again without a request.
+  const kept = record.explanation;
+  const language = TsukeruI18n.language();
+  if (sentence && kept?.sentence === sentence && kept.locale === EXPLANATION_LOCALE_TAGS[language]) {
+    shownExplanations.set(`${language}\n${sentence}`, kept);
+  }
+  await showDefinitionTooltip(anchor, extractWordInfo(anchor), null, { trusted, record, onClose });
+}
+
 // ── Word info extraction ──────────────────────────────────────────────────────
 
 function extractWordInfo(target) {
@@ -297,7 +340,7 @@ function extractWordInfo(target) {
 
 // ── Tooltip lifecycle ─────────────────────────────────────────────────────────
 
-async function showDefinitionTooltip(ruby, wordInfo, point = null, { trusted = false } = {}) {
+async function showDefinitionTooltip(ruby, wordInfo, point = null, { trusted = false, record = null, onClose = null } = {}) {
   const tooltip = ensureDictionaryTooltip();
 
   tooltip._lookupVersion = (tooltip._lookupVersion || 0) + 1;
@@ -318,6 +361,7 @@ async function showDefinitionTooltip(ruby, wordInfo, point = null, { trusted = f
     tooltip._activeRuby.classList?.remove('tsukeru-active-word');
   }
   tooltip._activeRuby = ruby;
+  tooltip._onClose = onClose;
   tooltip._activeWordInfo = wordInfo;
   tooltip._placementSide = '';
   tooltip._anchorIndex = 0;
@@ -335,7 +379,7 @@ async function showDefinitionTooltip(ruby, wordInfo, point = null, { trusted = f
     wordInfo.lookupReadingType
   );
   // Checking a word adds it to Learning, as on the website, unless it has no entry, is easy or is on no word list.
-  const recordPromise = captureCheckedWord(ruby, wordInfo, 'lookup', definition);
+  const recordPromise = record ? Promise.resolve(record) : captureCheckedWord(ruby, wordInfo, 'lookup', definition);
 
   try {
     const definitionData = await definition;
@@ -401,7 +445,9 @@ function ensureDictionaryTooltip() {
 }
 
 function hideDefinitionTooltip() {
+  const onClose = dictionaryTooltip?._onClose;
   if (dictionaryTooltip) {
+    dictionaryTooltip._onClose = null;
     dictionaryTooltip._lookupVersion = (dictionaryTooltip._lookupVersion || 0) + 1;
     dictionaryTooltip._asyncCoordinator?.invalidate();
     dictionaryTooltip.classList.remove('show');
@@ -414,6 +460,7 @@ function hideDefinitionTooltip() {
     dictionaryTooltip._moved = false;
   }
   if (typeof captionLookupEnded === 'function') captionLookupEnded();
+  onClose?.();
 }
 
 // ── Tooltip placement ─────────────────────────────────────────────────────────
@@ -2170,6 +2217,8 @@ function ensureContentReportModal() {
 // ── Sentence context extraction ───────────────────────────────────────────────
 
 function extractSentenceContext(element) {
+  // A saved word has no text around it, only its sentence.
+  if (element.tsukeruSaved) return escapeHtml(element.tsukeruSaved.context.sentence);
   // A caption word's sentence is its caption line.
   const captionLine = element.closest('.tsukeru-caption-cue, .tsukeru-transcript-line-text, .caption-window, .jw-text-track-cue, .vjs-text-track-cue, .plyr__caption, .art-subtitle, .dplayer-subtitle');
   let container = captionLine || element.closest('p, article, section, blockquote');
@@ -2221,6 +2270,7 @@ function wordRules() {
 }
 
 function wordIdentityOf(element) {
+  if (element?.tsukeruSaved) return element.tsukeruSaved.identity;
   const rules = wordRules();
   return rules && element ? rules.identityForWordInfo(getAnalysisWordData(element)) : null;
 }
@@ -2231,6 +2281,7 @@ function wordIdentityOf(element) {
  * `shown` are the readings in the page's own kana or romaji, for display.
  */
 function wordSentenceWithReadings(element, word) {
+  if (element?.tsukeruSaved) return element.tsukeruSaved.context;
   try {
     const around = blockTextAround(element);
     const found = around
@@ -2596,9 +2647,9 @@ function renderTooltipProgress(tooltip, record, { ankiDirect = false } = {}) {
     status.textContent = added.message;
   });
   group.append(...options);
-  // The reader may have marked a held word since, before the popup was drawn again (a translation).
-  const marked = record.held ? wordStates.get(record.id) : '';
-  const current = marked ? { ...record, state: marked, held: '' } : record;
+  // The reader may have marked the word since, before the popup was drawn again (a translation).
+  const marked = wordStates.get(record.id);
+  const current = marked && marked !== record.state ? { ...record, state: marked, held: '' } : record;
   show(current);
   status.textContent = heldText(current, tooltip._isName);
   // It is about Learning / Known on the left; the other notes are about the button on the right.

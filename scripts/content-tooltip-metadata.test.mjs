@@ -267,3 +267,35 @@ for (const tooltipUrl of tooltipFiles) {
     assert.deepEqual([sent[0].band, sent[0].level], ['0', '5']);
   });
 }
+
+for (const tooltipUrl of tooltipFiles) {
+  const browserName = tooltipUrl.pathname.includes('/firefox/') ? 'Firefox' : 'Chrome';
+
+  test(`${browserName} a saved word opens with its own sentence and readings, and is not counted as a lookup`, async () => {
+    const { sandbox } = loadRenderer(tooltipUrl);
+    const anchor = { dataset: {} };
+    const shown = [];
+    Object.assign(sandbox, {
+      hideDefinitionTooltip() {}, loadTooltipSizePreference() {}, watchPlusPlan() {}, watchSentenceAudio() {}, refreshSentenceAudio: async () => {},
+      extractWordInfo: (element) => ({ ...element.dataset }),
+      showDefinitionTooltip: async (...args) => { shown.push(args); },
+    });
+    sandbox.document.getElementById = () => anchor;
+    const sentence = '明日の天気を見た。';
+    const record = {
+      id: '天気\u0000てんき', word: '天気', reading: 'てんき', level: 5, state: 'learning',
+      sentenceReadings: { [sentence]: [[3, 2, 'てんき', '天気\u0000てんき']] },
+    };
+    await sandbox.openSavedWordTooltip(record, sentence, { trusted: true });
+    const [element, info, , options] = shown[0];
+    assert.deepEqual([info.dictForm, info.reading, info.jlpt], ['天気', 'てんき', '5']);
+    assert.equal(options.record, record, 'the record is handed in, so nothing is captured');
+    assert.equal(sandbox.wordIdentityOf(element).id, record.id);
+    const context = JSON.parse(JSON.stringify(sandbox.wordSentenceWithReadings(element, '天気')));
+    assert.deepEqual(context, { sentence, readings: [[3, 2, 'てんき', '天気\u0000てんき']], shown: [[3, 2, 'てんき']] });
+    assert.equal(sandbox.extractSentenceContext(element), sentence, 'a report gets the saved sentence too');
+
+    await sandbox.openSavedWordTooltip({ id: 'テレビ\u0000テレビ', word: 'テレビ', reading: 'テレビ' }, '');
+    assert.equal(shown[1][1].reading, '', 'a kana word needs no reading');
+  });
+}

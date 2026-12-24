@@ -10,7 +10,7 @@ Outputs:
 - Words in this video (counts by level and of new words; for Supporters the video's words join Words in this text), asked again while the subtitles are still being read.
 - My Words search: the open list filtered by word or reading (katakana and hiragana alike), cleared on switching lists, closed by Escape when empty, with a no-match line.
 - Rendered My Words and page word lists (each saved word with a pronunciation button; numbers that share a counter form one 〜年 row with their most frequent uses), Learning/Known/hide requests (a saved word's × hides it), Study mode updates, and CSV export downloads.
-- A saved word opens in place to its first meanings (the display language's cached translation when there is one, else English); its sentence has a "Play sentence" button, shown only while EZFurigana offers sentence audio (account audio).
+- A saved word opens in the pages' dictionary popup, as a sheet over the list (popup-dictionary.js); its sentence has a "Play sentence" button, shown only while EZFurigana offers sentence audio (account audio).
 - A word under Words in this text opens the dictionary popup on the page (or scrolls to it when the page cannot open one) and closes the extension popup.
 
 Side Effects:
@@ -18,7 +18,7 @@ Side Effects:
 - Coalesces page refreshes, pauses them during word saves, and skips unchanged page-list renders.
 - Sends one `playAudio` request per speaker click (none before a click) and plays the clip, or the browser's Japanese voice when it fails.
 - Sends one `playSentence` request per sentence click (account audio) and shows a notice when it is refused (sign in for free, or the free tries are spent). A browser's first sentence click shows, under the row, that the sentence goes to ElevenLabs and waits for Continue (remembered as `sentenceAudioNoticeSeen` in local storage, shared with the dictionary tooltip); without an account token nothing is sent, so the notice is skipped.
-- Opening a saved word sends a dictionary lookup and, for ja/ko/zh-CN/zh-TW, a cache-only localized lookup (never one that creates a translation).
+- Opening a saved word looks it up as the pages' popup does; it does not count as meeting the word. The list is read again when the sheet closes.
 - Writes the Study mode setting to `chrome.storage.sync` and triggers browser downloads.
 - Export fills a bounded number of missing definitions through background lookups and stores them with the words.
 - Tells the background (`promptViewed`, once per popup opening) when the This page tab shows the video words' Become a Supporter link, for the anonymous usage counters.
@@ -42,6 +42,7 @@ import {
   t,
 } from './popup-settings.js';
 import { planLink, plusOffered } from './popup-plus.js';
+import { openSavedWord } from './popup-dictionary.js';
 
 // ── Shared utilities ──────────────────────────────────────────────────────────
 
@@ -241,10 +242,6 @@ const ICONS = {
   listen: ['M11 5L6 9H3v6h3l5 4V5z', 'M15.5 8.5a5 5 0 0 1 0 7'],
   play: ['M8 5v14l11-7z'],
 };
-// Meanings a saved word shows when opened.
-const ENTRY_SENSES = 3;
-// The extension's display languages with dictionary translations.
-const LOCALIZED_LANGUAGES = new Set(['ja', 'ko', 'zh-CN', 'zh-TW', 'es', 'fr', 'pt-BR', 'vi']);
 
 let wordRecords = [];
 let wordSummary = null;
@@ -357,79 +354,17 @@ function listenButton(record) {
   return button;
 }
 
-/** Text with {漢字|かんじ} readings (translated Japanese meanings) as ruby. */
-function appendRubyText(target, text) {
-  for (const part of String(text || '').split(/(\{[^{}|<>\r\n]+\|[\u3041-\u3096\u30fc]+\})/u)) {
-    const match = /^\{([^{}|<>\r\n]+)\|([\u3041-\u3096\u30fc]+)\}$/u.exec(part);
-    if (!match) {
-      if (part) target.append(document.createTextNode(part));
-      continue;
-    }
-    const ruby = document.createElement('ruby');
-    const rt = document.createElement('rt');
-    rt.textContent = match[2];
-    ruby.append(document.createTextNode(match[1]), rt);
-    target.append(ruby);
-  }
-}
-
-function localizedLookup(record, locale) {
-  return new Promise((resolve) => {
-    try {
-      chrome.runtime.sendMessage({
-        action: 'lookupLocalizedDefinition', word: record.word, reading: record.reading || '',
-        readingType: '', uiLocale: locale, cacheOnly: true,
-      }, (response) => resolve(chrome.runtime.lastError || !response?.success ? null : response.data));
-    } catch (_) {
-      resolve(null);
-    }
-  });
-}
-
-/** A saved word's first meanings, translated when the cache already has them. */
-export async function entryMeanings(record) {
-  let english = null;
+/** A saved word's dictionary entry; a word marked there moves to its list when it closes. */
+async function openInDictionary(record, event) {
   try {
-    english = await lookupDefinition(record.word, record.reading);
-  } catch (_) {
-    return null;
+    await openSavedWord(record, cardSentence(record), {
+      trusted: event.isTrusted,
+      onClose: () => { void loadMyWords({ keepRows: true }); },
+    });
+  } catch (error) {
+    console.warn('Tsukeru: could not open the dictionary', error?.message);
+    showNotice(t('content_error_loading_definition', undefined, 'Error loading definition'), 'error');
   }
-  const locale = uiLanguage();
-  if (LOCALIZED_LANGUAGES.has(locale) && english?.source === 'je_dict' && english.entry) {
-    const localized = normalizeDefinitionData(await localizedLookup(record, locale));
-    if (localized?.senses?.length) return { lang: locale, senses: localized.senses.slice(0, ENTRY_SENSES) };
-  }
-  const senses = normalizeDefinitionData(english)?.senses || [];
-  return { lang: 'en', senses: senses.slice(0, ENTRY_SENSES) };
-}
-
-async function toggleEntry(row, record, button) {
-  const open = row.querySelector('.word-ledger-entry');
-  if (open) {
-    open.remove();
-    button.setAttribute('aria-expanded', 'false');
-    return;
-  }
-  const entry = document.createElement('div');
-  entry.className = 'word-ledger-entry';
-  entry.textContent = t('content_loading', undefined, 'Loading...');
-  row.appendChild(entry);
-  button.setAttribute('aria-expanded', 'true');
-  const meanings = await entryMeanings(record);
-  if (!entry.isConnected) return;
-  if (!meanings?.senses.length) {
-    entry.textContent = t('content_no_definition_found', undefined, 'No definition found');
-    return;
-  }
-  const list = document.createElement('ol');
-  list.className = 'word-ledger-senses';
-  list.lang = meanings.lang;
-  meanings.senses.forEach((sense) => {
-    const item = document.createElement('li');
-    appendRubyText(item, (sense.glosses || []).join('; '));
-    list.appendChild(item);
-  });
-  entry.replaceChildren(list);
 }
 
 /** Read a saved sentence with account audio; a refusal shows a notice. */
@@ -537,17 +472,17 @@ function buildLedgerRow(record) {
 
   const term = document.createElement('div');
   term.className = 'word-ledger-term';
-  // The word opens its meanings in place.
+  // The word opens its dictionary entry over the list.
   const open = document.createElement('button');
   open.type = 'button';
   open.className = 'word-ledger-open';
-  open.setAttribute('aria-expanded', 'false');
+  open.setAttribute('aria-haspopup', 'dialog');
   open.title = t('content_show_meaning', undefined, 'Show meaning');
   open.append(
     textSpan('word-ledger-word', record.word, 'ja'),
     textSpan('word-ledger-reading', record.reading === record.word ? '' : record.reading, 'ja')
   );
-  open.addEventListener('click', () => toggleEntry(row, record, open));
+  open.addEventListener('click', (event) => { void openInDictionary(record, event); });
   term.append(open, listenButton(record));
   if (record.level) term.appendChild(levelTag(record.level));
   if (record.state === 'learning' && record.priorityAt) {

@@ -4,16 +4,11 @@ import vm from 'node:vm';
 
 const { readFileSync } = process.getBuiltinModule('fs');
 
-const ENGLISH = {
-  source: 'je_dict',
-  entry: { gloss: ['weather'], definitions: [{ gloss: ['climate'] }, { gloss: ['elements'] }, { gloss: ['mood'] }] },
-};
-const KOREAN = { source: 'je_localized_cache', locale: 'ko', entry: { gloss: ['날씨'], definitions: [{ gloss: ['기후'] }] } };
-
 function loadPopupVocab(browserName, { language = 'en', respond = () => ({ success: false }), page = () => null, stored = {} } = {}) {
   const fileUrl = new URL(`../${browserName}/js/popup-vocab.js`, import.meta.url);
   const source = readFileSync(fileUrl, 'utf8')
     .replace(/import\s*\{[\s\S]*?\}\s*from\s*'\.\/popup-settings\.js';/, '')
+    .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/popup-dictionary\.js';/, '')
     .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/popup-plus\.js';/, "const plusOffered = () => false; const planLink = (placement) => ({ href: TsukeruI18n.websiteUrl(`/pricing?from=tsukeru&placement=${placement}`), label: 'Become a Supporter' });")
     .replaceAll('export ', '');
   const sent = [];
@@ -101,24 +96,23 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.equal(missing.closed(), 0);
   });
 
-  test(`${browserName} a saved word opens to its cached translation, else three English meanings`, async () => {
-    const respond = (message) => {
-      if (message.action === 'lookupDefinition') return { success: true, data: ENGLISH };
-      if (message.action === 'lookupLocalizedDefinition') return { success: true, data: KOREAN };
-      return { success: false };
-    };
-    const korean = loadPopupVocab(browserName, { language: 'ko', respond });
-    const translated = await run(korean, "entryMeanings({ word: '天気', reading: 'てんき' })");
-    assert.equal(translated.lang, 'ko');
-    assert.deepEqual(Array.from(translated.senses, (sense) => sense.glosses[0]), ['날씨', '기후']);
-    const localized = korean.sent.find((message) => message.action === 'lookupLocalizedDefinition');
-    assert.equal(localized.cacheOnly, true, 'opening a word never creates a translation');
+  test(`${browserName} a saved word opens in the dictionary with its sentence, and the list is read again after`, async () => {
+    const harness = loadPopupVocab(browserName);
+    const opened = [];
+    harness.sandbox.openSavedWord = async (...args) => { opened.push(args); };
+    harness.sandbox.record = { word: '天気', reading: 'てんき', state: 'learning', sentences: ['明日の天気を見た。'] };
+    harness.sandbox.lists = 0;
+    await run(harness, 'loadMyWords = async () => { lists += 1; }; openInDictionary(record, { isTrusted: true })');
+    const [record, sentence, options] = opened[0];
+    assert.equal(record.word, '天気');
+    assert.equal(sentence, '明日の天気を見た。');
+    assert.equal(options.trusted, true);
+    options.onClose();
+    assert.equal(harness.sandbox.lists, 1);
 
-    const english = loadPopupVocab(browserName, { language: 'en', respond });
-    const meanings = await run(english, "entryMeanings({ word: '天気', reading: 'てんき' })");
-    assert.equal(meanings.lang, 'en');
-    assert.deepEqual(Array.from(meanings.senses, (sense) => sense.glosses[0]), ['weather', 'climate', 'elements']);
-    assert.ok(!english.sent.some((message) => message.action === 'lookupLocalizedDefinition'));
+    harness.sandbox.openSavedWord = async () => { throw new Error('not loaded'); };
+    await run(harness, 'openInDictionary(record, { isTrusted: true })');
+    assert.equal(harness.notices.at(-1)[1], 'error');
   });
 
   test(`${browserName} a saved sentence plays account audio, and a refusal explains it`, () => {
@@ -175,5 +169,18 @@ for (const browserName of ['chrome', 'firefox']) {
     const freeRow = fakeElement();
     await free.sandbox.confirmSentenceNotice({ closest: () => freeRow });
     assert.equal(freeRow.children.length, 0);
+  });
+}
+
+for (const browserName of ['chrome', 'firefox']) {
+  test(`${browserName} the extension popup gives the dictionary popup every shared variable it has on pages`, () => {
+    const read = (file) => readFileSync(new URL(`../${browserName}/js/${file}`, import.meta.url), 'utf8');
+    const loader = read('popup-dictionary.js');
+    const code = ['content-tooltip.js', 'content-ui.js', 'content-plus.js', 'tooltip-async-state.js']
+      .map((file) => read(file).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')).join('\n');
+    const shared = [...read('content-main.js').matchAll(/^ {2}var ([\w$]+)/gm)].map((match) => match[1]);
+    assert.ok(shared.includes('definitionPendingCache'));
+    const missing = shared.filter((name) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(code) && !loader.includes(`${name}:`));
+    assert.deepEqual(missing, []);
   });
 }
