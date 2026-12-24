@@ -29,12 +29,15 @@ for (const browser of ['chrome', 'firefox']) {
     assert.equal(decode(new Uint8Array([0xc6, 0xfc, 0xcb, 0xdc])), '日本');
   });
 
-  test(`${browser} one new word counts only when the reader's other words are known`, () => {
+  test(`${browser} one new word counts only when the reader's other words are known, and a word being learned is not new`, () => {
     const single = new Function(`${pick(study, 'singleNewWord')}return singleNewWord;`)();
-    assert.deepEqual(single([{ word: '傘' }], 50), { word: '傘' });
-    assert.equal(single([{ word: '傘' }], 0), null);
-    assert.equal(single([{ word: '傘' }, { word: '本' }], 50), null);
-    assert.equal(single(null, 50), null, 'a line not processed yet');
+    const umbrella = { word: '傘', standing: 'new' };
+    const book = { word: '本', standing: 'learning' };
+    assert.equal(single([umbrella], true), umbrella);
+    assert.equal(single([umbrella], false), null);
+    assert.equal(single([umbrella, book], true), null);
+    assert.equal(single([book], true), null);
+    assert.equal(single(null, true), null, 'a line not processed yet');
   });
 
   test(`${browser} the second language shows only during its lines`, () => {

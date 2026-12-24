@@ -1552,6 +1552,12 @@
   "anki_new_cards": {
     "message": "새 카드 $1장"
   },
+  "anki_waiting": {
+    "message": "카드 $1장이 준비되었습니다"
+  },
+  "anki_waiting_note": {
+    "message": "이미 사용량에 포함되어 있어 저장하거나 보내도 더 차감되지 않습니다."
+  },
   "anki_problem_closed": {
     "message": "Anki가 응답하지 않습니다. Anki를 열고 AnkiConnect 애드온이 설치되어 있는지 확인하세요."
   },
@@ -1656,6 +1662,9 @@
   },
   "plus_trial_used": {
     "message": "이 계정은 이미 무료 체험을 사용했습니다."
+  },
+  "plus_trial_used_elsewhere": {
+    "message": "다른 계정에서 이미 무료 체험을 사용했습니다."
   },
   "plus_trial_failed": {
     "message": "체험을 시작하지 못했습니다. 잠시 후 다시 시도하세요."

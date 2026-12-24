@@ -27,6 +27,8 @@
 
 ### Fixed
 
+- In video subtitles, "1 new" and the video's new words ignored your level. They now leave out words your level or the vocabulary estimate says you know, words you are learning, and interjections such as へえ. The word counts in the popup follow the same rule.
+- Closing the popup while an Anki file was being made lost the file, although its cards were counted. The finished cards now wait in My Words for up to a week, and saving or sending them uses no more cards.
 - On YouTube, furigana could push the last character of a caption line onto a row of its own.
 - The dictionary popup could open in a space too small to show the meaning, although there was more room on the other side of the word. Its close button now always stays in the top right corner.
 

@@ -453,7 +453,7 @@ function processWholeCaptionTrack() {
 
 /**
  * The video's words from its processed lines: the list the popup shows, and
- * counts by level and of words not yet known (by My Words identity).
+ * counts by level and of words new to the reader (by My Words identity).
  */
 function videoWordsSummary() {
   const pieces = captionTrackPieces();
@@ -473,13 +473,12 @@ function videoWordsSummary() {
     if (element.getAttribute?.('data-tsukeru-continued') === '1') continue;
     const identity = wordIdentityOf(element);
     if (!identity?.id || seen.has(identity.id)) continue;
-    const state = wordStates.get(identity.id);
     const info = getAnalysisWordData(element);
     seen.set(identity.id, {
       word: info.dictForm || info.surface || '',
       reading: info.reading || '',
       level: /^[1-5]$/.test(info.jlpt || '') ? `N${info.jlpt}` : '',
-      learned: state === 'known' || state === 'ignored',
+      learned: standingOf(identity, info) !== 'new',
     });
   }
   const units = [...seen.values()];
@@ -490,7 +489,7 @@ function videoWordsSummary() {
 async function getVideoWords() {
   if (!captionCueTrack?.cues?.length) return { available: false };
   processWholeCaptionTrack();
-  const token = await askBackground({ action: 'hasSupporterToken' });
+  const [token] = await Promise.all([askBackground({ action: 'hasSupporterToken' }), loadReaderEstimate()]);
   const { words, units, coverage } = videoWordsSummary();
   return {
     available: true,

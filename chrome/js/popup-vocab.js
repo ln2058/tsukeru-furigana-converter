@@ -1034,6 +1034,15 @@ export function shownPageState(word, states, estimate) {
   return Vocab.assumedKnown({ band: word.examples ? null : word.band, jlpt: word.level }, estimate.level) ? 'known' : null;
 }
 
+/** 'known', 'learning', 'new' or '' (word-rules' wordStanding) for a listed word. */
+function standingOf(word, states, estimate) {
+  return wordRules().wordStanding(
+    { surface: word.word, jlpt: String(word.level || ''), band: word.examples ? '' : word.band },
+    states?.[word.id] || null,
+    estimate
+  );
+}
+
 /** Unmarked words on the page the reader very probably knows, most likely first; not those their level vouches for. */
 export function probablyKnownWords(words, states, estimate) {
   const Vocab = vocabModel();
@@ -1062,7 +1071,8 @@ export function summarizePageWords(words, states, estimate = null) {
     const state = shownPageState(word, states, estimate);
     occurrences += word.occurrences;
     if (state === 'learning') learning += 1;
-    else if (state === 'known') {
+    // Known by their mark, their level, or the estimate behind "You know N%".
+    else if (state === 'known' || standingOf(word, states, estimate) === 'known') {
       known += 1;
       knownOccurrences += word.occurrences;
       if (states[word.id] === 'known') markedKnown += 1;
@@ -1411,7 +1421,6 @@ export async function requestPageWordsRefresh() {
 // Words in this video: counts for everyone; a Supporter's list joins the page's words.
 const VIDEO_WORDS_POLLS = 12;
 const VIDEO_WORDS_POLL_MS = 2500;
-const LEARNED_STATES = new Set(['known', 'ignored']);
 let videoWordsPolls = 0;
 let videoWordsTimer = 0;
 let videoWordsPromptNoted = false;
@@ -1421,7 +1430,7 @@ function renderVideoWords(video, words, states) {
   if (!slip) return;
   slip.hidden = !video?.available;
   if (slip.hidden) return;
-  const fresh = words.filter((word) => !LEARNED_STATES.has(states?.[word.id]));
+  const fresh = words.filter((word) => standingOf(word, states, pageEstimate) === 'new');
   const coverage = Math.max(0, Math.min(1, Number(video.coverage) || 0));
   const summary = t('video_words_counts', [String(words.length), String(fresh.length)], `${words.length} words, ${fresh.length} new to you`);
   document.getElementById('videoWordsSummary').textContent = coverage < 1
@@ -1485,7 +1494,7 @@ async function loadPageWords() {
   // A Supporter's video words are listed with the page's, so they can be sorted into My Words.
   const words = collectPageWords(video?.supporter === true ? rawWords.concat(videoRaw) : rawWords);
   const states = words.length || videoWords.length ? await sendWords({ action: 'wordsGetStates' }) : null;
-  const estimate = words.length ? await sendWords({ action: 'vocabGet' }) : null;
+  const estimate = words.length || videoWords.length ? await sendWords({ action: 'vocabGet' }) : null;
   if (sequence !== pageLoadSequence) return;
   hideKnownFurigana = display.hideKnownFurigana !== false;
   pageEstimate = estimate?.success

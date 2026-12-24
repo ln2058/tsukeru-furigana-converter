@@ -61,11 +61,13 @@ globalThis.show = showOneTimeNote;`, sandbox);
 
   test(`${browser} the Anki sign-in offer can be closed for good, and the card returns once signed in`, async () => {
     const stored = {};
+    const polls = [];
     let answer = { success: true, connected: false };
     const open = async () => {
       const { elements, document } = page(['ankiCard', 'ankiCardTitle', 'ankiCardText', 'ankiCardSend', 'ankiCardFile', 'ankiCardDirect', 'ankiCardHelp', 'ankiCardOffer', 'ankiCardClose']);
       const sandbox = {
         Promise, Math, String, document, planLink: () => ({}), t: (_key, _values, fallback) => fallback, TsukeruI18n: {}, window: {},
+        setTimeout: (run) => { polls.push(run); return polls.length; }, clearTimeout() {},
         chrome: { runtime: { id: 'self', sendMessage: async () => answer, onMessage: { addListener() {} } }, storage: storage(stored) },
       };
       vm.runInNewContext(`${strip(read(browser, 'js/popup-anki.js'))}\ninitAnkiCard();\nglobalThis.refresh = refreshAnkiCard;`, sandbox);
@@ -81,6 +83,15 @@ globalThis.show = showOneTimeNote;`, sandbox);
     answer = { success: true, connected: true, newCards: 3 };
     const signedIn = await open();
     assert.deepEqual([signedIn.ankiCard.hidden, signedIn.ankiCardClose.hidden], [false, true]);
+
+    // Reopened while a deck it did not start is being built: no second one, then the finished cards.
+    answer = { success: true, connected: true, newCards: 3, building: true };
+    const building = await open();
+    assert.deepEqual([building.ankiCardSend.hidden, building.ankiCardText.textContent, polls.length], [true, 'Building your cards…', 1]);
+    answer = { success: true, connected: true, newCards: 0, waiting: 3, building: false };
+    polls.shift()();
+    await settle();
+    assert.deepEqual([building.ankiCardSend.hidden, building.ankiCardTitle.textContent], [false, '3 cards are ready']);
   });
 
   test(`${browser} the dictionary popup leaves a small space once its definition has loaded`, () => {

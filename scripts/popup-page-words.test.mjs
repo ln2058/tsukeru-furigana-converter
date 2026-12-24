@@ -346,7 +346,7 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.equal(sandbox.shownPageState(weather, { [weather.id]: 'learning' }, n3), 'learning', 'a mark of their own wins');
     assert.equal(sandbox.probablyKnownWords(words, {}, n3).length, 0);
     const summary = sandbox.summarizePageWords(words, {}, n3);
-    assert.equal(summary.known, 1);
+    assert.deepEqual([summary.known, summary.fresh], [2, 1], '天気 by level and する as a basic kana word; 形而上学 is new');
     assert.equal(summary.markedKnown, 0, 'only marked words have their furigana hidden');
   });
 

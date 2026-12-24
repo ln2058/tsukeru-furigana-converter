@@ -1552,6 +1552,12 @@
   "anki_new_cards": {
     "message": "$1 张新卡片"
   },
+  "anki_waiting": {
+    "message": "$1 张卡片已准备好"
+  },
+  "anki_waiting_note": {
+    "message": "这些卡片已计入用量，保存或发送不会再扣除。"
+  },
   "anki_problem_closed": {
     "message": "Anki 没有响应。请打开 Anki，并确认已安装 AnkiConnect 插件。"
   },
@@ -1656,6 +1662,9 @@
   },
   "plus_trial_used": {
     "message": "此账户已使用过免费试用。"
+  },
+  "plus_trial_used_elsewhere": {
+    "message": "免费试用已在另一个账户中使用过。"
   },
   "plus_trial_failed": {
     "message": "未能开始试用。请稍后再试。"

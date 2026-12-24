@@ -11,15 +11,20 @@ const word = (text, reading, day, state = 'learning') => ({
 });
 const RECORDS = [word('傘', 'かさ', '02'), word('本', 'ほん', '01'), word('空', 'そら', '03'), word('山', 'やま', '01', 'known')];
 
-function load(browser, { sent = [], used = 0, limit = 30, direct = true, permission = true, anki = {} } = {}) {
-  const calls = { decks: [], anki: [] };
+function load(browser, { sent = [], used = 0, limit = 30, direct = true, permission = true, anki = {}, files = {} } = {}) {
+  const calls = { decks: [], anki: [], files: [] };
   const local = new Map([['ankiDirect', direct]]);
   const sandbox = {
-    Promise, Date, Map, Set, Number, String, Object, Uint8Array, TextEncoder, crypto, AbortSignal, btoa, console,
+    Promise, Date, Map, Set, Number, String, Object, Uint8Array, TextEncoder, crypto, AbortSignal, btoa, console, setInterval: () => 0, clearInterval() {},
     TsukeruI18n: { ready: async () => {}, language: () => 'zh-TW' },
     handleWordsMessage: async (message) => (message.action === 'wordsList' ? { records: RECORDS } : { success: true, record: { id: '傘\u0000かさ' } }),
     fetchAnkiAllowance: async () => ({ used, limit, maxWords: 500, sent }),
-    buildAnkiDeck: async (body) => { calls.decks.push(plain(body)); return { bytes: new Uint8Array([1, 2]), cards: body.words.length }; },
+    buildAnkiDeck: async (body) => { calls.decks.push(plain(body)); return { id: `deck${calls.decks.length}`, cards: body.words.length }; },
+    fetchAnkiDeck: async (id) => {
+      calls.files.push(id);
+      if (files.error) throw Object.assign(new Error('deck'), { code: files.error });
+      return new Uint8Array([1, 2]);
+    },
     fetch: async (url, options) => {
       const { action, params } = JSON.parse(options.body);
       assert.equal(url, 'http://127.0.0.1:8765');
@@ -38,7 +43,7 @@ function load(browser, { sent = [], used = 0, limit = 30, direct = true, permiss
     .replace(/^import[\s\S]*?;\s*$/gm, '').replace(/^export\s+/gm, '');
   vm.runInNewContext(`${source}\nglobalThis.api = { handleAnkiMessage, sendAddedWords };`, sandbox);
   const ask = (action, extra = {}, sender = { id: 'self' }) => sandbox.api.handleAnkiMessage({ action, ...extra }, sender).then(plain);
-  return { ask, calls, anki, local };
+  return { ask, calls, anki, files, local };
 }
 
 for (const browser of ['chrome', 'firefox']) {
@@ -71,6 +76,41 @@ for (const browser of ['chrome', 'firefox']) {
     assert.match(sentWord.image, /^ezf_i_[0-9a-f]{20}\.jpg$/);
     assert.ok(!JSON.stringify(calls.decks[0]).includes('AAAA'));
     assert.deepEqual(calls.anki[1], ['storeMediaFile', { filename: sentWord.image, data: 'AAAA' }]);
+  });
+
+  test(`${browser} a counted deck waits until it is saved: closing the popup loses no cards`, async () => {
+    const { ask, calls } = load(browser, { direct: false });
+    const built = await ask('ankiFile');
+    assert.equal(built.cards, 3);
+    // The popup closed before it could save: the deck is offered again, and nothing new is counted.
+    assert.equal((await ask('ankiStatus')).waiting, 3);
+    const again = await ask('ankiFile');
+    assert.deepEqual([again.id, again.base64, calls.decks.length], [built.id, built.base64, 1]);
+    await ask('ankiSaved', { id: built.id });
+    assert.equal((await ask('ankiStatus')).waiting, 0);
+  });
+
+  test(`${browser} a deck whose file did not arrive is fetched later, and forgotten once EZFurigana no longer has it`, async () => {
+    const { ask, calls, files } = load(browser, { direct: false, files: { error: 'anki_unavailable' } });
+    assert.equal((await ask('ankiFile')).error, 'anki_unavailable');
+    assert.equal((await ask('ankiStatus')).waiting, 3);
+    files.error = '';
+    assert.equal((await ask('ankiFile')).cards, 3);
+    assert.equal(calls.decks.length, 1);
+
+    const gone = load(browser, { direct: false, files: { error: 'anki_unavailable' } });
+    await gone.ask('ankiFile');
+    gone.files.error = 'not_found';
+    await gone.ask('ankiFile');
+    assert.equal((await gone.ask('ankiStatus')).waiting, 0);
+  });
+
+  test(`${browser} one word Anki did not take goes with the next send, uncounted`, async () => {
+    const { ask, calls, anki } = load(browser, { anki: { importPackage: false } });
+    assert.equal((await ask('ankiAdd', { word: '傘', reading: 'かさ' }, { id: 'self', tab: { id: 1 } })).error, 'anki_failed');
+    anki.importPackage = true;
+    assert.deepEqual(await ask('ankiSend'), { success: true, cards: 1, left: 0 });
+    assert.equal(calls.decks.length, 1);
   });
 
   test(`${browser} the dictionary popup has one button beside the switch: Add to Anki only with Anki desktop on`, async () => {

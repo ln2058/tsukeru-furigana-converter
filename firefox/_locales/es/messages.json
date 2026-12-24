@@ -1535,6 +1535,12 @@
   "anki_new_cards": {
     "message": "$1 tarjetas nuevas"
   },
+  "anki_waiting": {
+    "message": "Tarjetas listas: $1"
+  },
+  "anki_waiting_note": {
+    "message": "Ya están contadas, así que guardarlas o enviarlas no gasta más tarjetas."
+  },
   "anki_problem_closed": {
     "message": "Anki no respondió. Abre Anki y comprueba que el complemento AnkiConnect esté instalado."
   },
@@ -1639,6 +1645,9 @@
   },
   "plus_trial_used": {
     "message": "Esta cuenta ya ha usado su prueba gratis."
+  },
+  "plus_trial_used_elsewhere": {
+    "message": "La prueba gratuita ya se usó con otra cuenta."
   },
   "plus_trial_failed": {
     "message": "La prueba no empezó. Inténtalo de nuevo en un momento."

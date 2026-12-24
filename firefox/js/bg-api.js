@@ -644,7 +644,7 @@ export async function getSupporterPlan(now = Date.now(), { fresh = false } = {})
 
 /**
  * Start the connected account's 7-day Tsukeru Plus trial.
- * Throws with `code` account_required, plus_trial_unavailable, rate_limited or trial_unavailable.
+ * Throws with `code` account_required, plus_trial_unavailable, plus_trial_used_elsewhere (another account had it), rate_limited or trial_unavailable.
  */
 export async function startPlusTrial(now = Date.now()) {
   const headers = await supporterHeaders(now);
@@ -664,7 +664,7 @@ export async function startPlusTrial(now = Date.now()) {
     throw fail('account_required');
   }
   if (!response.ok || body?.ok !== true) {
-    throw fail(['plus_trial_unavailable', 'rate_limited'].includes(body?.error) ? body.error : 'trial_unavailable');
+    throw fail(['plus_trial_unavailable', 'plus_trial_used_elsewhere', 'rate_limited'].includes(body?.error) ? body.error : 'trial_unavailable');
   }
   // Read the new plan the usual way, so every page and the popup follow it.
   _supporterPlanCache = null;
@@ -1713,7 +1713,15 @@ export async function fetchAnkiAllowance() {
   };
 }
 
-/** Build a deck on EZFurigana and fetch it: `{ bytes, cards }`. */
+/** A built deck's file, while EZFurigana keeps it (an hour); `code` not_found afterwards. */
+export async function fetchAnkiDeck(id) {
+  if (!ANKI_EXPORT_ID_RE.test(String(id))) throw Object.assign(new Error('Anki export failed'), { code: 'not_found' });
+  const deck = await ankiFetch(`export/${id}`);
+  const blob = await readBoundedResponseBlob(deck, { maxBytes: MAX_ANKI_DECK_BYTES, allowedMimeTypes: ['application/octet-stream'] });
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+/** Build a deck on EZFurigana, which counts its cards: `{ id, cards }`, for fetchAnkiDeck. */
 export async function buildAnkiDeck(body, onProgress = () => {}) {
   const response = await ankiFetch('export', {
     method: 'POST',
@@ -1741,9 +1749,7 @@ export async function buildAnkiDeck(body, onProgress = () => {}) {
     if (ended) break;
   }
   if (!done || !ANKI_EXPORT_ID_RE.test(String(done.id))) throw Object.assign(new Error('Anki export failed'), { code: 'export_failed' });
-  const deck = await ankiFetch(`export/${done.id}`);
-  const blob = await readBoundedResponseBlob(deck, { maxBytes: MAX_ANKI_DECK_BYTES, allowedMimeTypes: ['application/octet-stream'] });
-  return { bytes: new Uint8Array(await blob.arrayBuffer()), cards: Number(done.cards) || 0 };
+  return { id: String(done.id), cards: Number(done.cards) || 0 };
 }
 
 // ── Supporter view figures ───────────────────────────────────────────────────

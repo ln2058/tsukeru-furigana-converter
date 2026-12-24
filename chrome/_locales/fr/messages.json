@@ -1535,6 +1535,12 @@
   "anki_new_cards": {
     "message": "$1 nouvelles cartes"
   },
+  "anki_waiting": {
+    "message": "Cartes prêtes : $1"
+  },
+  "anki_waiting_note": {
+    "message": "Elles sont déjà comptées : les enregistrer ou les envoyer n'en utilise pas d'autres."
+  },
   "anki_problem_closed": {
     "message": "Anki n'a pas répondu. Ouvrez Anki et vérifiez que le module AnkiConnect est installé."
   },
@@ -1639,6 +1645,9 @@
   },
   "plus_trial_used": {
     "message": "Ce compte a déjà utilisé son essai gratuit."
+  },
+  "plus_trial_used_elsewhere": {
+    "message": "L'essai gratuit a déjà été utilisé avec un autre compte."
   },
   "plus_trial_failed": {
     "message": "L'essai n'a pas commencé. Réessayez dans un instant."

@@ -50,7 +50,7 @@ import {
   getSupporterPerks, sentenceAudioAvailable, getPlusPerks, startPlusTrial,
 } from './js/bg-api.js';
 import { admitPage, notePageChars, pageAllowance, startPageGrace } from './js/bg-plan.js';
-import { handleAnkiMessage, isAnkiAction, sendAddedWords } from './js/bg-anki.js';
+import { ankiBusy, handleAnkiMessage, isAnkiAction, sendAddedWords } from './js/bg-anki.js';
 import {
   MAX_TICK_MS, allowanceOpen, finishCaptionSignIn, getCaptionAllowance, noteCaptionPlayback, openCaptionSignIn,
 } from './js/bg-captions.js';
@@ -247,7 +247,7 @@ function noteBusy() {
 
 function applyUpdateWhenIdle() {
   if (!updateWaiting) return;
-  if (Date.now() - lastBusyAt >= UPDATE_IDLE_MS) chrome.runtime.reload();
+  if (!ankiBusy() && Date.now() - lastBusyAt >= UPDATE_IDLE_MS) chrome.runtime.reload();
   else setTimeout(applyUpdateWhenIdle, UPDATE_IDLE_MS);
 }
 

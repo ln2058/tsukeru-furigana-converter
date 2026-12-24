@@ -350,3 +350,26 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.equal(store.records['天気\u0000てんき'].priorityAt, undefined);
   });
 }
+
+for (const browser of ['chrome', 'firefox']) {
+  test(`${browser} which words are new follows the reader's marks, then their level and estimate`, () => {
+    const sandbox = {};
+    for (const file of ['vocab-model.js', 'word-rules.js']) {
+      vm.runInNewContext(readFileSync(new URL(`../${browser}/js/${file}`, import.meta.url), 'utf8'), sandbox);
+    }
+    const { TsukeruWords: Words, TsukeruVocab: Vocab } = sandbox;
+    const n2 = { ready: true, ability: Vocab.levelAbility('n2'), level: 'n2' };
+    const standing = (surface, jlpt, band, state = null, estimate = n2) => Words.wordStanding({ surface, jlpt, band }, state, estimate);
+    assert.equal(standing('思う', '5', '0'), 'known');
+    assert.equal(standing('数える', '4', '9'), 'known', 'two levels below N2');
+    assert.equal(standing('はい', '5', '0'), 'known');
+    for (const kana of ['よー', 'へえ', 'ちゃ']) assert.equal(standing(kana, '', ''), 'known', `${kana} is no word to learn`);
+    assert.equal(standing('なつ美', '', ''), '', 'a name says nothing about vocabulary');
+    assert.equal(standing('形而上学', '', '20'), 'new');
+    // Their own marks win, and an ignored word is never offered.
+    assert.deepEqual(['known', 'learning', 'ignored'].map((state) => standing('形而上学', '', '20', state)), ['known', 'learning', '']);
+    assert.equal(standing('思う', '5', '0', 'learning'), 'learning');
+    // Without a level or enough evidence only their marks count, as before.
+    assert.equal(standing('思う', '5', '0', null, { ready: false, ability: 8, level: null }), 'new');
+  });
+}

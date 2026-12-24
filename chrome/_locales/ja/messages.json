@@ -1552,6 +1552,12 @@
   "anki_new_cards": {
     "message": "新しいカード$1枚"
   },
+  "anki_waiting": {
+    "message": "$1枚のカードの準備ができています"
+  },
+  "anki_waiting_note": {
+    "message": "すでに枚数に数えられているので、保存や送信をしても追加で減りません。"
+  },
   "anki_problem_closed": {
     "message": "Ankiから応答がありません。Ankiを開き、AnkiConnectアドオンが入っているか確認してください。"
   },
@@ -1656,6 +1662,9 @@
   },
   "plus_trial_used": {
     "message": "このアカウントでは、無料お試しをすでに利用しています。"
+  },
+  "plus_trial_used_elsewhere": {
+    "message": "無料トライアルは別のアカウントで利用済みです。"
   },
   "plus_trial_failed": {
     "message": "お試しを開始できませんでした。少し待ってからもう一度お試しください。"

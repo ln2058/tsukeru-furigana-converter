@@ -168,7 +168,9 @@ async function startTrial(button) {
   }
   showNotice(answer?.error === 'plus_trial_unavailable'
     ? t('plus_trial_used', undefined, 'This account has already had its free trial.')
-    : t('plus_trial_failed', undefined, "The trial didn't start. Please try again in a moment."), 'error');
+    : answer?.error === 'plus_trial_used_elsewhere'
+      ? t('plus_trial_used_elsewhere', undefined, 'The free trial has already been used with another account.')
+      : t('plus_trial_failed', undefined, "The trial didn't start. Please try again in a moment."), 'error');
 }
 
 /** Fill the popup's plan view for Plus. The caller shows the old Supporter view while Plus is not on sale. */

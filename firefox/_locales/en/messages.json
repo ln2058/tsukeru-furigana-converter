@@ -1552,6 +1552,12 @@
   "anki_new_cards": {
     "message": "$1 new cards"
   },
+  "anki_waiting": {
+    "message": "$1 cards are ready"
+  },
+  "anki_waiting_note": {
+    "message": "They are already counted, so saving or sending them uses no more cards."
+  },
   "anki_problem_closed": {
     "message": "Anki did not answer. Open Anki, and check that the AnkiConnect add-on is installed."
   },
@@ -1656,6 +1662,9 @@
   },
   "plus_trial_used": {
     "message": "This account has already had its free trial."
+  },
+  "plus_trial_used_elsewhere": {
+    "message": "The free trial has already been used with another account."
   },
   "plus_trial_failed": {
     "message": "The trial didn't start. Please try again in a moment."

@@ -1535,6 +1535,12 @@
   "anki_new_cards": {
     "message": "$1 thẻ mới"
   },
+  "anki_waiting": {
+    "message": "$1 thẻ đã sẵn sàng"
+  },
+  "anki_waiting_note": {
+    "message": "Các thẻ này đã được tính, nên lưu hoặc gửi không tốn thêm thẻ."
+  },
   "anki_problem_closed": {
     "message": "Anki không phản hồi. Hãy mở Anki và kiểm tra tiện ích AnkiConnect đã được cài đặt."
   },
@@ -1639,6 +1645,9 @@
   },
   "plus_trial_used": {
     "message": "Tài khoản này đã dùng thử miễn phí rồi."
+  },
+  "plus_trial_used_elsewhere": {
+    "message": "Bản dùng thử miễn phí đã được sử dụng với một tài khoản khác."
   },
   "plus_trial_failed": {
     "message": "Chưa bắt đầu dùng thử được. Hãy thử lại sau giây lát."

@@ -105,6 +105,25 @@ Security Notes:
     return identityForPair(info.dictForm || info.word || info.surface, info.lookupReading || info.reading);
   }
 
+  /**
+   * What an unsorted word is to this reader: their own mark first, then the
+   * chosen level and the vocabulary estimate (`vocabGet`). 'known', 'learning'
+   * or 'new'; '' when nothing says (an ignored word, or one without a level or
+   * frequency, mostly names). Kana words outside the JLPT lists are
+   * interjections and basic forms, so they are never new.
+   */
+  function wordStanding({ surface = '', jlpt = '', band = '' }, state = null, estimate = null) {
+    if (state === 'known' || state === 'learning') return state;
+    if (state === 'ignored') return '';
+    const kana = !KANJI_RE.test(surface);
+    if (kana && !levelOf(jlpt)) return 'known';
+    const Vocab = root.TsukeruVocab;
+    if (!Vocab || !estimate?.ready || !Number.isFinite(estimate.ability)) return 'new';
+    const chance = Vocab.wordChance({ band, jlpt, kana }, estimate.ability, estimate.level || null);
+    if (chance === null) return '';
+    return chance >= Vocab.PROBABLY_KNOWN ? 'known' : 'new';
+  }
+
   function levelOf(value) {
     const level = Number.parseInt(value, 10);
     return level >= 1 && level <= 5 ? level : 0;
@@ -884,5 +903,6 @@ Security Notes:
     setWordState,
     statesOf,
     summarize,
+    wordStanding,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

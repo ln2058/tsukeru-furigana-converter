@@ -7,6 +7,7 @@ Inputs:
 - A subtitle file the reader chooses (SRT, VTT, ASS/SSA or TTML), read in this page.
 - `youtube-second` messages from page-captions: the second language's track, asked for by the reader.
 - Clicks, drags and key presses on Tsukeru's own controls.
+- The reader's level and vocabulary estimate (`vocabGet`), and their My Words states: which words are new to them.
 - `captionLinesPanel` in local storage: where the reader left the Lines panel; `captionSecondLanguage`: the second language they chose, and whether its line stays clear.
 
 Outputs:
@@ -182,8 +183,22 @@ function seekToCue(cue) {
   followTranscript(true);
 }
 
-/** The words of a processed line that are not yet known, by My Words identity. */
-function newWordsInLine(cue) {
+// The reader's chosen level and vocabulary estimate, for which words are new to them.
+let readerEstimate = null;
+
+async function loadReaderEstimate() {
+  const answer = await askBackground({ action: 'vocabGet' });
+  if (answer?.success) readerEstimate = { ready: answer.ready === true, ability: Number(answer.ability), level: answer.level || null };
+  return readerEstimate;
+}
+
+/** What a page word is to this reader (word-rules' wordStanding). */
+function standingOf(identity, info) {
+  return wordRules().wordStanding(info, wordStates.get(identity.id), readerEstimate);
+}
+
+/** The words of a processed line the reader does not know, by My Words identity: `standing` is 'new' or 'learning'. */
+function unknownWordsInLine(cue) {
   const fresh = new Map();
   for (const piece of cue.pieces) {
     const html = captionPieceHtml(piece);
@@ -193,26 +208,28 @@ function newWordsInLine(cue) {
     for (const element of getAnalysisWordElements(box)) {
       if (element.getAttribute?.('data-tsukeru-continued') === '1') continue;
       const identity = wordIdentityOf(element);
-      const state = identity?.id ? wordStates.get(identity.id) : 'known';
-      if (identity?.id && state !== 'known' && state !== 'ignored') {
-        const info = getAnalysisWordData(element);
-        fresh.set(identity.id, { ...identity, level: info.jlpt || '', band: info.band || '' });
+      if (!identity?.id) continue;
+      const info = getAnalysisWordData(element);
+      const standing = standingOf(identity, info);
+      if (standing === 'new' || standing === 'learning') {
+        fresh.set(identity.id, { ...identity, level: info.jlpt || '', band: info.band || '', standing });
       }
     }
   }
   return [...fresh.values()];
 }
 
-/** The one word a line has that is new, when everything else in it is known. */
-function singleNewWord(words, knownCount) {
-  return Array.isArray(words) && words.length === 1 && knownCount > 0 ? words[0] : null;
+/** The one word a line has that is new, when everything else in it is known; a word being learned is not new. */
+function singleNewWord(words, enoughKnown) {
+  return Array.isArray(words) && words.length === 1 && words[0].standing === 'new' && enoughKnown ? words[0] : null;
 }
 
-/** Whether the reader marks enough words Known for "one new word" to mean anything. */
-function knownWordCount() {
+/** Whether enough is known of the reader's vocabulary for "one new word" to mean anything: their level, or 50 words marked Known. */
+function knowsReaderWords() {
+  if (readerEstimate?.ready) return true;
   let count = 0;
   for (const state of wordStates.values()) if (state === 'known' && (count += 1) >= 50) break;
-  return count >= 50 ? count : 0;
+  return count >= 50;
 }
 
 /** Pause after a line, or repeat it: checked as the video plays. */
@@ -371,7 +388,7 @@ function fillTranscriptLine(node, cue) {
 /** Fill lines whose furigana arrived, and mark the ones with just one new word. */
 function refreshTranscriptLines() {
   if (!captionTranscript) return;
-  const known = knownWordCount();
+  const known = knowsReaderWords();
   for (const row of captionTranscript.list.children) {
     const cue = captionTranscript.cues[Number(row.dataset.index)];
     const text = row.querySelector('.tsukeru-transcript-line-text');
@@ -379,7 +396,7 @@ function refreshTranscriptLines() {
     if (text.dataset.ready !== 'true') fillTranscriptLine(text, cue);
     if (!known || row.dataset.checked === 'true' || text.dataset.ready !== 'true') continue;
     row.dataset.checked = 'true';
-    const word = singleNewWord(newWordsInLine(cue), known);
+    const word = singleNewWord(unknownWordsInLine(cue), known);
     if (!word) continue;
     row.dataset.oneNew = 'true';
     const badge = captionText('span', 'tsukeru-transcript-line-new', t('caption_line_one_new', [word.word], `1 new: ${word.word}`));
@@ -387,6 +404,18 @@ function refreshTranscriptLines() {
   }
   // Furigana makes lines taller: keep the current one in place.
   placeTranscriptLine();
+}
+
+/** Mark the open panel's lines again: the reader's level or estimate has arrived or changed. */
+async function remarkTranscriptLines() {
+  await loadReaderEstimate();
+  if (!captionTranscript) return;
+  for (const row of captionTranscript.list.children) {
+    delete row.dataset.checked;
+    delete row.dataset.oneNew;
+    row.querySelector('.tsukeru-transcript-line-new')?.remove();
+  }
+  refreshTranscriptLines();
 }
 
 function closeTranscript() {
@@ -468,6 +497,7 @@ function showCaptionTranscript() {
   updateTranscriptShift();
   refreshTranscriptLines();
   followTranscript(true);
+  void remarkTranscriptLines();
   processWholeCaptionTrack();
 }
 
@@ -852,9 +882,8 @@ function showSecondLine(time) {
 function videoStudyWords() {
   const words = new Map();
   for (const cue of captionCueTrack?.cues || []) {
-    const fresh = newWordsInLine(cue);
-    for (const identity of fresh || []) {
-      if (!words.has(identity.id)) {
+    for (const identity of unknownWordsInLine(cue) || []) {
+      if (identity.standing === 'new' && !words.has(identity.id)) {
         words.set(identity.id, { word: identity.word, reading: identity.reading, level: identity.level, band: identity.band, sentence: cueSentenceText(cue) });
       }
     }

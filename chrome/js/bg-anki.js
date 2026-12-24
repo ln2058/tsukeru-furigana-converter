@@ -8,7 +8,8 @@ Inputs:
 - AnkiConnect's answers from http://127.0.0.1:8765.
 
 Outputs:
-- `ankiStatus()`: `{ connected, direct, newCards, used, limit }`; `sendToAnki()` and `ankiFile()`: `{ cards }` and `{ cards, base64, name }`.
+- `ankiStatus()`: `{ connected, direct, newCards, used, limit, waiting, building }` (`waiting`: finished cards not saved yet); `sendToAnki()` and `ankiFile()`: `{ cards }` and `{ id, cards, base64, name }`. The popup answers a saved file with `ankiSaved`.
+- `ankiBusy()`: whether a deck is being built or sent.
 - `ankiProgress` messages to the popup while a deck is built.
 
 Side Effects:
@@ -18,7 +19,8 @@ Side Effects:
 
 Failure Modes:
 - Errors carry a `code`: account_required, card_limit (with `allowance`), nothing_new, anki_closed, anki_denied, anki_failed, rate_limited, export_failed, anki_unavailable.
-- When Anki does not take a finished deck, the deck is kept in memory for ten minutes, so trying again or saving the file uses no more cards.
+- A finished deck is counted, so it is kept on this device (IndexedDB, at most a week) until Anki took it or the popup saved it. Closing the popup, or the browser, does not lose it, and sending or saving it later uses no more cards.
+- Without IndexedDB (some private windows) decks are kept in memory only.
 - One deck is built at a time.
 
 Security Notes:
@@ -26,7 +28,7 @@ Security Notes:
 - Pictures go to Anki on this computer only; EZFurigana gets just their file names.
 - Words, sentences and pictures are never logged.
 */
-import { buildAnkiDeck, fetchAnkiAllowance } from './bg-api.js';
+import { buildAnkiDeck, fetchAnkiAllowance, fetchAnkiDeck } from './bg-api.js';
 import { handleWordsMessage } from './bg-words.js';
 import './i18n.js';
 
@@ -36,14 +38,14 @@ const ANKI_DIRECT_KEY = 'ankiDirect';
 const DECK_FILE = '_ezfurigana_tsukeru.apkg';
 const ANKI_TIMEOUT_MS = 4000;
 const ANKI_IMPORT_TIMEOUT_MS = 120000;
-const KEPT_DECK_MS = 10 * 60 * 1000;
+const KEPT_DECK_MS = 7 * 24 * 60 * 60 * 1000;
+const KEEP_AWAKE_MS = 20 * 1000;
 export const MAX_PICTURE_CHARS = 600000;
 const PICTURE_RE = /^[A-Za-z0-9+/]+={0,2}$/;
 // The website's language tags, which name the cards' meanings.
 const CARD_LOCALES = { 'zh-CN': 'zh', 'zh-TW': 'zh-Hant' };
 
 let building = null;
-let keptDeck = null;
 
 const fail = (code, extra) => Object.assign(new Error('Anki export failed'), { code, ...extra });
 
@@ -143,6 +145,79 @@ async function importDeck(deck) {
   }
 }
 
+// ── Finished decks not delivered yet ─────────────────────────────────────────
+
+const DECK_STORE = 'decks';
+const memoryDecks = new Map();
+let deckDatabase = null;
+
+function openDecks() {
+  deckDatabase ||= new Promise((resolve, reject) => {
+    const request = indexedDB.open('tsukeru-anki', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(DECK_STORE, { keyPath: 'id' });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  }).catch((error) => { deckDatabase = null; throw error; });
+  return deckDatabase;
+}
+
+/** One request on the deck store; the memory map stands in when IndexedDB is not available. */
+async function deckStore(mode, run, fallback) {
+  try {
+    const database = await openDecks();
+    return await new Promise((resolve, reject) => {
+      const transaction = database.transaction(DECK_STORE, mode);
+      const request = run(transaction.objectStore(DECK_STORE));
+      transaction.oncomplete = () => resolve(request.result);
+      transaction.onerror = transaction.onabort = () => reject(transaction.error);
+    });
+  } catch (_) {
+    return fallback();
+  }
+}
+
+/** Keep a deck until it is delivered: `{ id, cards, left, at, pictures, bytes }`; `bytes` is null until its file is here. */
+function keepDeck(deck) {
+  return deckStore('readwrite', (store) => store.put(deck), () => { memoryDecks.set(deck.id, deck); });
+}
+
+async function dropDeck(id) {
+  memoryDecks.delete(id);
+  await deckStore('readwrite', (store) => store.delete(id), () => {});
+}
+
+/** The decks still to deliver, oldest first. */
+async function keptDecks() {
+  const stored = await deckStore('readonly', (store) => store.getAll(), () => []);
+  const decks = [...(Array.isArray(stored) ? stored : []), ...memoryDecks.values()].sort((a, b) => a.at - b.at);
+  const old = decks.filter((deck) => Date.now() - deck.at >= KEPT_DECK_MS);
+  await Promise.all(old.map((deck) => dropDeck(deck.id)));
+  return decks.filter((deck) => !old.includes(deck));
+}
+
+/** The deck with its file, fetched when it is not here yet; null when EZFurigana no longer has it. */
+async function withFile(deck) {
+  if (deck.bytes) return deck;
+  try {
+    const ready = { ...deck, bytes: await fetchAnkiDeck(deck.id) };
+    await keepDeck(ready);
+    return ready;
+  } catch (error) {
+    if (error?.code !== 'not_found') throw error;
+    await dropDeck(deck.id);
+    return null;
+  }
+}
+
+/** The oldest deck still to deliver, with its file, or null. */
+async function takeKeptDeck() {
+  for (const deck of await keptDecks()) {
+    const ready = await withFile(deck);
+    if (ready) return ready;
+  }
+  return null;
+}
+
 // ── Decks ────────────────────────────────────────────────────────────────────
 
 async function wordRecords() {
@@ -178,54 +253,76 @@ async function makeDeck({ ids = null, pictures = new Map(), progress = false }) 
     sentence_audio: false,
     locale: CARD_LOCALES[language] || language,
   }, progress ? tellProgress : undefined);
-  return { ...built, pictures: files, left: wanted.length - chosen.length, at: Date.now() };
+  // The cards are counted from here on, so the deck is kept before anything else can go wrong.
+  const deck = { id: built.id, cards: built.cards, pictures: files, left: wanted.length - chosen.length, at: Date.now(), bytes: null };
+  await keepDeck(deck);
+  const ready = await withFile(deck);
+  if (!ready) throw fail('export_failed');
+  return ready;
 }
 
 function oneAtATime(work) {
   if (building) throw fail('rate_limited');
-  building = work().finally(() => { building = null; });
+  // With the popup closed nothing else keeps the background awake; any browser call does.
+  const awake = setInterval(() => { Promise.resolve(chrome.runtime.getPlatformInfo?.()).catch(() => {}); }, KEEP_AWAKE_MS);
+  building = work().finally(() => {
+    clearInterval(awake);
+    building = null;
+  });
   return building;
 }
 
-function takeKeptDeck() {
-  return keptDeck && Date.now() - keptDeck.at < KEPT_DECK_MS ? keptDeck : null;
+/** Whether a deck is being built or sent: an update must wait. */
+export function ankiBusy() {
+  return Boolean(building);
+}
+
+/** Hand a deck to Anki, then forget it. */
+async function deliver(deck) {
+  await importDeck(deck);
+  await dropDeck(deck.id);
 }
 
 /** For My Words: whether an account is connected, how many cards are new, and what is left this month. */
 export async function ankiStatus() {
   const direct = await directOn();
+  const waiting = (await keptDecks()).reduce((sum, deck) => sum + deck.cards, 0);
+  const here = { direct, waiting, building: ankiBusy() };
   try {
     const [records, allowance] = await Promise.all([wordRecords(), fetchAnkiAllowance()]);
     return {
-      connected: true, direct,
+      connected: true, ...here,
       newCards: newRecords(records, allowance.sent).length,
       used: allowance.used, limit: allowance.limit,
-      waiting: takeKeptDeck()?.cards || 0,
     };
   } catch (error) {
-    return { connected: error?.code !== 'account_required', direct, newCards: null, used: null, limit: null, waiting: 0 };
+    return { connected: error?.code !== 'account_required', ...here, newCards: null, used: null, limit: null };
   }
 }
 
-/** Send the new cards to Anki on this computer. */
+/** Send the decks still waiting to Anki on this computer, or else the new cards. */
 export function sendToAnki() {
   return oneAtATime(async () => {
     // Check Anki before any card is counted.
     await anki('version');
-    const deck = takeKeptDeck() || await makeDeck({ progress: true });
-    keptDeck = deck;
-    await importDeck(deck);
-    keptDeck = null;
+    let cards = 0;
+    for (let deck = await takeKeptDeck(); deck; deck = await takeKeptDeck()) {
+      await deliver(deck);
+      cards += deck.cards;
+    }
+    if (cards) return { cards, left: 0 };
+    const deck = await makeDeck({ progress: true });
+    await deliver(deck);
     return { cards: deck.cards, left: deck.left };
   });
 }
 
-/** The new cards as an .apkg file, for the popup to save. */
+/** A deck still waiting, or else the new cards, as an .apkg file for the popup to save; kept until it answers `ankiSaved`. */
 export function ankiFile() {
   return oneAtATime(async () => {
-    const deck = takeKeptDeck() || await makeDeck({ progress: true });
-    keptDeck = null;
+    const deck = await takeKeptDeck() || await makeDeck({ progress: true });
     return {
+      id: deck.id,
       cards: deck.cards, left: deck.left, base64: bytesToBase64(deck.bytes),
       name: `tsukeru-${new Date().toISOString().slice(0, 10)}.apkg`,
     };
@@ -248,7 +345,7 @@ export async function addToAnki(message) {
   return oneAtATime(async () => {
     await anki('version');
     const deck = await makeDeck({ ids: [saved.record.id], pictures: picture ? new Map([[saved.record.id, picture]]) : new Map() });
-    await importDeck(deck);
+    await deliver(deck);
     return { sent: true, connected: true, newCards: null };
   });
 }
@@ -262,12 +359,12 @@ export async function sendAddedWords(ids) {
   return oneAtATime(async () => {
     await anki('version');
     const deck = await makeDeck({ ids });
-    await importDeck(deck);
+    await deliver(deck);
     return deck.cards;
   });
 }
 
-const ANKI_ACTIONS = new Set(['ankiStatus', 'ankiSend', 'ankiFile', 'ankiDirect', 'ankiAdd']);
+const ANKI_ACTIONS = new Set(['ankiStatus', 'ankiSend', 'ankiFile', 'ankiSaved', 'ankiDirect', 'ankiAdd']);
 
 export function isAnkiAction(action) {
   return ANKI_ACTIONS.has(action);
@@ -281,6 +378,9 @@ export async function handleAnkiMessage(message, sender) {
       case 'ankiStatus': return { success: true, ...await ankiStatus() };
       case 'ankiSend': return { success: true, ...await sendToAnki() };
       case 'ankiFile': return { success: true, ...await ankiFile() };
+      case 'ankiSaved':
+        await dropDeck(String(message.id || ''));
+        return { success: true };
       case 'ankiDirect': return { success: true, ...await setAnkiDirect(message.on === true) };
       case 'ankiAdd': return { success: true, ...await addToAnki(message) };
       default: return { success: false, error: 'not_allowed' };

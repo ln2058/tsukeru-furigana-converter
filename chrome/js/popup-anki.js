@@ -3,7 +3,7 @@ Module: popup-anki
 Purpose: "Send to Anki" at the top of My Words: how many cards are new, sending them to Anki on this computer or saving them as a file, and turning Anki desktop on.
 
 Inputs:
-- The background's Anki answers (`ankiStatus`, `ankiSend`, `ankiFile`, `ankiDirect`) and `ankiProgress` messages.
+- The background's Anki answers (`ankiStatus`, `ankiSend`, `ankiFile`, `ankiSaved`, `ankiDirect`) and `ankiProgress` messages.
 - Clicks on the card's buttons; `ankiSignInClosed` in local storage.
 
 Outputs:
@@ -14,7 +14,7 @@ Side Effects:
 - Remembers that the sign-in offer was closed. The card comes back once the reader is signed in.
 
 Failure Modes:
-- Every refusal has its own sentence and leaves the cards new; a deck Anki did not take can be saved as a file without using more cards.
+- Every refusal has its own sentence and leaves the cards new; a deck Anki did not take, or one finished after the popup closed, waits here and can be sent or saved without using more cards.
 
 Security Notes:
 - The permission covers only this computer (127.0.0.1). Text is set as text; the file is made from the background's bytes.
@@ -28,6 +28,8 @@ const SIGN_IN_CLOSED_KEY = 'ankiSignInClosed';
 let status = null;
 let busy = false;
 let signInClosed = false;
+let buildingTimer = 0;
+const BUILDING_POLL_MS = 1500;
 
 const el = (id) => document.getElementById(id);
 
@@ -42,7 +44,8 @@ async function ask(message) {
 /** The card's main line for a status. */
 export function ankiSummary(state) {
   if (!state?.connected) return t('anki_sign_in', undefined, 'Sign in free to send your words to Anki.');
-  if (state.newCards == null) return t('anki_unavailable', undefined, "Anki export isn't available right now.");
+  if (state.newCards == null && !state.waiting) return t('anki_unavailable', undefined, "Anki export isn't available right now.");
+  if (state.waiting) return t('anki_waiting', [String(state.waiting)], `${state.waiting} cards are ready`);
   if (!state.newCards) return t('anki_none_new', undefined, 'No new cards. Words you look up become cards here.');
   return t('anki_new_cards', [String(state.newCards)], `${state.newCards} new cards`);
 }
@@ -60,26 +63,34 @@ export function ankiProblem(error) {
   }
 }
 
+/** This popup is waiting for a deck, or one it did not start is still being built. */
+function working() {
+  return busy || status?.building === true;
+}
+
 function render(note = '') {
   const card = el('ankiCard');
   if (!card) return;
-  const ready = status?.connected === true && status.newCards > 0;
+  const ready = status?.connected === true && (status.waiting > 0 || status.newCards > 0);
   el('ankiCardTitle').textContent = ankiSummary(status);
   const left = status?.limit ? t('anki_left', [String(Math.max(0, status.limit - status.used)), String(status.limit)], `${Math.max(0, status.limit - status.used)} of ${status.limit} left this month`) : '';
-  el('ankiCardText').textContent = note || (status?.connected ? left : '');
+  const about = status?.building
+    ? t('anki_building', undefined, 'Building your cards…')
+    : status?.waiting ? t('anki_waiting_note', undefined, 'They are already counted, so saving or sending them uses no more cards.') : left;
+  el('ankiCardText').textContent = note || (status?.connected ? about : '');
   const send = el('ankiCardSend');
-  send.hidden = busy || (status?.connected === true && !ready);
+  send.hidden = working() || (status?.connected === true && !ready);
   send.textContent = !status?.connected
     ? t('supporter_sign_in', undefined, 'Sign in')
     : status.direct ? t('anki_send', undefined, 'Send to Anki') : t('anki_save_file', undefined, 'Save Anki file');
-  el('ankiCardFile').hidden = busy || !ready || !status.direct;
+  el('ankiCardFile').hidden = working() || !ready || !status.direct;
   const direct = el('ankiCardDirect');
-  direct.hidden = busy || !status?.connected;
+  direct.hidden = working() || !status?.connected;
   direct.textContent = status?.direct
     ? t('anki_direct_off', undefined, 'Stop sending to Anki desktop')
     : t('anki_direct_on', undefined, 'Send straight to Anki desktop');
-  el('ankiCardClose').hidden = busy || status?.connected === true;
-  card.setAttribute('aria-busy', String(busy));
+  el('ankiCardClose').hidden = working() || status?.connected === true;
+  card.setAttribute('aria-busy', String(working()));
   card.hidden = signInClosed && status?.connected !== true;
 }
 
@@ -113,7 +124,11 @@ async function run(action) {
   busy = false;
   let note;
   if (answer?.success) {
-    if (action === 'ankiFile') saveFile(answer);
+    if (action === 'ankiFile') {
+      saveFile(answer);
+      // Until this answer the background keeps the deck, for a popup that closed too early.
+      await ask({ action: 'ankiSaved', id: answer.id });
+    }
     note = action === 'ankiFile'
       ? t('anki_file_done', [String(answer.cards)], `Saved ${answer.cards} cards. Open the file to add them to Anki.`)
       : t('anki_sent_count', [String(answer.cards)], `Sent ${answer.cards} cards to Anki.`);
@@ -148,6 +163,9 @@ export async function refreshAnkiCard() {
   signInClosed = stored?.[SIGN_IN_CLOSED_KEY] === true;
   status = await ask({ action: 'ankiStatus' });
   render();
+  // A deck started before the popup was closed: show it as soon as it is ready.
+  clearTimeout(buildingTimer);
+  if (status?.building) buildingTimer = setTimeout(refreshAnkiCard, BUILDING_POLL_MS);
 }
 
 function closeSignIn() {
@@ -168,7 +186,7 @@ export function initAnkiCard() {
   el('ankiCardDirect').addEventListener('click', toggleDirect);
   document.querySelector('.tab-btn[data-tab="words"]')?.addEventListener('click', () => { void refreshAnkiCard(); });
   chrome.runtime.onMessage.addListener((message, sender) => {
-    if (sender.id !== chrome.runtime.id || message?.action !== 'ankiProgress' || !busy) return;
+    if (sender.id !== chrome.runtime.id || message?.action !== 'ankiProgress' || !working()) return;
     el('ankiCardText').textContent = t('anki_progress', [String(message.done), String(message.total)], `${message.done} of ${message.total} cards`);
   });
 }
