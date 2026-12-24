@@ -1182,8 +1182,7 @@ function appendAttachedExamples(tooltip, senses) {
     const english = document.createElement('div');
     english.className = 'tsukeru-example-en';
     english.lang = example.translationLang || 'en';
-    if (example.translationLang && example.translationLang !== 'en') appendDictionaryRubyText(english, example.english);
-    else english.textContent = example.english;
+    appendDictionaryRubyText(english, example.english);
     item.append(japanese);
     if (example.english) item.append(english);
     container.replaceChildren(item);
@@ -1331,11 +1330,10 @@ function renderDefinitionTooltip(tooltip, wordInfo, data) {
   }
 
   tooltip.innerHTML = html;
-  if (normalized.localized) {
-    tooltip.querySelectorAll('.tsukeru-sense-gloss, .tsukeru-sense-explanation').forEach(element => {
-      appendDictionaryRubyText(element, element.textContent);
-    });
-  }
+  // English entries name Japanese words with their readings too: {暇|ひま}.
+  tooltip.querySelectorAll('.tsukeru-sense-gloss, .tsukeru-sense-explanation').forEach(element => {
+    appendDictionaryRubyText(element, element.textContent);
+  });
   appendAttachedExamples(tooltip, senses);
   const moreToggle = tooltip.querySelector('.tsukeru-sense-more-toggle');
   if (moreToggle) {
@@ -2830,7 +2828,7 @@ function appendDictionaryRubyText(element, value) {
   }
   if (start < text.length) parts.push(text.slice(start));
   for (const part of parts) {
-    const match = /^\{([^{}|<>\r\n]+)\|([\u3041-\u3096\u30fc]+)\}$/u.exec(part);
+    const match = /^\{([^{}|<>\r\n]+)\|([\u3041-\u3096\u30a1-\u30fa\u30fc]+)\}$/u.exec(part);
     if (!match) { fragment.append(document.createTextNode(part)); continue; }
     const ruby = document.createElement('ruby');
     ruby.lang = 'ja';

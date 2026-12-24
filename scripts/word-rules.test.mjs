@@ -405,3 +405,15 @@ for (const browser of ['chrome', 'firefox']) {
     assert.equal(Words.captureWord(store, other, T0 + 4 * DAY, { hold: 'noEntry' }).state, 'learning');
   });
 }
+
+for (const browser of ['chrome', 'firefox']) {
+  test(`${browser} a saved meaning keeps the words of a dictionary text, not their readings`, () => {
+    const Words = loadRules(browser);
+    assert.equal(Words.withoutReadings('compared to {暇|ひま} or {珈琲|コーヒー}; {1, 2, 3, ...}'), 'compared to 暇 or 珈琲; {1, 2, 3, ...}');
+    const store = Words.createStore();
+    const word = { word: '余暇', reading: 'よか' };
+    Words.captureWord(store, word, T0);
+    Words.setDefinition(store, word, 'leisure; {暇|ひま}', T0 + 1);
+    assert.equal(store.records['余暇\u0000よか'].definition, 'leisure; 暇');
+  });
+}

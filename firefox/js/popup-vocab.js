@@ -224,11 +224,12 @@ async function lookupDefinition(word, reading = '') {
 
 function definitionFromData(data) {
   const normalized = normalizeDefinitionData(data);
-  return (normalized?.senses || [])
+  const text = (normalized?.senses || [])
     .slice(0, 2)
     .map((sense) => (sense.glosses || []).join('; '))
     .filter(Boolean)
     .join('; ');
+  return wordRules()?.withoutReadings(text) ?? text;
 }
 
 // ── My Words tab ──────────────────────────────────────────────────────────────

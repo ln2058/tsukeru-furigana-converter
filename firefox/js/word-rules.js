@@ -348,8 +348,13 @@ Security Notes:
       });
   }
 
+  /** A dictionary text without the readings in it: {暇|ひま} is 暇. */
+  function withoutReadings(value) {
+    return String(value || '').replace(/\{([^{}|<>\r\n]+)\|[\u3041-\u3096\u30a1-\u30fa\u30fc]+\}/g, '$1');
+  }
+
   function boundedDefinition(value) {
-    const text = String(value || '').replace(/\s+/g, ' ').trim();
+    const text = withoutReadings(value).replace(/\s+/g, ' ').trim();
     const chars = Array.from(text);
     return chars.length > MAX_DEFINITION_LENGTH ? `${chars.slice(0, MAX_DEFINITION_LENGTH - 1).join('')}…` : text;
   }
@@ -925,6 +930,7 @@ Security Notes:
     statesOf,
     summarize,
     wordStanding,
+    withoutReadings,
     lookupHold,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

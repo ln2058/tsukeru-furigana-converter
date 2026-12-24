@@ -42,7 +42,11 @@ function load(browser) {
     console,
     TsukeruI18n: { language: () => 'en', t: (_key, _subs, fallback) => fallback },
     chrome: { runtime: { sendMessage(message) { messages.push(message); } } },
-    document: { createElement: (tag) => new Element(tag) },
+    document: {
+      createElement: (tag) => new Element(tag),
+      createDocumentFragment: () => new Element('fragment'),
+      createTextNode: (value) => Object.assign(new Element('text'), { textContent: value }),
+    },
   };
   vm.createContext(sandbox);
   for (const file of ['ui-messages.js', 'content-tooltip.js']) {
