@@ -278,6 +278,7 @@ for (const browserName of ['chrome', 'firefox']) {
       'data-lookup-reading': 'たべる',
       'data-inflection': 'polite,past',
       'data-freq': 'common',
+      'data-band': '3',
       'data-accent': 'たべる:2',
     }, [ruby('食', 'た'), ruby('べ', 'べ'), new FakeText('ました')]);
     root.appendChild(current);
@@ -295,6 +296,7 @@ for (const browserName of ['chrome', 'firefox']) {
       altReadings: [],
       inflection: ['polite', 'past'],
       freq: 'common',
+      band: '3',
       accent: 'たべる:2',
     });
 

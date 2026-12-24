@@ -9,7 +9,7 @@ Inputs:
 
 Outputs:
 - `globalThis.TsukeruWords`: identity helpers, store mutations, summaries, the toolbar badge count, and sync payloads.
-- Dirty-key sets on the store that tell the caller which records, removals, and metadata to persist (metadata includes the easy words looked up once: at most 300 word ids with the local day).
+- Dirty-key sets on the store that tell the caller which records, removals, and metadata to persist (metadata includes the held words looked up once, easy or unlisted: at most 300 word ids with the local day).
 
 Side Effects:
 - None outside the store object passed in; storage and messaging belong to the callers.
@@ -50,7 +50,7 @@ Security Notes:
   const SESSION_WORDS = 7;
   // "Review first": at most this many Learning words at once, as on EZFurigana.
   const REVIEW_FIRST_MAX = 20;
-  // Easy words looked up once: at most this many ids with that day, in the store's metadata.
+  // Held words (easy or unlisted) looked up once: at most this many ids with that day, in the store's metadata.
   const MAX_EASY_LOOKUPS = 300;
   const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -122,6 +122,24 @@ Security Notes:
     const chance = Vocab.wordChance({ band, jlpt, kana }, estimate.ability, estimate.level || null);
     if (chance === null) return '';
     return chance >= Vocab.PROBABLY_KNOWN ? 'known' : 'new';
+  }
+
+  /**
+   * Why a clicked word that is not in My Words is not added at once, or ''.
+   * A click mostly means the reader did not know the word, so only clear cases
+   * wait: 'noEntry' (`entry` false: nothing to learn from), 'unlisted' (no
+   * JLPT level and no frequency: mostly names) and 'easy'
+   * (the chosen level or the vocabulary estimate counts it as known). Unlike
+   * wordStanding, a kana word is judged by its frequency like any other.
+   */
+  function lookupHold({ jlpt = '', band = '', entry = true }, estimate = null) {
+    if (entry === false) return 'noEntry';
+    const listed = levelOf(jlpt) > 0;
+    if (!listed && !/^\d+$/.test(String(band ?? ''))) return 'unlisted';
+    const Vocab = root.TsukeruVocab;
+    if (!Vocab || !estimate?.ready || !Number.isFinite(estimate.ability)) return '';
+    const chance = Vocab.wordChance({ band, jlpt }, estimate.ability, estimate.level || null);
+    return chance !== null && chance >= Vocab.PROBABLY_KNOWN ? 'easy' : '';
   }
 
   function levelOf(value) {
@@ -489,12 +507,12 @@ Security Notes:
   }
 
   /**
-   * Whether this is the first lookup of an easy word (the chosen level counts
-   * it as known) that is not tracked yet. Only its local day is kept, in the
+   * Whether this is the first lookup of a held word (lookupHold: easy or
+   * unlisted) that is not tracked yet. Only its local day is kept, in the
    * store's metadata; a lookup on a later day returns false, so the word is
    * added. Same rule as EZFurigana's word-progress.js.
    */
-  function firstEasyLookup(store, id, at) {
+  function firstHeldLookup(store, id, at) {
     const today = dayKey(at);
     const stored = store.meta.easyLookups;
     const days = stored && typeof stored === 'object' && !Array.isArray(stored) ? { ...stored } : {};
@@ -513,15 +531,18 @@ Security Notes:
   /**
    * The reader checked a word while reading. A new word starts learning; a
    * known or ignored word keeps its state, because only the reader changes it.
-   * A new `easy` word is added only on a lookup on a later day
-   * (firstEasyLookup); until then the result is an untracked record with no
-   * state.
+   * A new word with a `hold` reason (lookupHold) is added only on a lookup on
+   * a later day (firstHeldLookup), and one without a dictionary entry never;
+   * until then the result is an untracked record with no state and the reason
+   * in `held`.
    */
-  function captureWord(store, input, at, { countCheck = false, source = 'lookup', easy = false } = {}) {
+  function captureWord(store, input, at, { countCheck = false, source = 'lookup', hold = '' } = {}) {
     const identity = identityForPair(input?.word, input?.reading);
     if (!identity) return null;
     const existing = store.records[identity.id];
-    if (!existing && easy && firstEasyLookup(store, identity.id, at)) return { ...identity, state: null };
+    if (!existing && hold && (hold === 'noEntry' || firstHeldLookup(store, identity.id, at))) {
+      return { ...identity, state: null, held: hold };
+    }
     const record = existing ? { ...existing } : newRecord(identity, source, at);
     if (countCheck) record.count = (record.count || 0) + 1;
     addDetails(record, input);
@@ -904,5 +925,6 @@ Security Notes:
     statesOf,
     summarize,
     wordStanding,
+    lookupHold,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

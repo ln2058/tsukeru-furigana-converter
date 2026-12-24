@@ -261,6 +261,9 @@
   "vocab_export_csv": {
     "message": "下载清单（CSV）"
   },
+  "vocab_export_anki_more": {
+    "message": "在 EZFurigana 上查看更多选项"
+  },
   "vocab_export_other": {
     "message": "其他格式"
   },
@@ -766,6 +769,39 @@
   },
   "content_review_first_full": {
     "message": "优先复习已满（$1 个单词）"
+  },
+  "content_held_easy": {
+    "message": "未添加：您很可能认识这个词"
+  },
+  "content_held_unlisted": {
+    "message": "未添加：我们的词表中没有这个词"
+  },
+  "content_held_name": {
+    "message": "未添加：这是专有名词"
+  },
+  "content_held_no_entry": {
+    "message": "未添加：词典中没有这个词"
+  },
+  "content_name_person": {
+    "message": "人名"
+  },
+  "content_name_surname": {
+    "message": "姓氏"
+  },
+  "content_name_given": {
+    "message": "名字（不含姓）"
+  },
+  "content_name_place": {
+    "message": "地名"
+  },
+  "content_name_surname_place": {
+    "message": "姓氏或地名"
+  },
+  "content_name_org": {
+    "message": "公司或机构名称"
+  },
+  "content_name_other": {
+    "message": "专有名词"
   },
   "content_dock_furigana_hide": {
     "message": "隐藏振假名"
@@ -1691,16 +1727,22 @@
     "message": "AI 检查读音"
   },
   "ai_improved_count": {
-    "message": "改进了 $1 处读音"
+    "message": "改进了 $1 处"
+  },
+  "ai_improved_text": {
+    "message": "我们自己的 AI 模型阅读了句子，并更正了以下读音。"
+  },
+  "ai_private": {
+    "message": "此检查在我们的服务器上进行，不会为此将您的文字发送给外部 AI 公司。"
   },
   "ai_all_fine": {
-    "message": "已检查有多种读音的单词，无需更改。"
+    "message": "我们自己的 AI 模型检查了本页有多种读音的单词，无需更改。"
   },
   "ai_limit_reached": {
     "message": "今天的 AI 检查次数已用完，其余部分为普通读音。"
   },
   "ai_could_check": {
-    "message": "本页有 $1 个单词有多种读音。Tsukeru Plus 会用 AI 检查。"
+    "message": "本页有 $1 个单词有多种读音。使用 Tsukeru Plus，我们自己的 AI 模型会根据句子选择读音。"
   },
   "ai_show_in_text": {
     "message": "在正文中显示"

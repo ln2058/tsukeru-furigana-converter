@@ -261,6 +261,9 @@
   "vocab_export_csv": {
     "message": "リストをダウンロード（CSV）"
   },
+  "vocab_export_anki_more": {
+    "message": "EZFuriganaで詳しく設定"
+  },
   "vocab_export_other": {
     "message": "その他の形式"
   },
@@ -766,6 +769,39 @@
   },
   "content_review_first_full": {
     "message": "「先に復習」はいっぱいです（$1語）"
+  },
+  "content_held_easy": {
+    "message": "未追加：すでに知っていそうな単語です"
+  },
+  "content_held_unlisted": {
+    "message": "未追加：単語リストにない単語です"
+  },
+  "content_held_name": {
+    "message": "未追加：固有名詞です"
+  },
+  "content_held_no_entry": {
+    "message": "未追加：辞書にない単語です"
+  },
+  "content_name_person": {
+    "message": "人名"
+  },
+  "content_name_surname": {
+    "message": "名字（姓）"
+  },
+  "content_name_given": {
+    "message": "下の名前"
+  },
+  "content_name_place": {
+    "message": "地名"
+  },
+  "content_name_surname_place": {
+    "message": "名字または地名"
+  },
+  "content_name_org": {
+    "message": "会社・団体の名前"
+  },
+  "content_name_other": {
+    "message": "固有名詞"
   },
   "content_dock_furigana_hide": {
     "message": "ふりがなを隠す"
@@ -1691,16 +1727,22 @@
     "message": "読みのAIチェック"
   },
   "ai_improved_count": {
-    "message": "$1か所の読みを修正しました"
+    "message": "$1か所を修正"
+  },
+  "ai_improved_text": {
+    "message": "独自のAIモデルが文を読み、次の読みを修正しました。"
+  },
+  "ai_private": {
+    "message": "このチェックは当サイトのサーバーで行い、そのために文章を外部のAI企業に送ることはありません。"
   },
   "ai_all_fine": {
-    "message": "読み方が複数ある単語をチェックしました。修正はありませんでした。"
+    "message": "読み方が複数ある単語を、独自のAIモデルがチェックしました。修正はありませんでした。"
   },
   "ai_limit_reached": {
     "message": "今日のAIチェックを使い切ったため、残りは通常の読みです。"
   },
   "ai_could_check": {
-    "message": "読み方が複数ある単語が$1か所あります。Tsukeru PlusならAIがチェックします。"
+    "message": "読み方が複数ある単語が$1か所あります。Tsukeru Plusなら、独自のAIモデルが文脈から読みを選びます。"
   },
   "ai_show_in_text": {
     "message": "本文で表示"

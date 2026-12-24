@@ -220,3 +220,50 @@ for (const tooltipUrl of tooltipFiles) {
     assert.doesNotMatch(tooltip.innerHTML, />TKGJE</);
   });
 }
+
+for (const tooltipUrl of tooltipFiles) {
+  const browserName = tooltipUrl.pathname.includes('/firefox/') ? 'Firefox' : 'Chrome';
+
+  test(`${browserName} says what a name without an entry is, with its reading and audio`, () => {
+    const { sandbox, tooltip } = loadRenderer(tooltipUrl);
+    const render = (kind) => {
+      sandbox.renderDefinitionTooltip(tooltip, { word: '宮崎駿', reading: 'みやざきはやお', pos: 'Noun' }, { entries: [], name_kind: kind });
+      return tooltip.innerHTML;
+    };
+    const html = render('person');
+    assert.match(html, /A person&#39;s name/);
+    assert.doesNotMatch(html, /No definition found|tooltip-error/);
+    assert.equal(sandbox.heldText({ held: 'noEntry' }, tooltip._isName), 'Not added: this is a name.');
+    assert.match(html, /みやざきはやお/);
+    assert.match(html, /tsukeru-tooltip-speaker/);
+    assert.match(html, /tsukeru-tooltip-report-btn/);
+    // Without a kind, or with one this version does not know, the plain message stays.
+    for (const kind of [undefined, '', '<b>x</b>']) {
+      assert.match(render(kind), /No definition found/);
+      assert.doesNotMatch(tooltip.innerHTML, /<b>x/);
+    }
+    // A name the dictionary has keeps its definition.
+    sandbox.renderDefinitionTooltip(tooltip, { word: '東京', reading: 'とうきょう' },
+      { name_kind: 'place', entries: [{ kana: ['とうきょう'], senses: [{ glosses: ['Tokyo'], pos: [] }] }] });
+    assert.match(tooltip.innerHTML, /Tokyo/);
+    assert.doesNotMatch(tooltip.innerHTML, /A place name/);
+  });
+
+  test(`${browserName} a lookup tells the background whether the word has an entry, its band and level`, async () => {
+    const { sandbox } = loadRenderer(tooltipUrl);
+    const sent = [];
+    sandbox.chrome.runtime = { id: 'x', async sendMessage(message) { sent.push(message); return { success: true, record: null }; } };
+    sandbox.countedWordIds = new Set();
+    sandbox.wordIdentityOf = () => ({ id: 'a', word: '学校', reading: 'がっこう' });
+    sandbox.wordSentenceWithReadings = () => ({ sentence: '', readings: [] });
+    const found = { entries: [{ kana: ['がっこう'], senses: [{ glosses: ['school'], pos: [] }] }] };
+    const capture = (definition) => sandbox.captureCheckedWord({}, { surface: '学校', jlpt: '5', band: '0' }, 'lookup', definition);
+    await capture(Promise.resolve(found));
+    await capture(Promise.resolve({ entries: [] }));
+    await capture(Promise.resolve({ error: 'Dictionary not available' }));
+    await capture(Promise.reject(new Error('offline')));
+    await capture(null);
+    assert.deepEqual(sent.map((message) => message.entry), [true, false, true, true, true]);
+    assert.deepEqual([sent[0].band, sent[0].level], ['0', '5']);
+  });
+}

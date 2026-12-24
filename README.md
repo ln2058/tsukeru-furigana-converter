@@ -68,7 +68,7 @@ When you upgrade, words from the old saved vocabulary list move into Learning au
 
 Words written only in kana, such as こんにちは and テレビ, are tracked too when you look them up, as long as they have at least two kana and are not grammar words like particles.
 
-**Send to Anki**, at the top of My Words, builds a deck with readings, meanings, and audio from your new words. Tsukeru hands it to Anki on your computer if you turn that on, or saves it as a file. **Export to Anki** opens the same export on EZFurigana with more options. Under **Other formats**, **Download list (CSV)** saves the selected Learning or Known list with words, readings, definitions, and example sentences. CSV export can request missing definitions from EZFurigana and does not include audio.
+**Send to Anki**, at the top of My Words, builds a deck with readings, meanings, and audio from your new words. Tsukeru hands it to Anki on your computer if you turn that on, or saves it as a file. **Export to Anki**, in the **Export** menu, does the same, and **More options on EZFurigana** opens the export there, which can also include known words and cards you already exported. Under **Other formats**, **Download list (CSV)** saves the selected Learning or Known list with words, readings, definitions, and example sentences. CSV export can request missing definitions from EZFurigana and does not include audio.
 
 ## Sync with EZFurigana
 

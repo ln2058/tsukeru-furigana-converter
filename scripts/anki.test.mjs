@@ -127,7 +127,7 @@ for (const browser of ['chrome', 'firefox']) {
         document: { createElement: element }, t: (_key, _subs, fallback) => fallback, requestAnimationFrame() {},
         chrome: { storage: { local: { get: async (defaults) => ({ ...defaults, ...stored }) } } },
       };
-      const start = source.indexOf('function renderTooltipProgress');
+      const start = source.indexOf('function heldText');
       const end = source.indexOf('\n}\n', source.indexOf('async function bindTooltipProgress')) + 2;
       vm.runInNewContext(`${source.slice(start, end)}\nglobalThis.bind = bindTooltipProgress;`, sandbox);
       await sandbox.bind(tooltip, Promise.resolve({ word: '傘', state: 'learning' }), 1);

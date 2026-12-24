@@ -107,6 +107,11 @@ function bins(values) {
     .filter((value) => Number.isInteger(value) && value >= 0 && value < Vocab.BAND_COUNT);
 }
 
+/** The estimate as `vocabGet` answers it: `{ level, ask, ability, ready }`. */
+export async function currentEstimate() {
+  return describe(await read());
+}
+
 /** The level the reader chose ('beginner', 'n5'...'n1', 'beyond'), or null. */
 export async function chosenLevel() {
   return chosen(await read());

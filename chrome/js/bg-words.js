@@ -3,7 +3,7 @@ Module: bg-words
 Purpose: Own the My Words store in the background: load and persist word records, move the retired saved-word list into Learning, answer word requests from content scripts and the popup, run the EZFurigana sync exchange, and keep the toolbar badge showing how many words are due for review.
 
 Inputs:
-- Word messages from content scripts and the popup (capture, with the word's frequency band and JLPT level so that an easy word for the chosen level waits for a lookup on a later day; state, including hiding a word; Review first; definition, a sentence explanation, removal, listing).
+- Word messages from content scripts and the popup (capture, with the word's frequency band, JLPT level and whether it has a dictionary entry, so that a word the reader probably knows or one on no word list waits for a lookup on a later day and one without an entry is not added; state, including hiding a word; Review first; definition, a sentence explanation, removal, listing).
 - Sync messages from the content script on EZFurigana pages (outbox request and the page's record snapshot, each with the vocabulary estimate part that bg-vocab owns, the Discover reading days and the website's streak that bg-discover owns).
 - `chrome.storage.local` word records, removals, sync metadata, and the retired `vocabulary` list.
 
@@ -25,7 +25,7 @@ Security Notes:
 - Records hold no page URLs; nothing here sends words over the network.
 */
 import './word-rules.js';
-import { applySyncPart, chosenLevel, syncPart } from './bg-vocab.js';
+import { applySyncPart, chosenLevel, currentEstimate, syncPart } from './bg-vocab.js';
 import { discoverReadDays, noteSiteStreak } from './bg-discover.js';
 
 const Words = globalThis.TsukeruWords;
@@ -169,7 +169,15 @@ function wordInput(message) {
 
 function brief(record) {
   return record
-    ? { id: record.id, word: record.word, reading: record.reading, state: record.state, priorityAt: record.priorityAt || 0 }
+    ? {
+      id: record.id,
+      word: record.word,
+      reading: record.reading,
+      state: record.state,
+      priorityAt: record.priorityAt || 0,
+      // Why a clicked word was not added (TsukeruWords.lookupHold), for the popup's note.
+      held: record.held || '',
+    }
     : null;
 }
 
@@ -179,6 +187,18 @@ async function easyForReader(message) {
     return Vocab.assumedKnown({ band: text(message.band, 4), jlpt: message.level }, await chosenLevel());
   } catch (_) {
     return false;
+  }
+}
+
+/** Why a clicked word waits instead of joining Learning (TsukeruWords.lookupHold), or ''. */
+async function holdForReader(message) {
+  try {
+    return Words.lookupHold(
+      { jlpt: message.level, band: text(message.band, 4), entry: message.entry !== false },
+      await currentEstimate(),
+    );
+  } catch (_) {
+    return '';
   }
 }
 
@@ -213,11 +233,11 @@ export async function handleWordsMessage(message, sender) {
       return { success: true, records: Words.listRecords(store), summary: Words.summarize(store, Date.now()) };
     }
     case 'wordsCapture': {
-      const easy = await easyForReader(message);
+      const hold = await holdForReader(message);
       const record = await update((store, at) => Words.captureWord(store, wordInput(message), at, {
         countCheck: message.countCheck === true,
         source: message.source === 'study' ? 'study' : 'lookup',
-        easy,
+        hold,
       }));
       return { success: true, record: brief(record) };
     }

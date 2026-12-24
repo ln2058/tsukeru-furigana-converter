@@ -261,6 +261,9 @@
   "vocab_export_csv": {
     "message": "Download list (CSV)"
   },
+  "vocab_export_anki_more": {
+    "message": "More options on EZFurigana"
+  },
   "vocab_export_other": {
     "message": "Other formats"
   },
@@ -766,6 +769,39 @@
   },
   "content_review_first_full": {
     "message": "Review first is full ($1 words)"
+  },
+  "content_held_easy": {
+    "message": "Not added: you probably know this word."
+  },
+  "content_held_unlisted": {
+    "message": "Not added: it isn't on our word lists."
+  },
+  "content_held_name": {
+    "message": "Not added: this is a name."
+  },
+  "content_held_no_entry": {
+    "message": "Not added: it has no dictionary entry."
+  },
+  "content_name_person": {
+    "message": "A person's name"
+  },
+  "content_name_surname": {
+    "message": "A family name"
+  },
+  "content_name_given": {
+    "message": "A given name"
+  },
+  "content_name_place": {
+    "message": "A place name"
+  },
+  "content_name_surname_place": {
+    "message": "A family name or place name"
+  },
+  "content_name_org": {
+    "message": "A company or organization"
+  },
+  "content_name_other": {
+    "message": "A name"
   },
   "content_dock_furigana_hide": {
     "message": "Hide furigana"
@@ -1691,16 +1727,22 @@
     "message": "AI-checked readings"
   },
   "ai_improved_count": {
-    "message": "$1 readings improved"
+    "message": "$1 improved"
+  },
+  "ai_improved_text": {
+    "message": "Our own AI model read each sentence and corrected these readings."
+  },
+  "ai_private": {
+    "message": "This check runs on our server. Your text isn't sent to an outside AI company for it."
   },
   "ai_all_fine": {
-    "message": "The readings of words with more than one were checked. None needed changing."
+    "message": "Our own AI model checked the words here that can be read more than one way. No changes were needed."
   },
   "ai_limit_reached": {
     "message": "Today's AI checks are used, so the rest has normal readings."
   },
   "ai_could_check": {
-    "message": "$1 words here have more than one reading. Tsukeru Plus checks them with AI."
+    "message": "$1 words here can be read more than one way. With Tsukeru Plus, our own AI model chooses the reading from the sentence."
   },
   "ai_show_in_text": {
     "message": "Show in text"

@@ -257,6 +257,9 @@
   "vocab_export_csv": {
     "message": "Tải danh sách (CSV)"
   },
+  "vocab_export_anki_more": {
+    "message": "Thêm tùy chọn trên EZFurigana"
+  },
   "vocab_export_other": {
     "message": "Định dạng khác"
   },
@@ -754,6 +757,39 @@
   },
   "content_review_first_full": {
     "message": "Ôn trước đã đầy ($1 từ)"
+  },
+  "content_held_easy": {
+    "message": "Chưa thêm: có lẽ bạn đã biết từ này."
+  },
+  "content_held_unlisted": {
+    "message": "Chưa thêm: từ này không có trong danh sách từ của chúng tôi."
+  },
+  "content_held_name": {
+    "message": "Chưa thêm: đây là tên riêng."
+  },
+  "content_held_no_entry": {
+    "message": "Chưa thêm: từ này không có trong từ điển."
+  },
+  "content_name_person": {
+    "message": "Tên người"
+  },
+  "content_name_surname": {
+    "message": "Họ"
+  },
+  "content_name_given": {
+    "message": "Tên (không gồm họ)"
+  },
+  "content_name_place": {
+    "message": "Địa danh"
+  },
+  "content_name_surname_place": {
+    "message": "Họ hoặc địa danh"
+  },
+  "content_name_org": {
+    "message": "Công ty hoặc tổ chức"
+  },
+  "content_name_other": {
+    "message": "Tên riêng"
   },
   "content_dock_furigana_hide": {
     "message": "Ẩn furigana"
@@ -1674,16 +1710,22 @@
     "message": "Cách đọc được AI kiểm tra"
   },
   "ai_improved_count": {
-    "message": "Đã cải thiện $1 cách đọc"
+    "message": "Đã cải thiện $1"
+  },
+  "ai_improved_text": {
+    "message": "Mô hình AI của riêng chúng tôi đã đọc từng câu và sửa các cách đọc này."
+  },
+  "ai_private": {
+    "message": "Việc kiểm tra này chạy trên máy chủ của chúng tôi. Văn bản của bạn không được gửi cho công ty AI bên ngoài để làm việc này."
   },
   "ai_all_fine": {
-    "message": "Đã kiểm tra các từ có nhiều cách đọc. Không cần sửa từ nào."
+    "message": "Mô hình AI của riêng chúng tôi đã kiểm tra các từ có nhiều cách đọc trên trang này. Không cần sửa từ nào."
   },
   "ai_limit_reached": {
     "message": "Đã dùng hết lượt kiểm tra AI hôm nay, nên phần còn lại là cách đọc thông thường."
   },
   "ai_could_check": {
-    "message": "Trang này có $1 từ có nhiều cách đọc. Tsukeru Plus kiểm tra bằng AI."
+    "message": "Trang này có $1 từ có nhiều cách đọc. Với Tsukeru Plus, mô hình AI của riêng chúng tôi chọn cách đọc dựa vào câu."
   },
   "ai_show_in_text": {
     "message": "Hiện trong văn bản"

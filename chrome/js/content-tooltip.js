@@ -8,7 +8,7 @@ Inputs:
 - Word states from the background store, word storage changes, and My Words display settings (Study mode, hidden readings on known words).
 - The shared i18n catalog and content-ui language and theme helper for extension-owned surfaces.
 - The dictionary popup size preference (`popupSize`) and whether pitch marks always show (`showPitch`, both in sync storage) and the clicked point and line boxes of the word.
-- Additive wrapper metadata from current backends: `data-inflection` codes, `data-freq` tier, and `data-accent` (`reading:downstep`); kanji-breakdown `grade`, frequency-ordered `examples`, and KanjiVG `strokes`.
+- Additive wrapper metadata from current backends: `data-inflection` codes, `data-freq` tier and `data-band`, and `data-accent` (`reading:downstep`); a dictionary answer without entries may say what kind of name the word is (`name_kind`); kanji-breakdown `grade`, frequency-ordered `examples`, and KanjiVG `strokes`.
 
 Outputs:
 - Tooltip rendering updates with Japanese language tags for words/readings/examples, checked-word and Learning/Known requests to the background store, and report payload messages.
@@ -28,7 +28,7 @@ Side Effects:
 - Places the tooltip with the placement rules shared with EZFurigana (a bottom sheet at 600 px wide or less) and marks the clicked word with `tsukeru-active-word` while it is open.
 - Dragging the header (not the headword or its buttons) moves the tooltip on desktop; a moved tooltip stays where it was dropped, kept on screen, and no longer follows or closes with its word. The next word opens beside it again.
 - Registers tooltip and report surfaces with content-ui to follow the saved UI theme.
-- Opening the dictionary on a kanji word, or revealing it in Study mode, adds it to Learning (a known word stays known).
+- Opening the dictionary on a word, or revealing it in Study mode, adds it to Learning (a known word stays known), unless it has no dictionary entry, is on no word list or is one the reader probably knows; a note above Learning / Known says so.
 - Play sentence sends the plain sentence around the open word (at most 120 characters) to the background for account audio and shows a toast when it is refused. The first play waits for a one-time notice that the sentence goes to ElevenLabs (remembered as `sentenceAudioNoticeSeen` in local storage, shared with the popup); a browser without an account token skips the notice, since nothing is sent.
 - Explain sends the same sentence and the display language to the background for an explanation, after a one-time notice that the sentence goes to OpenAI (remembered as `explainNoticeSeen` in local storage); a browser without an account token gets the sign-in toast instead and sends nothing. The explanation is kept with the word in My Words (and synced with EZFurigana), as on the website.
 - Excludes tooltip-owned metadata from word capture and word-state marks.
@@ -289,6 +289,7 @@ function extractWordInfo(target) {
     altReadings: info.altReadings || [],
     inflection: info.inflection || [],
     freq: info.freq || '',
+    band: info.band || '',
     accent: info.accent || ''
   };
 }
@@ -327,15 +328,16 @@ async function showDefinitionTooltip(ruby, wordInfo, point = null, { trusted = f
   positionTooltip(ruby, tooltip, point);
   tooltip.classList.add('show');
   addTooltipInteractionHandlers();
-  // Checking a word adds it to Learning, as on the website.
-  const recordPromise = captureCheckedWord(ruby, wordInfo, 'lookup');
+  const definition = lookupDefinition(
+    wordInfo.word,
+    wordInfo.lookupReading,
+    wordInfo.lookupReadingType
+  );
+  // Checking a word adds it to Learning, as on the website, unless it has no entry, is easy or is on no word list.
+  const recordPromise = captureCheckedWord(ruby, wordInfo, 'lookup', definition);
 
   try {
-    const definitionData = await lookupDefinition(
-      wordInfo.word,
-      wordInfo.lookupReading,
-      wordInfo.lookupReadingType
-    );
+    const definitionData = await definition;
     if (tooltip._lookupVersion !== myToken || tooltip.dataset.word !== wordInfo.word) return;
     renderDefinitionTooltip(tooltip, wordInfo, definitionData);
     bindTooltipProgress(tooltip, recordPromise, myToken);
@@ -1140,36 +1142,9 @@ function appendAttachedExamples(tooltip, senses) {
   });
 }
 
-function renderDefinitionTooltip(tooltip, wordInfo, data) {
-  if (data?.error) {
-    tooltip.innerHTML = getTooltipErrorHtml(
-      wordInfo,
-      t('content_dictionary_unavailable', undefined, 'Dictionary not available')
-    );
-    addTooltipInteractionHandlers();
-    return;
-  }
-
-  const normalized = normalizeDefinitionData(data);
-  if (!normalized || normalized.senses.length === 0) {
-    tooltip.innerHTML = getTooltipErrorHtml(
-      wordInfo,
-      t('content_no_definition_found', undefined, 'No definition found')
-    );
-    addTooltipInteractionHandlers();
-    return;
-  }
-
-  const headerWordInfo = normalized.headerPos ? { ...wordInfo, pos: normalized.headerPos } : wordInfo;
-  const readingText = String(wordInfo.reading || normalized.reading || '');
-  // The shown reading follows the furigana type; word audio needs the hiragana lookup reading.
-  const audioReading = String(wordInfo.lookupReading || readingText);
-  const displayWord = wordInfo.word;
-  let html = renderTooltipHeaderHtml(headerWordInfo, `
-    <button type="button" class="tooltip-close tsukeru-tooltip-close" aria-label="${escapeHtml(t('content_close', undefined, 'Close'))}">&times;</button>
-  `, {
-    readingHtml: renderTooltipReadingWithPitch(readingText, wordInfo.accent),
-    actionsHtml: `
+/** The header's report and play buttons for a word. */
+function tooltipWordActionsHtml(displayWord, readingText, audioReading) {
+  return `
               <button type="button" class="tooltip-report-btn tsukeru-tooltip-report-btn"
                   aria-label="${escapeHtml(t('content_report_wrong_reading', undefined, 'Report wrong reading'))}"
                   data-reading="${escapeHtml(readingText)}"
@@ -1191,7 +1166,72 @@ function renderDefinitionTooltip(tooltip, wordInfo, data) {
                       <path d="M14.9 5.3a6.6 6.6 0 010 9.4"/>
                   </svg>
               </button>
-    `,
+    `;
+}
+
+/** What a name without a dictionary entry is, from the answer's `name_kind`, or ''. */
+function nameKindText(kind) {
+  switch (kind) {
+    case 'person': return t('content_name_person', undefined, "A person's name");
+    case 'surname': return t('content_name_surname', undefined, 'A family name');
+    case 'given': return t('content_name_given', undefined, 'A given name');
+    case 'place': return t('content_name_place', undefined, 'A place name');
+    case 'surname_place': return t('content_name_surname_place', undefined, 'A family name or place name');
+    case 'org': return t('content_name_org', undefined, 'A company or organization');
+    case 'name': return t('content_name_other', undefined, 'A name');
+    default: return '';
+  }
+}
+
+/** Whether a dictionary answer has nothing for the word; an error is not an answer. */
+function hasNoEntry(data) {
+  if (!data || data.error) return false;
+  return !normalizeDefinitionData(data)?.senses.length;
+}
+
+/** A word the dictionary does not have: its reading and audio still show, and a name says what it is. */
+function renderNoEntryTooltip(tooltip, wordInfo, data) {
+  const readingText = String(wordInfo.reading || '');
+  const header = renderTooltipHeaderHtml(wordInfo, `
+    <button type="button" class="tooltip-close tsukeru-tooltip-close" aria-label="${escapeHtml(t('content_close', undefined, 'Close'))}">&times;</button>
+  `, readingText ? {
+    readingHtml: renderTooltipReadingWithPitch(readingText, wordInfo.accent),
+    actionsHtml: tooltipWordActionsHtml(wordInfo.word, readingText, String(wordInfo.lookupReading || readingText)),
+  } : {});
+  const name = nameKindText(data?.name_kind);
+  tooltip._isName = Boolean(name);
+  tooltip.innerHTML = header + (name
+    ? `<div class="tooltip-sense tsukeru-sense-row"><div class="tooltip-gloss tsukeru-sense-gloss">${escapeHtml(name)}</div></div>`
+    : `<div class="tooltip-error tooltip-state-message tsukeru-tooltip-error" role="status" aria-live="polite">${escapeHtml(t('content_no_definition_found', undefined, 'No definition found'))}</div>`);
+  addTooltipInteractionHandlers({ word: wordInfo.word, reading: readingText });
+}
+
+function renderDefinitionTooltip(tooltip, wordInfo, data) {
+  if (data?.error) {
+    tooltip.innerHTML = getTooltipErrorHtml(
+      wordInfo,
+      t('content_dictionary_unavailable', undefined, 'Dictionary not available')
+    );
+    addTooltipInteractionHandlers();
+    return;
+  }
+
+  const normalized = normalizeDefinitionData(data);
+  if (!normalized || normalized.senses.length === 0) {
+    renderNoEntryTooltip(tooltip, normalizeTooltipWordInfo(wordInfo), data);
+    return;
+  }
+
+  const headerWordInfo = normalized.headerPos ? { ...wordInfo, pos: normalized.headerPos } : wordInfo;
+  const readingText = String(wordInfo.reading || normalized.reading || '');
+  // The shown reading follows the furigana type; word audio needs the hiragana lookup reading.
+  const audioReading = String(wordInfo.lookupReading || readingText);
+  const displayWord = wordInfo.word;
+  let html = renderTooltipHeaderHtml(headerWordInfo, `
+    <button type="button" class="tooltip-close tsukeru-tooltip-close" aria-label="${escapeHtml(t('content_close', undefined, 'Close'))}">&times;</button>
+  `, {
+    readingHtml: renderTooltipReadingWithPitch(readingText, wordInfo.accent),
+    actionsHtml: tooltipWordActionsHtml(displayWord, readingText, audioReading),
   });
 
   html += renderTooltipFormLine(wordInfo, displayWord);
@@ -2320,10 +2360,13 @@ function noteLocalWordState(record) {
 
 /**
  * Record that the reader checked a word on this page (dictionary lookup or
- * Study reveal). A new word starts learning; a known word stays known.
+ * Study reveal). A new word starts learning, unless the background holds it
+ * (`held` says why); a known word stays known. A lookup passes its pending
+ * `definition`, so that a word without an entry is not added; a failed lookup
+ * says nothing about the word.
  * Resolves to {id, word, reading, state}, or null for words that are not tracked.
  */
-async function captureCheckedWord(element, wordInfo, source) {
+async function captureCheckedWord(element, wordInfo, source, definition = null) {
   // The vocabulary estimate counts the lookup and the text read around it.
   globalThis.TsukeruPageVocab?.noteLookup(element);
   const identity = wordIdentityOf(element);
@@ -2331,6 +2374,7 @@ async function captureCheckedWord(element, wordInfo, source) {
   const countCheck = !countedWordIds.has(identity.id);
   countedWordIds.add(identity.id);
   const context = wordSentenceWithReadings(element, wordInfo?.surface || identity.word);
+  const entry = !hasNoEntry(await Promise.resolve(definition).catch(() => null));
   try {
     const response = await chrome.runtime.sendMessage({
       action: 'wordsCapture',
@@ -2339,8 +2383,9 @@ async function captureCheckedWord(element, wordInfo, source) {
       sentence: context.sentence,
       readings: context.readings,
       level: wordInfo?.jlpt || '',
-      // With the level, tells the background whether the word is easy for the reader.
+      // With the level, tells the background whether the word is easy for the reader or on no word list.
       band: wordInfo?.band || '',
+      entry,
       pos: wordInfo?.pos || '',
       countCheck,
       source,
@@ -2451,10 +2496,23 @@ function ankiErrorMessage(code) {
   }
 }
 
+/** Why a clicked word was not added to Learning, for the note above the buttons. */
+function heldText(record, isName = false) {
+  if (!record.held) return '';
+  if (record.held === 'noEntry' && isName) return t('content_held_name', undefined, 'Not added: this is a name.');
+  switch (record.held) {
+    case 'easy': return t('content_held_easy', undefined, 'Not added: you probably know this word.');
+    case 'unlisted': return t('content_held_unlisted', undefined, "Not added: it isn't on our word lists.");
+    case 'noEntry': return t('content_held_no_entry', undefined, 'Not added: it has no dictionary entry.');
+    default: return '';
+  }
+}
+
 /**
  * The Learning / Known switch and the "Review first" button in the popup's
  * footer, the same controls as the website popup. Tapping the selected state again hides the
- * word (neither is selected then, as for an easy word that was not added).
+ * word (neither is selected then, as for a word that was not added, where a
+ * note above the buttons says why).
  * Review first puts the word in Learning and first in line; the switch follows.
  * A reader who sends cards straight to Anki desktop gets "Add to Anki" in its place: for anyone
  * else that would only repeat what the lookup did, since My Words sends its new words together.
@@ -2537,7 +2595,13 @@ function renderTooltipProgress(tooltip, record, { ankiDirect = false } = {}) {
     status.textContent = added.message;
   });
   group.append(...options);
-  show(record);
+  // The reader may have marked a held word since, before the popup was drawn again (a translation).
+  const marked = record.held ? wordStates.get(record.id) : '';
+  const current = marked ? { ...record, state: marked, held: '' } : record;
+  show(current);
+  status.textContent = heldText(current, tooltip._isName);
+  // It is about Learning / Known on the left; the other notes are about the button on the right.
+  if (status.textContent) status.className += ' is-held';
   // The note takes its own line above the buttons while it shows.
   const foot = document.createElement('div');
   foot.className = 'tooltip-progress-foot';

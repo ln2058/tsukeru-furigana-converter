@@ -84,6 +84,18 @@ globalThis.show = showOneTimeNote;`, sandbox);
     const signedIn = await open();
     assert.deepEqual([signedIn.ankiCard.hidden, signedIn.ankiCardClose.hidden], [false, true]);
 
+    // Without new cards it can be closed too, until there are cards to send.
+    answer = { success: true, connected: true, newCards: 0 };
+    const empty = await open();
+    assert.deepEqual([empty.ankiCard.hidden, empty.ankiCardClose.hidden], [false, false]);
+    empty.ankiCardClose.listeners.click();
+    await settle();
+    assert.equal((await open()).ankiCard.hidden, true);
+    answer = { success: true, connected: true, newCards: 2 };
+    assert.equal((await open()).ankiCard.hidden, false);
+    answer = { success: true, connected: true, newCards: 0 };
+    assert.equal((await open()).ankiCard.hidden, true, 'still closed once those are sent');
+
     // Reopened while a deck it did not start is being built: no second one, then the finished cards.
     answer = { success: true, connected: true, newCards: 3, building: true };
     const building = await open();
@@ -92,6 +104,42 @@ globalThis.show = showOneTimeNote;`, sandbox);
     polls.shift()();
     await settle();
     assert.deepEqual([building.ankiCardSend.hidden, building.ankiCardTitle.textContent], [false, '3 cards are ready']);
+  });
+
+  test(`${browser} Export to Anki brings the closed box back, and makes the new cards there`, async () => {
+    const choose = async (answer) => {
+      const { elements, document } = page(['ankiCard', 'ankiCardTitle', 'ankiCardText', 'ankiCardSend', 'ankiCardFile', 'ankiCardDirect', 'ankiCardHelp', 'ankiCardOffer', 'ankiCardClose', 'ankiExportBtn']);
+      const menu = { open: true, removeAttribute() { this.open = false; } };
+      elements.ankiExportBtn.closest = () => menu;
+      Object.assign(elements.ankiCard, { scrollIntoView() {}, focus() {} });
+      const stored = { ankiSignInClosed: true, ankiEmptyClosed: true };
+      const asked = [];
+      const sandbox = {
+        Promise, Math, String, document, planLink: () => ({}), t: (_key, _values, fallback) => fallback, TsukeruI18n: {}, window: {},
+        setTimeout() {}, clearTimeout() {},
+        chrome: {
+          runtime: {
+            id: 'self', onMessage: { addListener() {} },
+            sendMessage: async ({ action }) => { asked.push(action); return action === 'ankiSend' ? { success: true, cards: 3 } : action === 'ankiFile' ? { success: false } : answer; },
+          },
+          storage: storage(stored),
+        },
+      };
+      vm.runInNewContext(`${strip(read(browser, 'js/popup-anki.js'))}\ninitAnkiCard();\nglobalThis.refresh = refreshAnkiCard;`, sandbox);
+      await sandbox.refresh();
+      const before = elements.ankiCard.hidden;
+      assert.equal(before, !(answer.newCards > 0) && !answer.building);
+      elements.ankiExportBtn.listeners.click();
+      for (let turn = 0; turn < 5; turn += 1) await settle();
+      assert.deepEqual(stored, {});
+      assert.equal(elements.ankiCard.hidden, false);
+      return { before, after: elements.ankiCard.hidden, menu: menu.open, made: asked.filter((action) => action !== 'ankiStatus') };
+    };
+    assert.deepEqual(await choose({ success: true, connected: false }), { before: true, after: false, menu: false, made: [] });
+    assert.deepEqual((await choose({ success: true, connected: true, newCards: 3 })).made, ['ankiFile']);
+    assert.deepEqual((await choose({ success: true, connected: true, newCards: 3, direct: true })).made, ['ankiSend']);
+    assert.deepEqual((await choose({ success: true, connected: true, newCards: 0 })).made, []);
+    assert.deepEqual((await choose({ success: true, connected: true, newCards: 3, building: true })).made, [], 'a deck is already being built');
   });
 
   test(`${browser} the dictionary popup leaves a small space once its definition has loaded`, () => {
@@ -117,6 +165,50 @@ globalThis.show = showOneTimeNote;`, sandbox);
     height = 200;
     sandbox.positionTooltip(ruby, tooltip);
     assert.equal(tooltip._placementSide, 'above', 'after that it stays put');
+  });
+
+  test(`${browser} AI-checked readings are a pill, and their details and offer wait for a click`, async () => {
+    const open = async ({ counts, words = [] }) => {
+      const { elements, document } = page(['pageAi', 'pageAiLabel', 'pageAiPanel', 'pageAiText', 'pageAiWords', 'pageAiShow', 'pageAiLink'], []);
+      for (const element of Object.values(elements)) {
+        const attributes = {};
+        Object.assign(element, {
+          setAttribute: (name, value) => { attributes[name] = value; }, getAttribute: (name) => attributes[name] ?? null, replaceChildren() {},
+        });
+      }
+      document.createElement = () => ({ append() {} });
+      const noted = [];
+      const sandbox = {
+        Promise, Math, Number, String, document, REVIEW_USAGE_KEY: '', pageCardShown: () => false, showNotice() {},
+        TsukeruI18n: { language: () => 'en', websiteUrl: (path) => path }, t: (_key, _values, fallback) => fallback,
+        getActiveTab: async () => ({ id: 1 }),
+        chrome: {
+          runtime: {
+            sendMessage: async (message) => {
+              if (message.action === 'promptViewed') noted.push(message.placement);
+              return { success: true, perks: { offered: true, aiWords: 100 } };
+            },
+          },
+          tabs: { sendMessage: async () => ({ counts, words }) },
+        },
+      };
+      vm.runInNewContext(`${strip(read(browser, 'js/popup-plus.js'))}\nglobalThis.refresh = refreshPageAi;`, sandbox);
+      await sandbox.refresh();
+      return { ...elements, noted };
+    };
+    const free = await open({ counts: { active: false, eligible: 12 } });
+    assert.deepEqual([free.pageAi.hidden, free.pageAiPanel.hidden, free.pageAiLabel.textContent], [false, true, 'AI-checked readings']);
+    assert.deepEqual(free.noted, [], 'an offer nobody opened is not counted as seen');
+    free.pageAi.onclick();
+    assert.deepEqual([free.pageAiPanel.hidden, free.pageAiLink.hidden, free.noted.length], [false, false, 1]);
+    assert.match(free.pageAiText.textContent, /our own AI model/);
+    free.pageAi.onclick();
+    assert.equal(free.pageAiPanel.hidden, true);
+
+    const paid = await open({ counts: { active: true, checked: 9 }, words: [{ word: '人気', before: 'ひとけ', now: 'にんき' }] });
+    assert.deepEqual([paid.pageAiLabel.textContent, paid.pageAiLink.hidden], ['1 improved', true]);
+    assert.equal((await open({ counts: { active: true, checked: 9 } })).pageAiLabel.textContent, 'AI checked');
+    assert.equal((await open({ counts: { active: true, checked: 0 } })).pageAi.hidden, true);
   });
 
   test(`${browser} the review card waits while another card shows`, () => {

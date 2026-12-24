@@ -437,6 +437,8 @@ a.vocab-action-btn { display: inline-flex; align-items: center; text-decoration:
 .export-disclosure[open] summary::after { margin-bottom: -3px; transform: rotate(225deg); }
 .export-menu { position: absolute; right: 0; z-index: 5; display: flex; flex-direction: column; gap: 4px; min-width: 152px; margin-top: 4px; padding: 6px; border: 1px solid var(--paper-edge); border-radius: 2px; background: var(--paper); background-image: url("paper-texture.svg"); box-shadow: var(--shadow); }
 .export-menu .vocab-action-btn { width: 100%; text-align: left; }
+.export-menu-link { padding: 2px 8px 4px; white-space: nowrap; }
+.anki-card:focus { outline: none; }
 .vocab-empty { padding: 30px 22px; color: var(--muted); text-align: center; }
 .vocab-empty[hidden] { display: none; }
 .vocab-empty-text { margin-bottom: 5px; color: var(--ink); font-size: 12px; font-weight: 700; }
@@ -923,13 +925,22 @@ body [lang="ja"] {
 .anki-card-actions [hidden] { display: none; }
 button.supporter-view-primary { width: 100%; font: inherit; font-weight: 650; cursor: pointer; }
 .supporter-view-primary.is-secondary { border-color: var(--blue-border); background: transparent; color: var(--blue-readable); }
+/* AI-checked readings: a small pill, as on EZFurigana, at the end of the level bar's row; its details open below. */
+.page-ai-pill { display: inline-flex; align-items: center; gap: 5px; width: auto; min-height: 22px; margin: 0 0 0 auto; padding: 0 9px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.page-ai-pill[hidden], .page-ai-panel[hidden] { display: none; }
+/* The bar and the pill share the first row; the counts always start the next one. */
+.page-ai-pill:not([hidden]) ~ .result-profile-summary { flex: 1 0 100%; }
+.page-ai-pill svg { width: 10px; height: 10px; flex: 0 0 auto; }
+.page-ai-pill:hover, .page-ai-pill[aria-expanded="true"] { background: var(--surface-hover); color: var(--text); }
+.page-ai-panel { padding: 10px 14px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.page-ai-panel .primary-link { margin-top: 9px; }
+.page-ai-text { margin: 0; color: var(--text); font-size: 12.5px; line-height: 1.45; }
+.page-ai-note { margin: 6px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
 .page-ai-words { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.5; }
 .page-ai-words[hidden] { display: none; }
 .page-ai-words s { color: var(--muted); }
 .page-ai-now { color: var(--success); font-weight: 650; }
 .page-ai-show { margin-top: 6px; }
-/* One "See Tsukeru Plus" button: while the video card below has it, the AI card goes without. */
-.page-ai:has(+ #videoWordsSlip:not([hidden]) > #videoWordsUpgrade:not([hidden])) > #pageAiLink { display: none; }
 .anki-card { position: relative; }
 .anki-card-close { position: absolute; top: 6px; right: 6px; }
 .anki-card-close[hidden] { display: none; }

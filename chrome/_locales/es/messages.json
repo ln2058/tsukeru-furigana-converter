@@ -257,6 +257,9 @@
   "vocab_export_csv": {
     "message": "Descargar lista (CSV)"
   },
+  "vocab_export_anki_more": {
+    "message": "Más opciones en EZFurigana"
+  },
   "vocab_export_other": {
     "message": "Otros formatos"
   },
@@ -754,6 +757,39 @@
   },
   "content_review_first_full": {
     "message": "Repasar primero está lleno ($1 palabras)"
+  },
+  "content_held_easy": {
+    "message": "No añadida: probablemente ya conoces esta palabra."
+  },
+  "content_held_unlisted": {
+    "message": "No añadida: no está en nuestras listas de palabras."
+  },
+  "content_held_name": {
+    "message": "No añadida: es un nombre propio."
+  },
+  "content_held_no_entry": {
+    "message": "No añadida: no está en el diccionario."
+  },
+  "content_name_person": {
+    "message": "Nombre de persona"
+  },
+  "content_name_surname": {
+    "message": "Apellido"
+  },
+  "content_name_given": {
+    "message": "Nombre de pila"
+  },
+  "content_name_place": {
+    "message": "Nombre de lugar"
+  },
+  "content_name_surname_place": {
+    "message": "Apellido o nombre de lugar"
+  },
+  "content_name_org": {
+    "message": "Empresa u organización"
+  },
+  "content_name_other": {
+    "message": "Nombre propio"
   },
   "content_dock_furigana_hide": {
     "message": "Ocultar furigana"
@@ -1674,16 +1710,22 @@
     "message": "Lecturas revisadas por IA"
   },
   "ai_improved_count": {
-    "message": "$1 lecturas mejoradas"
+    "message": "$1 mejoradas"
+  },
+  "ai_improved_text": {
+    "message": "Nuestro propio modelo de IA leyó cada frase y corrigió estas lecturas."
+  },
+  "ai_private": {
+    "message": "Esta revisión se hace en nuestro servidor. Tu texto no se envía para ello a ninguna empresa de IA externa."
   },
   "ai_all_fine": {
-    "message": "Se revisaron las palabras con más de una lectura. No hubo que cambiar ninguna."
+    "message": "Nuestro propio modelo de IA revisó las palabras de esta página con más de una lectura. No hubo que cambiar ninguna."
   },
   "ai_limit_reached": {
     "message": "Has usado las revisiones por IA de hoy, así que el resto tiene lecturas normales."
   },
   "ai_could_check": {
-    "message": "$1 palabras de esta página tienen más de una lectura. Tsukeru Plus las revisa con IA."
+    "message": "$1 palabras de esta página tienen más de una lectura. Con Tsukeru Plus, nuestro propio modelo de IA elige la lectura según la frase."
   },
   "ai_show_in_text": {
     "message": "Mostrar en el texto"

@@ -316,13 +316,13 @@ for (const browserName of ['chrome', 'firefox']) {
   test(`${browserName} an easy word is added only when checked again on a later day`, () => {
     const store = Words.createStore();
     const input = { word: '学校', reading: 'がっこう' };
-    assert.equal(Words.captureWord(store, input, T0, { easy: true }).state, null);
-    assert.equal(Words.captureWord(store, input, T0 + 60 * 1000, { easy: true }).state, null);
+    assert.equal(Words.captureWord(store, input, T0, { hold: 'easy' }).state, null);
+    assert.equal(Words.captureWord(store, input, T0 + 60 * 1000, { hold: 'easy' }).state, null);
     assert.equal(store.records['学校\u0000がっこう'], undefined);
     assert.equal(store.metaDirty, true);
-    assert.equal(Words.captureWord(store, input, T0 + DAY, { easy: true }).state, 'learning');
+    assert.equal(Words.captureWord(store, input, T0 + DAY, { hold: 'easy' }).state, 'learning');
     // A word that is not easy is added on its first check.
-    assert.equal(Words.captureWord(store, { word: '経済', reading: 'けいざい' }, T0, { easy: false }).state, 'learning');
+    assert.equal(Words.captureWord(store, { word: '経済', reading: 'けいざい' }, T0, { hold: '' }).state, 'learning');
   });
 
   test(`${browserName} review first moves a word into Learning, holds 20 words, and syncs with the choice`, () => {
@@ -371,5 +371,37 @@ for (const browser of ['chrome', 'firefox']) {
     assert.equal(standing('思う', '5', '0', 'learning'), 'learning');
     // Without a level or enough evidence only their marks count, as before.
     assert.equal(standing('思う', '5', '0', null, { ready: false, ability: 8, level: null }), 'new');
+  });
+}
+
+for (const browser of ['chrome', 'firefox']) {
+  test(`${browser} a clicked word waits only when it is clearly easy, on no word list, or without an entry`, () => {
+    const sandbox = {};
+    for (const file of ['vocab-model.js', 'word-rules.js']) {
+      vm.runInNewContext(readFileSync(new URL(`../${browser}/js/${file}`, import.meta.url), 'utf8'), sandbox);
+    }
+    const { TsukeruWords: Words, TsukeruVocab: Vocab } = sandbox;
+    const n3 = { ready: true, ability: Vocab.levelAbility('n3'), level: 'n3' };
+    const hold = (jlpt, band, estimate = n3, entry = true) => Words.lookupHold({ jlpt, band, entry }, estimate);
+    assert.equal(hold('5', '0'), 'easy', 'two levels below N3');
+    assert.equal(hold('4', '1'), 'easy', 'a common word one level below: needs its band');
+    assert.equal(hold('2', '10'), '');
+    assert.equal(hold('', '20'), '', 'an unusual word with a frequency (忖度) is worth learning');
+    assert.equal(hold('', ''), 'unlisted', 'mostly names');
+    assert.equal(hold('5', '0', n3, false), 'noEntry');
+    // The estimate alone counts too, once it rests on something.
+    assert.equal(hold('4', '1', { ready: true, ability: 20, level: null }), 'easy');
+    assert.equal(hold('4', '1', { ready: false, ability: 20, level: null }), '');
+
+    const store = Words.createStore();
+    const name = { word: '田中', reading: 'たなか' };
+    const first = Words.captureWord(store, name, T0, { hold: 'unlisted' });
+    assert.deepEqual([first.state, first.held], [null, 'unlisted']);
+    assert.equal(Words.captureWord(store, name, T0 + DAY, { hold: 'unlisted' }).state, 'learning');
+    // Nothing to learn from, however often it is looked up; the reader can still add it.
+    const other = { word: '海原雄山', reading: 'かいばらゆうざん' };
+    for (const day of [0, 1, 2]) assert.equal(Words.captureWord(store, other, T0 + day * DAY, { hold: 'noEntry' }).held, 'noEntry');
+    assert.equal(Words.setWordState(store, other, 'learning', T0 + 3 * DAY).state, 'learning');
+    assert.equal(Words.captureWord(store, other, T0 + 4 * DAY, { hold: 'noEntry' }).state, 'learning');
   });
 }

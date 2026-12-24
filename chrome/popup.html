@@ -282,14 +282,18 @@
       </section>
       <div id="pageProfile" class="result-profile" hidden>
         <span id="pageProfileMeter" class="result-profile-meter" role="img"></span>
+        <button type="button" id="pageAi" class="page-ai-pill" aria-expanded="false" aria-controls="pageAiPanel" hidden>
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" focusable="false"><path d="M8 .5 9.6 6.4 15.5 8 9.6 9.6 8 15.5 6.4 9.6.5 8l5.9-1.6Z"/></svg>
+          <span id="pageAiLabel"></span>
+        </button>
         <p id="pageProfileSummary" class="result-profile-summary" aria-live="polite"></p>
         <span id="pageProfileCoverage" class="result-profile-coverage" hidden></span>
       </div>
-      <section id="pageAi" class="video-words page-ai" aria-labelledby="pageAiTitle" hidden>
-        <h2 id="pageAiTitle" class="section-title"></h2>
-        <p id="pageAiText" class="video-words-note" aria-live="polite"></p>
+      <section id="pageAiPanel" class="page-ai-panel" aria-labelledby="pageAiLabel" hidden>
+        <p id="pageAiText" class="page-ai-text"></p>
         <ul id="pageAiWords" class="page-ai-words" hidden></ul>
         <button type="button" id="pageAiShow" class="text-action page-ai-show" aria-pressed="false" hidden></button>
+        <p class="page-ai-note" data-i18n="ai_private">This check runs on our server. Your text isn't sent to an outside AI company for it.</p>
         <a id="pageAiLink" class="primary-link" target="_blank" rel="noopener noreferrer" hidden></a>
       </section>
       <section id="videoWordsSlip" class="video-words" aria-labelledby="videoWordsTitle" hidden>
@@ -364,7 +368,7 @@
         </div>
         <a id="startReviewLink" class="primary-link word-review-strip-action" href="https://www.ezfurigana.com/#review" target="_blank" rel="noopener noreferrer" data-i18n="review_now" hidden>Review now</a>
       </section>
-      <section id="ankiCard" class="video-words anki-card" aria-labelledby="ankiCardTitle" hidden>
+      <section id="ankiCard" class="video-words anki-card" tabindex="-1" aria-labelledby="ankiCardTitle" hidden>
         <button type="button" id="ankiCardClose" class="popup-notice-close anki-card-close" aria-label="Close" data-i18n-aria-label="content_close" hidden>&times;</button>
         <h2 id="ankiCardTitle" class="popup-note-title"></h2>
         <p id="ankiCardText" class="video-words-note" role="status"></p>
@@ -424,7 +428,8 @@
           <details class="export-disclosure word-ledger-export">
             <summary class="word-ledger-tool" data-i18n="vocab_export_menu">Export</summary>
             <div class="export-menu">
-              <a id="ankiExportLink" class="vocab-action-btn" href="https://www.ezfurigana.com/#anki-export" target="_blank" rel="noopener noreferrer" data-i18n="vocab_export_anki">Export to Anki</a>
+              <button type="button" id="ankiExportBtn" class="vocab-action-btn" data-i18n="vocab_export_anki">Export to Anki</button>
+              <a id="ankiExportLink" class="text-action export-menu-link" href="https://www.ezfurigana.com/#anki-export" target="_blank" rel="noopener noreferrer" data-i18n="vocab_export_anki_more">More options on EZFurigana</a>
               <p class="export-menu-label" data-i18n="vocab_export_other">Other formats</p>
               <button id="exportVocabBtn" class="vocab-action-btn" data-i18n="vocab_export_csv">Download list (CSV)</button>
             </div>

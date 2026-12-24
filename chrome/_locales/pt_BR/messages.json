@@ -257,6 +257,9 @@
   "vocab_export_csv": {
     "message": "Baixar lista (CSV)"
   },
+  "vocab_export_anki_more": {
+    "message": "Mais opções no EZFurigana"
+  },
   "vocab_export_other": {
     "message": "Outros formatos"
   },
@@ -754,6 +757,39 @@
   },
   "content_review_first_full": {
     "message": "Revisar primeiro está cheio ($1 palavras)"
+  },
+  "content_held_easy": {
+    "message": "Não adicionada: você provavelmente já conhece esta palavra."
+  },
+  "content_held_unlisted": {
+    "message": "Não adicionada: não está nas nossas listas de palavras."
+  },
+  "content_held_name": {
+    "message": "Não adicionada: é um nome próprio."
+  },
+  "content_held_no_entry": {
+    "message": "Não adicionada: não está no dicionário."
+  },
+  "content_name_person": {
+    "message": "Nome de pessoa"
+  },
+  "content_name_surname": {
+    "message": "Sobrenome"
+  },
+  "content_name_given": {
+    "message": "Primeiro nome"
+  },
+  "content_name_place": {
+    "message": "Nome de lugar"
+  },
+  "content_name_surname_place": {
+    "message": "Sobrenome ou nome de lugar"
+  },
+  "content_name_org": {
+    "message": "Empresa ou organização"
+  },
+  "content_name_other": {
+    "message": "Nome próprio"
   },
   "content_dock_furigana_hide": {
     "message": "Ocultar furigana"
@@ -1674,16 +1710,22 @@
     "message": "Leituras verificadas por IA"
   },
   "ai_improved_count": {
-    "message": "$1 leituras melhoradas"
+    "message": "$1 melhoradas"
+  },
+  "ai_improved_text": {
+    "message": "Nosso próprio modelo de IA leu cada frase e corrigiu estas leituras."
+  },
+  "ai_private": {
+    "message": "Esta verificação é feita no nosso servidor. Seu texto não é enviado para isso a nenhuma empresa de IA externa."
   },
   "ai_all_fine": {
-    "message": "As palavras com mais de uma leitura foram verificadas. Nenhuma precisou mudar."
+    "message": "Nosso próprio modelo de IA verificou as palavras desta página com mais de uma leitura. Nenhuma precisou mudar."
   },
   "ai_limit_reached": {
     "message": "As verificações por IA de hoje acabaram, então o resto tem leituras normais."
   },
   "ai_could_check": {
-    "message": "$1 palavras aqui têm mais de uma leitura. O Tsukeru Plus as verifica com IA."
+    "message": "$1 palavras aqui têm mais de uma leitura. Com o Tsukeru Plus, nosso próprio modelo de IA escolhe a leitura de acordo com a frase."
   },
   "ai_show_in_text": {
     "message": "Mostrar no texto"

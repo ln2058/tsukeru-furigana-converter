@@ -261,6 +261,9 @@
   "vocab_export_csv": {
     "message": "목록 다운로드(CSV)"
   },
+  "vocab_export_anki_more": {
+    "message": "EZFurigana에서 옵션 더 보기"
+  },
   "vocab_export_other": {
     "message": "다른 형식"
   },
@@ -766,6 +769,39 @@
   },
   "content_review_first_full": {
     "message": "먼저 복습 목록이 가득 찼습니다($1개 단어)"
+  },
+  "content_held_easy": {
+    "message": "추가되지 않음: 이미 아는 단어일 가능성이 높습니다"
+  },
+  "content_held_unlisted": {
+    "message": "추가되지 않음: 단어 목록에 없는 단어입니다"
+  },
+  "content_held_name": {
+    "message": "추가되지 않음: 고유명사입니다"
+  },
+  "content_held_no_entry": {
+    "message": "추가되지 않음: 사전에 없는 단어입니다"
+  },
+  "content_name_person": {
+    "message": "사람 이름"
+  },
+  "content_name_surname": {
+    "message": "성씨"
+  },
+  "content_name_given": {
+    "message": "이름(성 제외)"
+  },
+  "content_name_place": {
+    "message": "지명"
+  },
+  "content_name_surname_place": {
+    "message": "성씨 또는 지명"
+  },
+  "content_name_org": {
+    "message": "회사·단체 이름"
+  },
+  "content_name_other": {
+    "message": "고유명사"
   },
   "content_dock_furigana_hide": {
     "message": "후리가나 숨기기"
@@ -1691,16 +1727,22 @@
     "message": "AI가 확인한 읽는 법"
   },
   "ai_improved_count": {
-    "message": "읽는 법 $1개를 고쳤습니다"
+    "message": "$1개 수정"
+  },
+  "ai_improved_text": {
+    "message": "자체 AI 모델이 문장을 읽고 다음 읽는 법을 고쳤습니다."
+  },
+  "ai_private": {
+    "message": "이 확인은 저희 서버에서 이루어지며, 이를 위해 텍스트를 외부 AI 회사에 보내지 않습니다."
   },
   "ai_all_fine": {
-    "message": "읽는 법이 여럿인 단어를 확인했습니다. 고칠 것이 없었습니다."
+    "message": "읽는 법이 여럿인 단어를 자체 AI 모델이 확인했습니다. 고칠 것이 없었습니다."
   },
   "ai_limit_reached": {
     "message": "오늘의 AI 확인을 모두 사용해 나머지는 일반 읽는 법입니다."
   },
   "ai_could_check": {
-    "message": "이 페이지에는 읽는 법이 여럿인 단어가 $1개 있습니다. Tsukeru Plus는 AI로 확인합니다."
+    "message": "이 페이지에는 읽는 법이 여럿인 단어가 $1개 있습니다. Tsukeru Plus에서는 자체 AI 모델이 문장을 읽고 읽는 법을 고릅니다."
   },
   "ai_show_in_text": {
     "message": "본문에서 보기"

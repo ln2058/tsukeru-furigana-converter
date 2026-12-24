@@ -22,6 +22,10 @@
 - **Tidier dictionary popup**: the word, its reading and its badges share one line with the audio button, so the meaning starts higher. Meanings stand out more, and examples have a rail of their own.
 - **Pitch accent appears when you play a word** in the dictionary popup, instead of always. To see it all the time, turn on "Always show pitch accent" in Settings.
 - **Explain shows the sentence**: the button in the dictionary popup holds the sentence it is about, and pressing it opens the sentence with furigana, above its explanation. The page buttons and video captions show furigana there too. The parts it quotes have furigana too, and a free account sees how many explanations are left this week.
+- **My Words adds fewer words you don't need**: a word you click is not added when your level or the vocabulary estimate says you probably know it, when it is on no word list (mostly names), or when it has no dictionary entry. The dictionary popup says why, and Learning still adds it. Except for words without an entry, looking one up again on another day adds it.
+- **Names in the dictionary popup**: a name without a dictionary entry says what it is, such as a person's name or a place name, and shows its reading and audio.
+- **AI-checked readings take less room in the popup**: a small pill beside the page's level bar, like the one on EZFurigana. Click it for what our own AI model changed.
+- **Export to Anki makes the cards in the popup** instead of opening EZFurigana, and brings back the Anki box if you closed it. The box can now also be closed while there are no new cards; it returns when there are. The website's export is under More options.
 - **Clearer buttons at the top of the popup**: `</>` for the source code, a star for store reviews, and a finer Supporter symbol that matches them.
 - Links to plans open the Tsukeru Plus page once it is on sale.
 - Updates are applied as soon as Tsukeru is idle.
@@ -29,6 +33,7 @@
 ### Fixed
 
 - In video subtitles, "1 new" and the video's new words ignored your level. They now leave out words your level or the vocabulary estimate says you know, words you are learning, and interjections such as へえ. The word counts in the popup follow the same rule.
+- Common words one level below yours were added on the first click, although easy words should wait for a second one.
 - Closing the popup while an Anki file was being made lost the file, although its cards were counted. The finished cards now wait in My Words for up to a week, and saving or sending them uses no more cards.
 - On YouTube, furigana could push the last character of a caption line onto a row of its own.
 - The dictionary popup could open in a space too small to show the meaning, although there was more room on the other side of the word. Its close button now always stays in the top right corner.

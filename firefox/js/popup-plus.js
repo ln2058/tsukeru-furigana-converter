@@ -240,10 +240,20 @@ function aiWordItem(word) {
 
 let aiOfferNoted = false;
 
-/** Fill the AI card from the active page: what was checked, or how many words could be. */
+/** Open or close the AI pill's details; an offer inside counts as shown once it is opened. */
+function openPageAi(open) {
+  document.getElementById('pageAi').setAttribute('aria-expanded', String(open));
+  document.getElementById('pageAiPanel').hidden = !open;
+  if (open && !document.getElementById('pageAiLink').hidden && !aiOfferNoted) {
+    aiOfferNoted = true;
+    noteShown('extension_ai');
+  }
+}
+
+/** Fill the AI pill and its details from the active page: what was checked, or how many words could be. */
 export async function refreshPageAi() {
-  const card = document.getElementById('pageAi');
-  if (!card) return;
+  const pill = document.getElementById('pageAi');
+  if (!pill) return;
   await loadPlusPlan();
   const tab = await getActiveTab().catch(() => null);
   let answer = null;
@@ -256,31 +266,28 @@ export async function refreshPageAi() {
   const active = counts?.active === true;
   // Nothing was sent, no word had two readings, or there is no plan to name: say nothing.
   if (!counts || (!active && !(counts.eligible > 0 && plusOffered())) || (active && !counts.checked && !answer.words?.length)) {
-    card.hidden = true;
+    pill.hidden = true;
+    openPageAi(false);
     return;
   }
   const text = document.getElementById('pageAiText');
   const list = document.getElementById('pageAiWords');
   const show = document.getElementById('pageAiShow');
   const link = document.getElementById('pageAiLink');
-  const words = Array.isArray(answer.words) ? answer.words.slice(0, 60) : [];
-  document.getElementById('pageAiTitle').textContent = active
-    ? t('ai_checked', undefined, 'AI checked')
-    : t('ai_readings', undefined, 'AI-checked readings');
-  if (active) {
-    text.textContent = words.length
-      ? t('ai_improved_count', [count(words.length)], `${count(words.length)} readings improved`)
-      : t('ai_all_fine', undefined, 'The readings of words with more than one were checked. None needed changing.');
-    if (counts.limitReached) text.textContent += ` ${t('ai_limit_reached', undefined, "Today's AI checks are used, so the rest has normal readings.")}`;
-  } else {
-    text.textContent = t('ai_could_check', [count(counts.eligible)], `${count(counts.eligible)} words here have more than one reading. Tsukeru Plus checks them with AI.`);
-    if (!aiOfferNoted) {
-      aiOfferNoted = true;
-      noteShown('extension_ai');
-    }
-  }
+  const words = active && Array.isArray(answer.words) ? answer.words.slice(0, 60) : [];
+  document.getElementById('pageAiLabel').textContent = !active
+    ? t('ai_readings', undefined, 'AI-checked readings')
+    : words.length
+      ? t('ai_improved_count', [count(words.length)], `${count(words.length)} improved`)
+      : t('ai_checked', undefined, 'AI checked');
+  text.textContent = !active
+    ? t('ai_could_check', [count(counts.eligible)], `${count(counts.eligible)} words here can be read more than one way. With Tsukeru Plus, our own AI model chooses the reading from the sentence.`)
+    : words.length
+      ? t('ai_improved_text', undefined, 'Our own AI model read each sentence and corrected these readings.')
+      : t('ai_all_fine', undefined, 'Our own AI model checked the words here that can be read more than one way. No changes were needed.');
+  if (active && counts.limitReached) text.textContent += ` ${t('ai_limit_reached', undefined, "Today's AI checks are used, so the rest has normal readings.")}`;
   list.replaceChildren(...words.map(aiWordItem));
-  list.hidden = !active || !words.length;
+  list.hidden = !words.length;
   show.hidden = list.hidden;
   show.textContent = t('ai_show_in_text', undefined, 'Show in text');
   show.setAttribute('aria-pressed', String(answer.marked === true));
@@ -293,7 +300,8 @@ export async function refreshPageAi() {
   const offer = planLink('extension_ai');
   link.href = offer.href;
   link.textContent = offer.label;
-  card.hidden = false;
+  pill.hidden = false;
+  pill.onclick = () => openPageAi(pill.getAttribute('aria-expanded') !== 'true');
 }
 
 // ── One-time notes, and the AI switch ────────────────────────────────────────
