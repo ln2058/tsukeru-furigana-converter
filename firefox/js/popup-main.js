@@ -38,6 +38,8 @@ import { initLevelAsk } from './popup-level.js';
 import { initDiscover, resetDiscover, showDiscover } from './popup-discover.js';
 import { initKakurenboSlip } from './popup-kakurenbo.js';
 import { prefetchSupporterPerks, sentenceAudioOffered, showSupporterView } from './popup-supporter.js';
+import { initPlus, loadPlusPlan, pageAllowanceText, planLink, plusOffered, refreshPageAi, trialEndText } from './popup-plus.js';
+import { initAnkiCard } from './popup-anki.js';
 import { storeReviewUrl } from './review-prompt.js';
 
 // ── Tab navigation ────────────────────────────────────────────────────────────
@@ -59,6 +61,7 @@ function selectTab(targetTab) {
     loadMyWords();
   } else if (targetTab === 'page') {
     requestPageWordsRefresh();
+    void refreshPageAi();
   } else if (targetTab === 'discover') {
     showDiscover();
   }
@@ -159,7 +162,7 @@ function getEzfuriganaHomeUrl() {
 // `placement` lets the pricing page count the click (the header star or the
 // account card); the extension reports nothing.
 function getEzfuriganaPricingUrl(placement = 'extension_account') {
-  return TsukeruI18n.websiteUrl(`/pricing?from=tsukeru&placement=${placement}`);
+  return planLink(placement).href;
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -198,6 +201,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     initSettingsForm();
     initMyWordsTab();
     initPageTab();
+    initAnkiCard();
+    // The star, the account card and their links follow the plan on sale.
+    void initPlus({ onPlan: () => { if (supporterStatus) renderSupporterCard(supporterStatus); } });
     // A new level changes how much of each article the reader knows.
     const levelAsk = initLevelAsk({ onChange: () => { requestPageWordsRefresh(); resetDiscover(); } });
     initDiscover({ onChooseLevel: openLevelSetting });
@@ -263,14 +269,17 @@ function renderSupporterCard(status) {
     // websiteUrl keeps the display language's prefix (/zh/account); new URL('/account', …) would drop it.
     supporterLink.href = supporter ? TsukeruI18n.websiteUrl('/account') : getEzfuriganaPricingUrl('extension_header');
     supporterLink.title = supporter
-      ? t('header_title_supporter_active', undefined, "You're a Supporter")
-      : t('header_title_become_supporter', undefined, 'Become a Supporter');
+      ? (status.tier === 'plus' ? t('plus_name', undefined, 'Tsukeru Plus') : t('header_title_supporter_active', undefined, "You're a Supporter"))
+      : plusOffered() ? t('plus_name', undefined, 'Tsukeru Plus') : t('header_title_become_supporter', undefined, 'Become a Supporter');
     supporterLink.setAttribute('aria-label', supporterLink.title);
   }
   if (!card) return;
   // Re-rendering the same state must not replay the check animation.
   if (card.dataset.state !== state) card.dataset.state = state;
-  document.getElementById('supporterCardText').textContent = copy.text();
+  const plus = status?.tier === 'plus';
+  document.getElementById('supporterCardText').textContent = plus && status.trialUntil
+    ? trialEndText(status.trialUntil)
+    : plus ? t('plus_state_on', undefined, 'Connected with Tsukeru Plus') : copy.text();
   const meta = document.getElementById('supporterCardMeta');
   if (state === 'supporter' && Number.isFinite(status.checkedAt)) {
     meta.textContent = t('supporter_checked', [relativeTime(status.checkedAt)], `Checked ${relativeTime(status.checkedAt)}`);
@@ -279,7 +288,9 @@ function renderSupporterCard(status) {
   }
   meta.hidden = !meta.textContent;
   const action = document.getElementById('supporterCardAction');
-  action.textContent = copy.action();
+  action.textContent = copy.pricing && plusOffered()
+    ? (status.trialAvailable ? t('plus_start_trial', undefined, 'Start free trial') : planLink('extension_account').label)
+    : copy.action();
   action.href = copy.pricing ? getEzfuriganaPricingUrl()
     : copy.signIn ? TsukeruI18n.signInUrl('tsukeru_connect') : TsukeruI18n.websiteUrl(copy.path);
   action.hidden = false;
@@ -306,6 +317,13 @@ function renderCaptionAllowance() {
     .then((response) => {
       line.textContent = response?.success ? captionAllowanceText(response.allowance) : '';
       line.hidden = !line.textContent;
+      return loadPlusPlan({ fresh: true });
+    })
+    .then(() => {
+      const pages = document.getElementById('supporterCardPages');
+      if (!pages) return;
+      pages.textContent = pageAllowanceText();
+      pages.hidden = !pages.textContent;
     })
     .catch(() => { line.hidden = true; });
 }

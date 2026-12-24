@@ -145,7 +145,7 @@ for (const browser of ['chrome', 'firefox']) {
   });
 
   test(`${browser} invalid preferences use native Auto resolution and load failures use English`, async () => {
-    for (const preference of ['', 'fr', 'zh-Hant', '../ja', null, ['ko'], { toString: () => 'ko' }]) {
+    for (const preference of ['', 'de', 'zh-Hant', '../ja', null, ['ko'], { toString: () => 'ko' }]) {
       const fixture = extension(browser, { preference, auto: 'zh-TW' });
       await fixture.i18n.ready();
       assert.equal(fixture.i18n.preference(), '');
@@ -268,7 +268,7 @@ for (const browser of ['chrome', 'firefox']) {
     const listeners = {};
     const event = name => ({ addListener(fn) { (listeners[name] ||= []).push(fn); } });
     Object.assign(fixture.sandbox, {
-      refreshWordBadge() {}, isWordsAction: () => false, isVocabAction: () => false,
+      refreshWordBadge() {}, isWordsAction: () => false, isVocabAction: () => false, isAnkiAction: () => false,
       flushStats: async () => false,
     });
     Object.assign(fixture.sandbox.chrome, {
@@ -306,7 +306,7 @@ for (const browser of ['chrome', 'firefox']) {
     const payload = { action: 'lookupLocalizedDefinition', word: '本', reading: 'ほん', readingType: 'hiragana', uiLocale: 'ko', cacheOnly: true };
     for (const [change, sender] of [[{}, 'external'], [{ word: {} }, 'internal-id'],
       [{ word: 'a'.repeat(65) }, 'internal-id'], [{ reading: '\n' }, 'internal-id'],
-      [{ uiLocale: 'fr' }, 'internal-id'], [{ cacheOnly: 'false' }, 'internal-id'],
+      [{ uiLocale: 'de' }, 'internal-id'], [{ cacheOnly: 'false' }, 'internal-id'],
       [{ readingType: 'other' }, 'internal-id']]) {
       const invalid = await new Promise(resolve => handler({ ...payload, ...change }, { id: sender }, resolve));
       assert.equal(invalid.success, false);
@@ -355,7 +355,8 @@ for (const browser of ['chrome', 'firefox']) {
       storeReviewUrl: (store, language) => `${store}:${language}`,
       initReviewPrompt(options) { reviewPrompts.push(options); },
       initDiscover() {}, resetDiscover() {}, showDiscover() { assert.fail('Settings reload should not load Discover'); }, initKakurenboSlip() {},
-      prefetchSupporterPerks() {}, showSupporterView() {},
+      prefetchSupporterPerks() {}, showSupporterView() {}, initPlus() {}, initAnkiCard() {},
+      planLink: (placement) => ({ href: fixture.i18n.websiteUrl(`/pricing?from=tsukeru&placement=${placement}`), label: '' }), plusOffered: () => false,
       t: fixture.i18n.t,
     });
     vm.runInNewContext(read(browser, 'js/popup-main.js').replace(/^import\s[\s\S]*?;\r?\n/gm, ''), fixture.sandbox);

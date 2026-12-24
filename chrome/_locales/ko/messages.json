@@ -1434,5 +1434,302 @@
   },
   "status_captions_only": {
     "message": "이 페이지에는 일본어 본문이 없습니다. 동영상의 일본어 자막에 후리가나가 표시됩니다."
+  },
+  "caption_file_problem": {
+    "message": "이 파일에서 일본어 자막을 찾지 못했습니다."
+  },
+  "caption_study_pause": {
+    "message": "한 줄마다 일시정지"
+  },
+  "caption_study_repeat": {
+    "message": "이 줄 반복"
+  },
+  "caption_study_second": {
+    "message": "두 번째 언어"
+  },
+  "caption_file_open": {
+    "message": "자막 파일 열기"
+  },
+  "caption_shift_later": {
+    "message": "자막 늦추기"
+  },
+  "caption_shift_earlier": {
+    "message": "자막 앞당기기"
+  },
+  "caption_shift": {
+    "message": "타이밍"
+  },
+  "caption_line_jump": {
+    "message": "이 줄부터 재생"
+  },
+  "caption_line_one_new": {
+    "message": "새 단어 1개: $1"
+  },
+  "caption_lines_title": {
+    "message": "이 동영상의 자막 목록"
+  },
+  "caption_lines_none": {
+    "message": "이 동영상의 자막을 찾지 못했습니다. 가지고 있는 자막 파일을 열 수 있습니다."
+  },
+  "caption_second_none": {
+    "message": "이 동영상에는 사용 중인 언어의 자막이 없습니다."
+  },
+  "caption_second_hint": {
+    "message": "포인터를 올리면 읽을 수 있습니다"
+  },
+  "video_words_no_new": {
+    "message": "추가할 새 단어가 없습니다."
+  },
+  "anki_sent_count": {
+    "message": "Anki로 카드 $1장을 보냈습니다."
+  },
+  "video_words_added": {
+    "message": "내 단어에 $1개를 추가했습니다."
+  },
+  "video_words_add_all": {
+    "message": "모두 내 단어에 추가"
+  },
+  "anki_add_all": {
+    "message": "모두 Anki에 추가"
+  },
+  "caption_tool_lines_short": {
+    "message": "자막"
+  },
+  "video_words_plus": {
+    "message": "Tsukeru Plus를 쓰면 동영상의 새 단어를 한 번에 내 단어나 Anki에 추가할 수 있습니다."
+  },
+  "caption_limit_plus_text": {
+    "message": "자막의 후리가나와 단어 찾기는 내일까지 멈춥니다. Tsukeru Plus에는 하루 제한이 없습니다."
+  },
+  "plus_see": {
+    "message": "Tsukeru Plus 보기"
+  },
+  "page_limit_title": {
+    "message": "오늘의 무료 $1자를 모두 사용했습니다."
+  },
+  "page_limit_guest_text": {
+    "message": "무료로 로그인하면 하루 $1자까지 쓸 수 있습니다. 하루 제한이 없는 Tsukeru Plus를 7일 동안 무료로 체험할 수도 있습니다. 카드는 필요 없습니다."
+  },
+  "page_limit_trial_text": {
+    "message": "Tsukeru Plus는 페이지와 동영상 자막에 하루 제한이 없습니다. 7일 동안 무료로 체험해 보세요. 카드는 필요 없습니다."
+  },
+  "page_limit_free_text": {
+    "message": "Tsukeru Plus는 페이지와 동영상 자막에 하루 제한이 없고, AI가 읽는 법을 확인합니다."
+  },
+  "page_limit_note": {
+    "message": "오늘의 무료 글자 수를 모두 사용했습니다. 내일 다시 후리가나를 쓸 수 있습니다."
+  },
+  "plus_start_trial": {
+    "message": "무료 체험 시작"
+  },
+  "plus_connected_toast": {
+    "message": "Tsukeru가 연결되었고 Tsukeru Plus가 켜져 있습니다."
+  },
+  "anki_sent_now": {
+    "message": "Anki로 보냈습니다."
+  },
+  "anki_added_guest": {
+    "message": "내 단어에 추가했습니다. 무료로 로그인하면 Anki로 보낼 수 있습니다."
+  },
+  "anki_added_waiting": {
+    "message": "내 단어에 준비됨: 새 카드 $1장"
+  },
+  "anki_error_closed": {
+    "message": "이 컴퓨터에서 Anki를 연 뒤 내 단어에서 새 카드를 보내세요."
+  },
+  "anki_error_limit": {
+    "message": "이번 달 Anki 카드를 모두 사용했습니다."
+  },
+  "anki_error_sign_in": {
+    "message": "무료로 로그인하면 단어를 Anki로 보낼 수 있습니다."
+  },
+  "anki_error_busy": {
+    "message": "다른 덱을 보내는 중입니다. 잠시 후 다시 시도하세요."
+  },
+  "anki_error_failed": {
+    "message": "Anki로 보내지 못했습니다. 단어는 내 단어에 그대로 있습니다."
+  },
+  "anki_add": {
+    "message": "Anki에 추가"
+  },
+  "anki_added": {
+    "message": "추가됨"
+  },
+  "anki_sign_in": {
+    "message": "무료로 로그인하면 단어를 Anki로 보낼 수 있습니다."
+  },
+  "anki_unavailable": {
+    "message": "지금은 Anki 내보내기를 사용할 수 없습니다."
+  },
+  "anki_none_new": {
+    "message": "새 카드가 없습니다. 찾아본 단어가 여기에서 카드가 됩니다."
+  },
+  "anki_new_cards": {
+    "message": "새 카드 $1장"
+  },
+  "anki_problem_closed": {
+    "message": "Anki가 응답하지 않습니다. Anki를 열고 AnkiConnect 애드온이 설치되어 있는지 확인하세요."
+  },
+  "anki_problem_denied": {
+    "message": "Anki에서 한 번 허용해야 합니다. 버튼을 다시 누르고 Anki에서 허용하세요."
+  },
+  "anki_problem_limit": {
+    "message": "이번 달 Anki 카드를 모두 사용했습니다."
+  },
+  "anki_problem_busy": {
+    "message": "덱을 너무 많이 만들었습니다. 나중에 다시 시도하세요."
+  },
+  "anki_problem_failed": {
+    "message": "완료하지 못했습니다. 카드는 그대로 있으니 다시 시도하세요."
+  },
+  "anki_left": {
+    "message": "이번 달 $2장 중 $1장 남음"
+  },
+  "anki_send": {
+    "message": "Anki로 보내기"
+  },
+  "anki_save_file": {
+    "message": "Anki 파일 저장"
+  },
+  "anki_direct_off": {
+    "message": "데스크톱 Anki로 보내기 중지"
+  },
+  "anki_direct_on": {
+    "message": "데스크톱 Anki로 바로 보내기"
+  },
+  "anki_building": {
+    "message": "카드를 만드는 중…"
+  },
+  "anki_file_done": {
+    "message": "카드 $1장을 저장했습니다. 파일을 열면 Anki에 추가됩니다."
+  },
+  "anki_allow_in_anki": {
+    "message": "Anki에 표시되는 창에서 Tsukeru를 허용하세요."
+  },
+  "anki_direct_ready": {
+    "message": "이 컴퓨터의 Anki에 연결되었습니다."
+  },
+  "anki_progress": {
+    "message": "카드 $2장 중 $1장"
+  },
+  "plus_name": {
+    "message": "Tsukeru Plus"
+  },
+  "plus_state_on": {
+    "message": "Tsukeru Plus로 연결됨"
+  },
+  "page_popup_done": {
+    "message": "페이지: 오늘의 $1자를 모두 사용했습니다"
+  },
+  "page_popup_left": {
+    "message": "페이지: 오늘 $2자 중 $1자 남음"
+  },
+  "plus_trial_left": {
+    "message": "무료 체험: $1일 남음"
+  },
+  "plus_row_ai": {
+    "message": "AI가 확인한 읽는 법"
+  },
+  "plus_row_ai_text": {
+    "message": "人気(にんき 또는 ひとけ)처럼 읽는 법이 여럿인 단어를 AI가 문장을 읽고 고릅니다."
+  },
+  "plus_cell_ai": {
+    "message": "모든 페이지와 동영상"
+  },
+  "plus_row_pages": {
+    "message": "페이지의 후리가나"
+  },
+  "plus_cell_chars": {
+    "message": "하루 $1자"
+  },
+  "plus_row_words": {
+    "message": "동영상의 새 단어"
+  },
+  "plus_row_words_text": {
+    "message": "자막 문장과 함께 모두 내 단어나 Anki에 추가합니다."
+  },
+  "plus_cell_first_words": {
+    "message": "처음 $1개"
+  },
+  "plus_cell_all_words": {
+    "message": "전부"
+  },
+  "plus_row_anki": {
+    "message": "Anki 카드"
+  },
+  "plus_cell_month": {
+    "message": "한 달 $1장"
+  },
+  "plus_cell_up_to_day": {
+    "message": "하루 최대 $1회"
+  },
+  "plus_cell_up_to_words": {
+    "message": "하루 최대 새 단어 $1개"
+  },
+  "plus_trial_started": {
+    "message": "무료 체험이 시작되었습니다. 7일 동안 페이지와 동영상 자막에 하루 제한이 없습니다."
+  },
+  "plus_trial_used": {
+    "message": "이 계정은 이미 무료 체험을 사용했습니다."
+  },
+  "plus_trial_failed": {
+    "message": "체험을 시작하지 못했습니다. 잠시 후 다시 시도하세요."
+  },
+  "plus_lede_supporter": {
+    "message": "여기 있는 기능은 모두 서포터에 포함되어 있습니다. 감사합니다!"
+  },
+  "plus_lede_active": {
+    "message": "Tsukeru Plus가 켜져 있습니다. 감사합니다!"
+  },
+  "plus_lede": {
+    "message": "더 정확한 후리가나를 페이지와 동영상에서 하루 제한 없이."
+  },
+  "plus_col": {
+    "message": "Plus"
+  },
+  "plus_trial_note": {
+    "message": "카드는 필요 없습니다. AI가 확인한 읽는 법은 유료 요금제부터 제공됩니다."
+  },
+  "ai_checked": {
+    "message": "AI 확인 완료"
+  },
+  "ai_readings": {
+    "message": "AI가 확인한 읽는 법"
+  },
+  "ai_improved_count": {
+    "message": "읽는 법 $1개를 고쳤습니다"
+  },
+  "ai_all_fine": {
+    "message": "읽는 법이 여럿인 단어를 확인했습니다. 고칠 것이 없었습니다."
+  },
+  "ai_limit_reached": {
+    "message": "오늘의 AI 확인을 모두 사용해 나머지는 일반 읽는 법입니다."
+  },
+  "ai_could_check": {
+    "message": "이 페이지에는 읽는 법이 여럿인 단어가 $1개 있습니다. Tsukeru Plus는 AI로 확인합니다."
+  },
+  "ai_show_in_text": {
+    "message": "본문에서 보기"
+  },
+  "first_run_title": {
+    "message": "Tsukeru에 오신 것을 환영합니다"
+  },
+  "whats_new_title": {
+    "message": "Tsukeru 5.0의 새로운 기능"
+  },
+  "first_run_text": {
+    "message": "일본어 페이지를 열고 ‘적용’을 누르세요. 단어를 클릭하면 뜻이 나옵니다. 표시 언어는 설정에 있습니다."
+  },
+  "whats_new_text": {
+    "message": "동영상 자막 목록, 내 자막 파일 열기, 한 번에 만드는 Anki 카드가 추가되었습니다. 무료 계정에는 이제 페이지 글자 수의 하루 제한이 있습니다."
+  },
+  "first_run_link": {
+    "message": "페이지에서 써 보기"
+  },
+  "whats_new_link": {
+    "message": "Tsukeru Plus 보기"
+  },
+  "anki_get_connect": {
+    "message": "AnkiConnect 받기"
   }
 }

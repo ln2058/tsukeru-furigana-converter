@@ -19,7 +19,7 @@ function loadFinder(browserName) {
   const sandbox = { cleared: 0, location: { href: 'https://video.test/1' } };
   const names = ['captionPlacesNear', 'captionOverlayComment', 'noteCaptionOverlayLine', 'captionLayerWatchVideo', 'scanCaptionOverlay'];
   vm.runInNewContext(`${constants.replace(/^const /gm, 'var ')}
-var captionOverlaySpots = [], captionOverlayScans = 0, captionLayerVideoKey = '', captionVttLookedUp = false, captionCueTrack = null, looks = 0;
+var captionOverlaySpots = [], captionOverlayScans = 0, captionLayerVideoKey = '', captionVttLookedUp = false, captionCueTrack = null, looks = 0, siteSubtitles = null, captionLayers = new Map();
 function clearCaptionCueTrack() { cleared += 1; captionCueTrack = null; }
 function captionOverlayWanted() { return true; }
 function captionOverlayRoot() { looks += 1; return null; }

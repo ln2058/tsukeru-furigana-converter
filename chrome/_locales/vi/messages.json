@@ -1,0 +1,1718 @@
+{
+  "ui_lang": {
+    "message": "vi"
+  },
+  "manifest_name": {
+    "message": "Furigana Tsukeru"
+  },
+  "manifest_description": {
+    "message": "Furigana chính xác cho văn bản tiếng Nhật với EZFurigana. Có tra từ điển, lưu từ vựng và đọc thành tiếng."
+  },
+  "command_toggle_furigana_description": {
+    "message": "Bật/tắt furigana"
+  },
+  "theme_switch_to_light": {
+    "message": "Chuyển sang chế độ sáng"
+  },
+  "theme_switch_to_dark": {
+    "message": "Chuyển sang chế độ tối"
+  },
+  "header_by_label": {
+    "message": "của EZFurigana"
+  },
+  "header_support_text": {
+    "message": "Hãy ủng hộ các tính năng mới! ♥"
+  },
+  "header_title_view_source": {
+    "message": "Xem mã nguồn trên GitHub"
+  },
+  "utility_source": {
+    "message": "Mã nguồn"
+  },
+  "utility_review": {
+    "message": "Đánh giá"
+  },
+  "utility_support": {
+    "message": "Ủng hộ"
+  },
+  "header_title_become_supporter": {
+    "message": "Trở thành Supporter"
+  },
+  "header_title_supporter_active": {
+    "message": "Bạn là Supporter"
+  },
+  "header_title_review_chrome": {
+    "message": "Đánh giá trên Chrome Web Store"
+  },
+  "header_title_review_firefox": {
+    "message": "Đánh giá trên Firefox Add-ons"
+  },
+  "header_title_review_edge": {
+    "message": "Đánh giá trên Edge Add-ons"
+  },
+  "header_title_open_ezfurigana": {
+    "message": "Mở EZFurigana"
+  },
+  "tab_settings": {
+    "message": "Cài đặt"
+  },
+  "tab_discover": {
+    "message": "Khám phá"
+  },
+  "settings_section_furigana_appearance": {
+    "message": "Hiển thị furigana"
+  },
+  "settings_section_reading": {
+    "message": "Cách đọc"
+  },
+  "settings_section_appearance": {
+    "message": "Hiển thị"
+  },
+  "settings_section_page_behavior": {
+    "message": "Hoạt động trên trang"
+  },
+  "settings_preview_label": {
+    "message": "Xem trước"
+  },
+  "settings_label_size": {
+    "message": "Cỡ chữ"
+  },
+  "settings_label_color": {
+    "message": "Màu"
+  },
+  "settings_option_weight_bold": {
+    "message": "Đậm"
+  },
+  "settings_section_furigana_options": {
+    "message": "Tùy chọn furigana"
+  },
+  "settings_watch_dynamic": {
+    "message": "Áp dụng cho nội dung mới trên trang"
+  },
+  "settings_watch_dynamic_hint": {
+    "message": "Thêm furigana khi bài đăng, bình luận và trò chuyện được tải thêm, như trên YouTube và X."
+  },
+  "settings_page_dock": {
+    "message": "Nút trên trang"
+  },
+  "settings_page_dock_hint": {
+    "message": "Bật/tắt furigana, Nghe và Giải thích ở góc dưới bên phải của trang có furigana."
+  },
+  "settings_auto_site": {
+    "message": "Luôn thêm furigana trên trang web này"
+  },
+  "popup_auto_site": {
+    "message": "Luôn bật trên $1"
+  },
+  "settings_auto_sites_list": {
+    "message": "Trang web có furigana tự động"
+  },
+  "settings_auto_sites_empty": {
+    "message": "Bật công tắc bên dưới Áp dụng để thêm trang web bạn đang xem."
+  },
+  "settings_auto_site_remove": {
+    "message": "Xóa $1"
+  },
+  "settings_auto_site_failed": {
+    "message": "Không lưu được trang web này. Hãy thử lại."
+  },
+  "settings_custom_styling": {
+    "message": "Tùy chỉnh hiển thị furigana"
+  },
+  "settings_custom_styling_hint": {
+    "message": "Khi tắt, furigana dùng kiểu mặc định của trang web, và màu JLPT cùng màu từ loại sẽ bị ẩn."
+  },
+  "settings_size_smaller": {
+    "message": "Furigana nhỏ hơn"
+  },
+  "settings_size_larger": {
+    "message": "Furigana lớn hơn"
+  },
+  "settings_reset_style": {
+    "message": "Đặt lại kiểu"
+  },
+  "settings_label_reading_type": {
+    "message": "Kiểu cách đọc"
+  },
+  "settings_label_level": {
+    "message": "Mức furigana"
+  },
+  "settings_level_all": {
+    "message": "Tất cả kanji"
+  },
+  "settings_level_beyond_n1": {
+    "message": "Trên N1"
+  },
+  "settings_level_grade": {
+    "message": "Lớp ở trường"
+  },
+  "settings_level_grade_n": {
+    "message": "Lớp $1"
+  },
+  "settings_level_junior_high": {
+    "message": "Trung học cơ sở"
+  },
+  "settings_level_non_joyo": {
+    "message": "Chỉ kanji ngoài jōyō"
+  },
+  "settings_level_desc_all": {
+    "message": "Furigana cho mọi từ có kanji."
+  },
+  "settings_level_desc_jlpt": {
+    "message": "Furigana cho các từ thuộc $1 và các từ ngoài danh sách JLPT."
+  },
+  "settings_level_desc_beyond_n1": {
+    "message": "Chỉ hiện furigana cho các từ ngoài danh sách JLPT."
+  },
+  "settings_level_desc_grade": {
+    "message": "Furigana cho kanji từ $1 trở lên, cùng cách đọc đặc biệt và từ có nhiều cách đọc."
+  },
+  "settings_level_desc_non_joyo": {
+    "message": "Chỉ hiện furigana cho kanji ngoài jōyō, cách đọc đặc biệt và từ có nhiều cách đọc."
+  },
+  "settings_option_reading_hiragana": {
+    "message": "Hiragana"
+  },
+  "settings_option_reading_katakana": {
+    "message": "Katakana"
+  },
+  "settings_option_reading_romaji": {
+    "message": "Romaji"
+  },
+  "settings_romaji_style": {
+    "message": "Kiểu romaji"
+  },
+  "romaji_style_hepburn": {
+    "message": "Hepburn"
+  },
+  "romaji_style_plain": {
+    "message": "Hepburn, không dấu ngang"
+  },
+  "romaji_style_doubled": {
+    "message": "Nguyên âm viết đôi"
+  },
+  "romaji_style_kunrei": {
+    "message": "Kunrei-shiki"
+  },
+  "settings_label_highlight_mode": {
+    "message": "Tô màu"
+  },
+  "settings_highlight_off": {
+    "message": "Tắt"
+  },
+  "settings_highlight_pos": {
+    "message": "Từ loại"
+  },
+  "settings_highlight_jlpt": {
+    "message": "JLPT"
+  },
+  "settings_color_slate": {
+    "message": "Xám đá"
+  },
+  "settings_color_red": {
+    "message": "Đỏ"
+  },
+  "settings_color_blue": {
+    "message": "Xanh dương"
+  },
+  "settings_color_green": {
+    "message": "Xanh lá"
+  },
+  "settings_color_amber": {
+    "message": "Hổ phách"
+  },
+  "settings_color_purple": {
+    "message": "Tím"
+  },
+  "settings_color_white": {
+    "message": "Trắng"
+  },
+  "settings_pos_noun": {
+    "message": "Danh từ"
+  },
+  "settings_pos_verb": {
+    "message": "Động từ"
+  },
+  "settings_pos_adj": {
+    "message": "Tính từ"
+  },
+  "settings_pos_adv": {
+    "message": "Trạng từ"
+  },
+  "settings_pos_particle": {
+    "message": "Trợ từ"
+  },
+  "settings_pos_other": {
+    "message": "Khác"
+  },
+  "vocab_export_anki": {
+    "message": "Xuất sang Anki"
+  },
+  "vocab_export_csv": {
+    "message": "Tải danh sách (CSV)"
+  },
+  "vocab_export_other": {
+    "message": "Định dạng khác"
+  },
+  "vocab_export_menu": {
+    "message": "Xuất"
+  },
+  "vocab_show_more": {
+    "message": "Hiện thêm"
+  },
+  "vocab_no_items_to_export": {
+    "message": "Không có từ vựng để xuất"
+  },
+  "vocab_export_failed_short": {
+    "message": "Không xuất được các từ của bạn. Hãy thử lại."
+  },
+  "vocab_export_failed_with_reason": {
+    "message": "Xuất không thành công: $1"
+  },
+  "actions_apply": {
+    "message": "Áp dụng"
+  },
+  "actions_clear": {
+    "message": "Xóa"
+  },
+  "actions_applying": {
+    "message": "Đang thêm..."
+  },
+  "actions_applied": {
+    "message": "Đã áp dụng"
+  },
+  "actions_apply_again": {
+    "message": "Áp dụng lại với cài đặt hiện tại"
+  },
+  "notice_label_error": {
+    "message": "Lỗi"
+  },
+  "notice_label_limit": {
+    "message": "Giới hạn"
+  },
+  "notice_label_tip": {
+    "message": "Mẹo"
+  },
+  "report_modal_title": {
+    "message": "Báo cách đọc sai"
+  },
+  "report_label_word": {
+    "message": "Từ"
+  },
+  "report_label_current_reading_wrong": {
+    "message": "Cách đọc sai"
+  },
+  "report_label_context": {
+    "message": "Ngữ cảnh"
+  },
+  "report_label_correct_reading_optional": {
+    "message": "Cách đọc đúng (không bắt buộc)"
+  },
+  "report_correct_placeholder": {
+    "message": "Nhập cách đọc đúng..."
+  },
+  "report_submit_button": {
+    "message": "Gửi báo cáo"
+  },
+  "report_submitting": {
+    "message": "Đang gửi..."
+  },
+  "report_submit_success": {
+    "message": "Cảm ơn bạn! Báo cáo đã được gửi."
+  },
+  "report_submit_failed": {
+    "message": "Không gửi được báo cáo. Hãy thử lại."
+  },
+  "content_close": {
+    "message": "Đóng"
+  },
+  "content_loading": {
+    "message": "Đang tải..."
+  },
+  "content_error_loading_definition": {
+    "message": "Lỗi khi tải định nghĩa"
+  },
+  "content_dictionary_unavailable": {
+    "message": "Từ điển không khả dụng"
+  },
+  "content_no_definition_found": {
+    "message": "Không tìm thấy định nghĩa"
+  },
+  "content_alt_readings_count": {
+    "message": "Cách đọc khác ($1)"
+  },
+  "content_more_count": {
+    "message": "+$1 nữa"
+  },
+  "content_full_entry_tkgje": {
+    "message": "Mục từ đầy đủ trên TKGJE"
+  },
+  "content_play_pronunciation": {
+    "message": "Nghe phát âm"
+  },
+  "content_play_example": {
+    "message": "Nghe câu ví dụ"
+  },
+  "content_play_sentence": {
+    "message": "Nghe câu"
+  },
+  "content_show_meaning": {
+    "message": "Hiện nghĩa"
+  },
+  "content_sentence_audio_supporter": {
+    "message": "Nghe câu là tính năng của Supporter. Hãy đăng nhập ezfurigana.com bằng tài khoản Supporter để bật."
+  },
+  "content_sentence_audio_sign_in": {
+    "message": "Đăng nhập để dùng thử nghe câu miễn phí."
+  },
+  "content_sentence_audio_free_used": {
+    "message": "Bạn đã dùng hết lượt nghe câu miễn phí tuần này. Supporter có thể nghe tiếp."
+  },
+  "content_sentence_audio_free_pool": {
+    "message": "Lượt nghe câu miễn phí hôm nay đã hết. Hãy quay lại vào ngày mai hoặc trở thành Supporter để nghe tiếp."
+  },
+  "content_explain": {
+    "message": "Giải thích"
+  },
+  "content_explain_sentence": {
+    "message": "Giải thích câu này"
+  },
+  "content_explain_working": {
+    "message": "Đang giải thích…"
+  },
+  "content_explain_continue": {
+    "message": "Tiếp tục"
+  },
+  "content_explain_notice": {
+    "message": "Câu này sẽ được gửi đến OpenAI để viết lời giải thích, và OpenAI có thể dùng nó để cải thiện các mô hình của họ."
+  },
+  "content_sentence_audio_notice": {
+    "message": "Câu này sẽ được gửi đến ElevenLabs để tạo âm thanh."
+  },
+  "content_explain_ai_note": {
+    "message": "Do AI viết. Có thể có sai sót."
+  },
+  "content_explain_supporter": {
+    "message": "Giải thích câu là tính năng của Supporter. Hãy đăng nhập ezfurigana.com bằng tài khoản Supporter để bật."
+  },
+  "content_explain_sign_in": {
+    "message": "Đăng nhập để dùng thử giải thích câu miễn phí."
+  },
+  "content_explain_free_used": {
+    "message": "Bạn đã dùng hết lượt giải thích miễn phí tuần này. Supporter có nhiều hơn mỗi ngày."
+  },
+  "content_explain_limit": {
+    "message": "Bạn đã dùng hết lượt giải thích hôm nay. Ngày mai sẽ có lại."
+  },
+  "content_explain_not_available": {
+    "message": "Tài khoản này không dùng được giải thích câu."
+  },
+  "content_explain_failed": {
+    "message": "Hiện chưa dùng được giải thích. Hãy thử lại sau."
+  },
+  "content_sentence_audio_limit": {
+    "message": "Bạn đã dùng hết lượt nghe câu tháng này. Đầu tháng sau sẽ có lại."
+  },
+  "content_sentence_audio_failed": {
+    "message": "Hiện chưa dùng được nghe câu. Hãy thử lại sau."
+  },
+  "content_report_wrong_reading": {
+    "message": "Báo cách đọc sai"
+  },
+  "content_report_title": {
+    "message": "Báo cách đọc không đúng"
+  },
+  "content_report_label_word": {
+    "message": "Từ:"
+  },
+  "content_report_label_wrong_reading": {
+    "message": "Cách đọc sai:"
+  },
+  "content_report_label_context": {
+    "message": "Ngữ cảnh:"
+  },
+  "content_report_label_correction_optional": {
+    "message": "Cách đọc đúng (không bắt buộc):"
+  },
+  "content_report_submit": {
+    "message": "Gửi báo cáo"
+  },
+  "content_report_submitting": {
+    "message": "Đang gửi..."
+  },
+  "content_report_success": {
+    "message": "Cảm ơn bạn đã báo!"
+  },
+  "content_report_failed": {
+    "message": "Không gửi được báo cáo. Hãy thử lại."
+  },
+  "content_error_no_text_found": {
+    "message": "Không tìm thấy văn bản tiếng Nhật trên trang này."
+  },
+  "content_error_backend_empty": {
+    "message": "Máy chủ trả về phản hồi trống"
+  },
+  "content_apply_failed_with_reason": {
+    "message": "Không áp dụng được furigana: $1"
+  },
+  "shortcut_toggle": {
+    "message": "$1 để bật/tắt"
+  },
+  "status_open_supported_page": {
+    "message": "Hãy mở một trang http/https hoặc tệp HTML/XHTML trên máy rồi thử lại."
+  },
+  "status_enable_file_access": {
+    "message": "Để dùng Tsukeru với tệp trên máy, hãy bật \"Cho phép truy cập vào các URL của tệp\" trong trang chi tiết của tiện ích."
+  },
+  "status_local_files_not_supported": {
+    "message": "Tệp HTML trên máy cần bật \"Cho phép truy cập vào các URL của tệp\" trong Chrome hoặc Edge."
+  },
+  "status_furigana_applied": {
+    "message": "Đã áp dụng furigana"
+  },
+  "status_waiting_for_content": {
+    "message": "Đang chờ nội dung trang..."
+  },
+  "status_furigana_cleared": {
+    "message": "Đã xóa furigana"
+  },
+  "status_reload_and_retry": {
+    "message": "Không kết nối được với trang này. Hãy tải lại trang rồi thử lại."
+  },
+  "status_could_not_reach_page": {
+    "message": "Không truy cập được trang"
+  },
+  "status_failed_with_reason": {
+    "message": "Không thành công: $1"
+  },
+  "rate_limit_wait": {
+    "message": "Furigana đang tạm dừng. Thử lại sau $1."
+  },
+  "rate_limit_ready": {
+    "message": "Có thể thử lại."
+  },
+  "rate_limit_countdown_suffix": {
+    "message": "Thử lại sau $1."
+  },
+  "rate_limit_service_unavailable": {
+    "message": "Dịch vụ tạm thời không khả dụng. Hãy thử lại sau."
+  },
+  "contextMenuApplyFurigana": {
+    "message": "Áp dụng furigana cho trang"
+  },
+  "contextMenuClearFurigana": {
+    "message": "Xóa furigana"
+  },
+  "errorRateLimitShort": {
+    "message": "Đã vượt giới hạn yêu cầu. Hãy thử lại sau một giờ."
+  },
+  "errorNetworkShort": {
+    "message": "Lỗi mạng. Hãy thử lại sau."
+  },
+  "errorUnexpectedShort": {
+    "message": "Lỗi không mong muốn. Hãy thử lại."
+  },
+  "rate_limit_toast_request_count": {
+    "message": "Đang tạm dừng xử lý. Thử lại sau $1."
+  },
+  "rate_limit_toast_char_rate": {
+    "message": "Đang tạm dừng xử lý. Thử lại sau $1."
+  },
+  "rate_limit_toast_hourly": {
+    "message": "Gần đây bạn đã xử lý nhiều văn bản. Hãy thử lại sau."
+  },
+  "rate_limit_toast_daily": {
+    "message": "Đã đạt giới hạn văn bản trong ngày. Hãy thử lại vào ngày mai."
+  },
+  "rate_limit_toast_nonce": {
+    "message": "Tsukeru gặp sự cố kết nối. Hãy thử lại sau giây lát."
+  },
+  "rate_limit_toast_retry_exhausted": {
+    "message": "Tsukeru vẫn đang bận. Hãy thử lại sau."
+  },
+  "content_toast_connection_error": {
+    "message": "Tsukeru gặp sự cố kết nối. Hãy thử lại sau giây lát."
+  },
+  "content_toast_generic_error": {
+    "message": "Không thêm được furigana. Hãy thử lại."
+  },
+  "csv_header_word": {
+    "message": "Từ"
+  },
+  "csv_header_reading": {
+    "message": "Cách đọc"
+  },
+  "csv_header_definition": {
+    "message": "Định nghĩa"
+  },
+  "csv_header_sentence_plain_text": {
+    "message": "Câu (văn bản thuần)"
+  },
+  "csv_header_jlpt": {
+    "message": "JLPT"
+  },
+  "csv_header_pos": {
+    "message": "Từ loại"
+  },
+  "csv_header_date": {
+    "message": "Ngày"
+  },
+  "content_word_state_for": {
+    "message": "Trạng thái của $1"
+  },
+  "content_state_learning": {
+    "message": "Đang học"
+  },
+  "content_state_known": {
+    "message": "Đã biết"
+  },
+  "tab_this_page": {
+    "message": "Trang này"
+  },
+  "tab_my_words": {
+    "message": "Từ của tôi"
+  },
+  "study_mode_label": {
+    "message": "Chế độ học"
+  },
+  "study_mode_hint": {
+    "message": "Ẩn cách đọc. Bấm vào một từ để hiện, bấm lần nữa để xem nghĩa."
+  },
+  "page_words_title": {
+    "message": "Từ trong văn bản này"
+  },
+  "page_words_hint": {
+    "message": "Đánh dấu từ là Đang học hoặc Đã biết. Từ đang học có thể ôn trên EZFurigana. Furigana được ẩn với từ đã biết; bạn có thể tắt điều này trong Cài đặt."
+  },
+  "page_words_empty_text": {
+    "message": "Trang này chưa có từ nào"
+  },
+  "page_words_empty_hint": {
+    "message": "Áp dụng furigana để xem các từ trong văn bản này"
+  },
+  "review_nothing_yet": {
+    "message": "Chưa có gì để ôn"
+  },
+  "review_now": {
+    "message": "Ôn ngay"
+  },
+  "review_due_one": {
+    "message": "1 từ cần ôn"
+  },
+  "review_due_many": {
+    "message": "$1 từ cần ôn"
+  },
+  "review_caught_up": {
+    "message": "Đã ôn hết"
+  },
+  "review_next_due": {
+    "message": "Lần ôn tiếp theo: $1"
+  },
+  "level_beyond_n1": {
+    "message": "Trên N1"
+  },
+  "level_no_jlpt": {
+    "message": "Không có cấp JLPT"
+  },
+  "state_learning": {
+    "message": "Đang học"
+  },
+  "state_known": {
+    "message": "Đã biết"
+  },
+  "known_list_helper": {
+    "message": "Furigana được ẩn với các từ này. Bạn có thể thay đổi trong Cài đặt."
+  },
+  "clear_list": {
+    "message": "Xóa danh sách"
+  },
+  "vocab_find_word": {
+    "message": "Tìm từ"
+  },
+  "vocab_search_empty": {
+    "message": "Không có từ nào khớp."
+  },
+  "learning_empty_text": {
+    "message": "Danh sách đang học chưa có từ nào"
+  },
+  "learning_empty_hint": {
+    "message": "Bấm vào một từ có furigana, hoặc mở một từ trong Chế độ học, để thêm vào đây."
+  },
+  "known_empty_text": {
+    "message": "Chưa có từ đã biết"
+  },
+  "known_empty_hint": {
+    "message": "Đánh dấu từ là Đã biết trong cửa sổ từ điển hoặc trong Từ trong văn bản này."
+  },
+  "settings_hide_known_furigana": {
+    "message": "Ẩn furigana của những từ bạn biết"
+  },
+  "profile_learning": {
+    "message": "$1 đang học"
+  },
+  "profile_known": {
+    "message": "$1 đã biết"
+  },
+  "profile_words_one": {
+    "message": "1 từ"
+  },
+  "profile_words_many": {
+    "message": "$1 từ"
+  },
+  "profile_new": {
+    "message": "$1 từ mới"
+  },
+  "profile_coverage": {
+    "message": "Bạn biết $1%"
+  },
+  "level_ask_prompt": {
+    "message": "Trình độ tiếng Nhật của bạn?"
+  },
+  "level_ask_change": {
+    "message": "Trình độ của bạn"
+  },
+  "level_ask_hint": {
+    "message": "Quyết định từ nào giữ furigana và bạn biết bao nhiêu phần của mỗi trang. Có thể thay đổi trong Cài đặt."
+  },
+  "level_ask_change_hint": {
+    "message": "Ước tính bạn biết bao nhiêu phần của mỗi trang."
+  },
+  "level_ask_skip": {
+    "message": "Bỏ qua"
+  },
+  "level_beginner": {
+    "message": "Mới bắt đầu"
+  },
+  "profile_coverage_estimate_title": {
+    "message": "Trong số các từ trên trang này, tính cả từ lặp lại: từ bạn đã biết và ước tính cho những từ bạn chưa đánh dấu"
+  },
+  "difficulty_comfortable": {
+    "message": "Vừa sức"
+  },
+  "difficulty_stretch": {
+    "message": "Hơi khó"
+  },
+  "difficulty_hard": {
+    "message": "Khó"
+  },
+  "probable_many": {
+    "message": "Có lẽ bạn biết $1 trong số các từ này."
+  },
+  "sort_title": {
+    "message": "Có lẽ bạn biết $1 từ này"
+  },
+  "sort_hint": {
+    "message": "Chạm vào những từ bạn biết."
+  },
+  "select_all": {
+    "message": "Chọn tất cả"
+  },
+  "sort_done": {
+    "message": "Đánh dấu $1 từ là đã biết"
+  },
+  "sort_done_none": {
+    "message": "Đánh dấu là đã biết"
+  },
+  "sorted_known": {
+    "message": "Đã đánh dấu $1 từ là đã biết"
+  },
+  "cancel": {
+    "message": "Hủy"
+  },
+  "probable_sort": {
+    "message": "Phân loại"
+  },
+  "known_readings_hidden": {
+    "message": "Đã ẩn furigana của $1 từ đã biết"
+  },
+  "show_all_words": {
+    "message": "Hiện tất cả $1 từ"
+  },
+  "word_state_for": {
+    "message": "Trạng thái của $1"
+  },
+  "learn_again_word": {
+    "message": "Học lại $1"
+  },
+  "mark_known_word": {
+    "message": "Tôi biết $1"
+  },
+  "remove_listed_word": {
+    "message": "Xóa $1 khỏi danh sách này"
+  },
+  "content_review_first": {
+    "message": "Ôn trước"
+  },
+  "content_review_first_full": {
+    "message": "Ôn trước đã đầy ($1 từ)"
+  },
+  "content_dock_furigana_hide": {
+    "message": "Ẩn furigana"
+  },
+  "content_dock_furigana_show": {
+    "message": "Hiện furigana"
+  },
+  "content_dock_listen": {
+    "message": "Nghe văn bản đã chọn"
+  },
+  "content_dock_explain": {
+    "message": "Giải thích văn bản đã chọn"
+  },
+  "content_dock_collapse": {
+    "message": "Ẩn các nút này"
+  },
+  "content_dock_expand": {
+    "message": "Hiện các nút Tsukeru"
+  },
+  "content_dock_select_hint": {
+    "message": "Trước tiên hãy chọn văn bản tiếng Nhật trên trang, tối đa $1 ký tự."
+  },
+  "content_dock_too_long": {
+    "message": "Đoạn đã chọn quá dài. Hãy chọn tối đa $1 ký tự."
+  },
+  "content_state_tap_to_hide": {
+    "message": "Chạm lần nữa để ẩn từ này khỏi Từ của tôi"
+  },
+  "hidden_words_count": {
+    "message": "Đã ẩn ($1)"
+  },
+  "hidden_words_helper": {
+    "message": "Từ đã ẩn không được ôn và không được thêm lại khi bạn tra."
+  },
+  "clear_learning_confirm": {
+    "message": "Xóa tất cả từ đang học? Chúng cũng sẽ bị xóa trên EZFurigana."
+  },
+  "clear_known_confirm": {
+    "message": "Xóa tất cả từ đã biết? Furigana có thể hiện lại, ở đây và trên EZFurigana, tùy cài đặt của bạn."
+  },
+  "sync_last": {
+    "message": "Đã đồng bộ $1"
+  },
+  "sync_never": {
+    "message": "Mở EZFurigana một lần để đồng bộ các từ của bạn."
+  },
+  "duration_seconds": {
+    "message": "$1 giây"
+  },
+  "duration_minutes_seconds": {
+    "message": "$1 phút $2 giây"
+  },
+  "duration_hours_minutes": {
+    "message": "$1 giờ $2 phút"
+  },
+  "error_rate_limited_wait": {
+    "message": "Quá nhiều yêu cầu. Thử lại sau $1."
+  },
+  "error_rate_limited": {
+    "message": "Quá nhiều yêu cầu. Hãy thử lại sau."
+  },
+  "error_network": {
+    "message": "Không kết nối được. Hãy kiểm tra kết nối internet rồi thử lại."
+  },
+  "error_timeout": {
+    "message": "Yêu cầu mất quá nhiều thời gian. Hãy thử lại."
+  },
+  "settings_section_language": {
+    "message": "Ngôn ngữ"
+  },
+  "settings_label_display_language": {
+    "message": "Ngôn ngữ hiển thị"
+  },
+  "settings_option_language_auto": {
+    "message": "Tự động ($1)"
+  },
+  "settings_language_hint": {
+    "message": "Tên tiện ích và phím tắt theo ngôn ngữ của trình duyệt."
+  },
+  "settings_language_save_error": {
+    "message": "Không lưu được ngôn ngữ hiển thị. Hãy thử lại."
+  },
+  "dictionary_translate": {
+    "message": "Xem bản dịch"
+  },
+  "dictionary_ai_translation": {
+    "message": "Bản dịch AI"
+  },
+  "dictionary_translation_loading": {
+    "message": "Đang dịch…"
+  },
+  "dictionary_translation_limit": {
+    "message": "Bạn đã dùng hết lượt dịch từ điển hôm nay. Hiển thị tiếng Anh đến ngày mai."
+  },
+  "dictionary_translation_supporter": {
+    "message": "Bạn đã dùng hết lượt dịch từ điển miễn phí tuần này. Supporter có nhiều hơn mỗi ngày."
+  },
+  "dictionary_translation_pending": {
+    "message": "Bản dịch đang được chuẩn bị. Đang hiển thị tiếng Anh."
+  },
+  "dictionary_translation_unavailable": {
+    "message": "Không có bản dịch. Đang hiển thị tiếng Anh."
+  },
+  "dictionary_english_option": {
+    "message": "Tiếng Anh"
+  },
+  "dictionary_translations_left": {
+    "message": "Còn $1 lượt tuần này"
+  },
+  "dictionary_translation_supporter_daily": {
+    "message": "Supporter có $1 bản dịch mới mỗi ngày."
+  },
+  "review_prompt_title": {
+    "message": "Bạn thích Tsukeru chứ?"
+  },
+  "review_prompt_text": {
+    "message": "Một đánh giá ngắn giúp người học tiếng Nhật khác tìm thấy Tsukeru."
+  },
+  "review_prompt_rate": {
+    "message": "Viết đánh giá"
+  },
+  "review_prompt_later": {
+    "message": "Để sau"
+  },
+  "review_prompt_never": {
+    "message": "Không hỏi lại"
+  },
+  "kakurenbo_slip_title": {
+    "message": "かくれんぼ hôm nay"
+  },
+  "kakurenbo_slip_text": {
+    "message": "Trò chơi từ hằng ngày: tìm từ ẩn gồm bốn chữ kana trong sáu lần thử."
+  },
+  "kakurenbo_slip_play": {
+    "message": "Chơi"
+  },
+  "kakurenbo_slip_later": {
+    "message": "Để sau"
+  },
+  "settings_label_popup_size": {
+    "message": "Cỡ cửa sổ từ điển"
+  },
+  "settings_popup_size_small": {
+    "message": "Nhỏ"
+  },
+  "settings_popup_size_medium": {
+    "message": "Vừa"
+  },
+  "settings_popup_size_large": {
+    "message": "Lớn"
+  },
+  "content_form_label": {
+    "message": "Dạng"
+  },
+  "content_tab_meaning": {
+    "message": "Nghĩa"
+  },
+  "content_tab_kanji": {
+    "message": "Kanji"
+  },
+  "content_loading_kanji": {
+    "message": "Đang tải kanji..."
+  },
+  "content_kanji_unavailable": {
+    "message": "Hiện chưa có thông tin chi tiết về kanji."
+  },
+  "content_kanji_grade": {
+    "message": "Lớp $1"
+  },
+  "content_kanji_junior_high": {
+    "message": "Trung học cơ sở"
+  },
+  "content_kanji_strokes": {
+    "message": "$1 nét"
+  },
+  "content_inflection_polite": {
+    "message": "lịch sự"
+  },
+  "content_inflection_negative": {
+    "message": "phủ định"
+  },
+  "content_inflection_past": {
+    "message": "quá khứ"
+  },
+  "content_inflection_te": {
+    "message": "thể te"
+  },
+  "content_inflection_want": {
+    "message": "muốn"
+  },
+  "content_inflection_causative": {
+    "message": "sai khiến"
+  },
+  "content_inflection_passive": {
+    "message": "bị động"
+  },
+  "content_inflection_potential": {
+    "message": "khả năng"
+  },
+  "content_inflection_passive_potential": {
+    "message": "bị động/khả năng"
+  },
+  "content_inflection_volitional": {
+    "message": "ý chí"
+  },
+  "content_inflection_conditional": {
+    "message": "điều kiện"
+  },
+  "content_inflection_imperative": {
+    "message": "mệnh lệnh"
+  },
+  "content_inflection_adverbial": {
+    "message": "dạng trạng từ"
+  },
+  "content_frequency_common": {
+    "message": "Phổ biến"
+  },
+  "content_frequency_uncommon": {
+    "message": "Ít gặp"
+  },
+  "content_frequency_rare": {
+    "message": "Hiếm"
+  },
+  "content_frequency_title": {
+    "message": "Tần suất từ này xuất hiện trong tiếng Nhật hằng ngày"
+  },
+  "content_stroke_order_of": {
+    "message": "Thứ tự nét của $1"
+  },
+  "content_play_strokes": {
+    "message": "Xem thứ tự nét"
+  },
+  "content_pause_strokes": {
+    "message": "Tạm dừng"
+  },
+  "content_next_stroke": {
+    "message": "Nét tiếp theo"
+  },
+  "content_stroke_order_data": {
+    "message": "Dữ liệu thứ tự nét:"
+  },
+  "content_pitch_accent_title": {
+    "message": "Trọng âm $1"
+  },
+  "supporter_card_title": {
+    "message": "Tài khoản EZFurigana"
+  },
+  "supporter_state_none": {
+    "message": "Kết nối tài khoản miễn phí để dùng thử nghe câu và giải thích. Supporter có nhiều hơn hẳn."
+  },
+  "supporter_state_none_explain": {
+    "message": "Kết nối tài khoản miễn phí để dùng thử giải thích câu. Supporter có nhiều hơn hẳn."
+  },
+  "supporter_connect": {
+    "message": "Kết nối tài khoản"
+  },
+  "supporter_connect_hint": {
+    "message": "Mở trang đăng nhập EZFurigana. Sau khi bạn đăng nhập, Tsukeru sẽ tự kết nối."
+  },
+  "supporter_state_supporter": {
+    "message": "Đã kết nối với tư cách Supporter"
+  },
+  "supporter_checked": {
+    "message": "Đã kiểm tra $1"
+  },
+  "supporter_manage": {
+    "message": "Quản lý tài khoản"
+  },
+  "supporter_state_free": {
+    "message": "Đã kết nối bằng tài khoản miễn phí. Bạn có thể dùng thử nghe câu và giải thích vài lần mỗi tuần."
+  },
+  "supporter_state_free_explain": {
+    "message": "Đã kết nối bằng tài khoản miễn phí. Bạn có thể dùng thử giải thích câu vài lần mỗi tuần."
+  },
+  "supporter_become": {
+    "message": "Trở thành Supporter"
+  },
+  "supporter_view_title": {
+    "message": "Supporter"
+  },
+  "supporter_view_lede": {
+    "message": "Supporter giúp Tsukeru miễn phí cho mọi người và tăng giới hạn của bạn để học hằng ngày."
+  },
+  "supporter_view_lede_supporter": {
+    "message": "Bạn là Supporter. Cảm ơn bạn!"
+  },
+  "supporter_view_sign_in_count": {
+    "message": "Đăng nhập miễn phí để bắt đầu: $1 câu mỗi tuần để nghe và giải thích."
+  },
+  "supporter_view_sign_in": {
+    "message": "Đăng nhập miễn phí để bắt đầu nghe và giải thích câu."
+  },
+  "supporter_view_sign_in_explain": {
+    "message": "Đăng nhập miễn phí để bắt đầu giải thích câu."
+  },
+  "supporter_view_col_free": {
+    "message": "Tài khoản miễn phí"
+  },
+  "supporter_view_col_supporter": {
+    "message": "Supporter"
+  },
+  "supporter_view_audio": {
+    "message": "Nghe câu"
+  },
+  "supporter_view_audio_desc": {
+    "message": "Nghe một câu được đọc bằng giọng tiếng Nhật tự nhiên."
+  },
+  "supporter_view_audio_free": {
+    "message": "$1 câu mới mỗi tuần"
+  },
+  "supporter_view_audio_supporter": {
+    "message": "Khoảng $1 câu mới mỗi tháng"
+  },
+  "supporter_view_explain": {
+    "message": "Giải thích một câu"
+  },
+  "supporter_view_explain_desc": {
+    "message": "Bản dịch sang ngôn ngữ của bạn, rồi nghĩa của từng phần trong câu."
+  },
+  "supporter_view_explain_free": {
+    "message": "$1 mỗi tuần"
+  },
+  "supporter_view_explain_supporter": {
+    "message": "$1 mỗi ngày"
+  },
+  "supporter_view_dictionary": {
+    "message": "Từ điển bằng ngôn ngữ của bạn"
+  },
+  "supporter_view_dictionary_desc": {
+    "message": "Nghĩa của từ bằng ngôn ngữ của bạn thay vì tiếng Anh."
+  },
+  "supporter_view_dictionary_free": {
+    "message": "$1 từ mới mỗi tuần"
+  },
+  "supporter_view_dictionary_supporter": {
+    "message": "$1 từ mới mỗi ngày"
+  },
+  "supporter_view_always_free_label": {
+    "message": "Luôn miễn phí:"
+  },
+  "supporter_view_always_free": {
+    "message": "furigana, từ điển, âm thanh từ, Từ của tôi và ôn tập."
+  },
+  "supporter_view_website_label": {
+    "message": "Cả trên EZFurigana:"
+  },
+  "supporter_view_website": {
+    "message": "tệp lớn hơn, nhiều lượt tải PDF, OCR và sách điện tử hơn, cùng cách đọc được AI cải thiện cho văn bản dài hơn."
+  },
+  "supporter_view_solo": {
+    "message": "Ủng hộ một nhà phát triển độc lập"
+  },
+  "supporter_view_plans": {
+    "message": "Xem các gói và giá"
+  },
+  "supporter_sign_in": {
+    "message": "Đăng nhập"
+  },
+  "supporter_state_expired": {
+    "message": "Kết nối Supporter của bạn đã hết hạn. Mở EZFurigana một lần để kết nối lại."
+  },
+  "supporter_state_disconnected": {
+    "message": "Đã ngắt kết nối khỏi tài khoản EZFurigana. Hãy kết nối lại để dùng tài khoản trong Tsukeru."
+  },
+  "supporter_reconnect": {
+    "message": "Kết nối lại"
+  },
+  "supporter_connected_toast": {
+    "message": "Tsukeru đã kết nối với tài khoản Supporter của bạn. Nghe câu đang bật."
+  },
+  "supporter_connected_plain_toast": {
+    "message": "Tsukeru đã kết nối với tài khoản Supporter của bạn."
+  },
+  "supporter_connected_free_toast": {
+    "message": "Tsukeru đã kết nối với tài khoản miễn phí của bạn. Bạn có thể dùng thử nghe câu và giải thích vài lần mỗi tuần."
+  },
+  "supporter_connected_free_explain_toast": {
+    "message": "Tsukeru đã kết nối với tài khoản miễn phí của bạn. Bạn có thể dùng thử giải thích câu vài lần mỗi tuần."
+  },
+  "discover_filter_levels": {
+    "message": "Trình độ"
+  },
+  "discover_filter_categories": {
+    "message": "Chủ đề"
+  },
+  "discover_for_you": {
+    "message": "Dành cho bạn"
+  },
+  "discover_all": {
+    "message": "Tất cả"
+  },
+  "discover_category_learner": {
+    "message": "Do người học viết"
+  },
+  "discover_category_did_you_know": {
+    "message": "Bạn có biết"
+  },
+  "discover_category_science": {
+    "message": "Khoa học & tự nhiên"
+  },
+  "discover_category_tech": {
+    "message": "Công nghệ"
+  },
+  "discover_category_news": {
+    "message": "Tin tức"
+  },
+  "discover_category_culture": {
+    "message": "Văn hóa & lịch sử"
+  },
+  "discover_category_food_travel": {
+    "message": "Ẩm thực & du lịch"
+  },
+  "discover_category_anime_games": {
+    "message": "Anime, manga & game"
+  },
+  "discover_category_entertainment_sports": {
+    "message": "Giải trí & thể thao"
+  },
+  "discover_category_life_society": {
+    "message": "Đời sống & xã hội"
+  },
+  "discover_category_stories": {
+    "message": "Truyện"
+  },
+  "discover_minutes": {
+    "message": "$1 phút"
+  },
+  "discover_known": {
+    "message": "Bạn biết $1%"
+  },
+  "discover_learning_one": {
+    "message": "1 từ bạn đang học"
+  },
+  "discover_learning_many": {
+    "message": "$1 từ bạn đang học"
+  },
+  "discover_hide": {
+    "message": "Ẩn"
+  },
+  "discover_level_note": {
+    "message": "Chọn trình độ để xem bạn biết bao nhiêu phần của mỗi bài."
+  },
+  "discover_level_action": {
+    "message": "Chọn trình độ"
+  },
+  "discover_loading": {
+    "message": "Đang tải bài viết…"
+  },
+  "discover_empty": {
+    "message": "Không có bài nào khớp với bộ lọc."
+  },
+  "discover_error": {
+    "message": "Không tải được bài viết. Hãy kiểm tra kết nối rồi thử lại."
+  },
+  "discover_retry": {
+    "message": "Thử lại"
+  },
+  "discover_today": {
+    "message": "Bài chọn hôm nay"
+  },
+  "discover_today_progress": {
+    "message": "Đã đọc $1/$2"
+  },
+  "discover_today_done": {
+    "message": "Đã đọc hết. Ngày mai có bài chọn mới."
+  },
+  "discover_today_empty": {
+    "message": "Hôm nay không có bài chọn mới. Xem tất cả bài viết bên dưới."
+  },
+  "discover_tadoku_title": {
+    "message": "Truyện dễ để bắt đầu"
+  },
+  "discover_tadoku_text": {
+    "message": "Tadoku có sách ngắn miễn phí cho người mới bắt đầu, xếp theo cấp độ. Hãy bắt đầu từ cấp 0 hoặc 1, rồi quay lại các bài này khi việc đọc dễ hơn."
+  },
+  "discover_tadoku_open": {
+    "message": "Tìm truyện dễ"
+  },
+  "discover_video_title": {
+    "message": "Học tiếng Nhật qua YouTube, Netflix và anime"
+  },
+  "discover_video_text": {
+    "message": "Xem furigana trên phụ đề tiếng Nhật và bấm vào từ bất kỳ để tra trong khi xem. Cũng hoạt động với trình phát trên các trang khác, như khóa học trực tuyến."
+  },
+  "discover_video_other": {
+    "message": "Trang khác"
+  },
+  "discover_streak_one": {
+    "message": "Chuỗi 1 ngày"
+  },
+  "discover_streak_many": {
+    "message": "Chuỗi $1 ngày"
+  },
+  "discover_streak_keep": {
+    "message": "$1: đọc hết một bài để giữ chuỗi"
+  },
+  "discover_reason_category": {
+    "message": "Vì bạn đã đọc $1"
+  },
+  "discover_reason_source": {
+    "message": "Từ $1, trang bạn hay đọc"
+  },
+  "discover_reason_crowd": {
+    "message": "Người đọc thường đọc hết bài này"
+  },
+  "discover_reason_level": {
+    "message": "Hợp với trình độ của bạn"
+  },
+  "discover_reason_explore": {
+    "message": "Điều mới để thử"
+  },
+  "discover_card_finished": {
+    "message": "Đã đọc"
+  },
+  "discover_card_started": {
+    "message": "Đang đọc"
+  },
+  "discover_show_all": {
+    "message": "Hiện tất cả bài viết"
+  },
+  "discover_show_today": {
+    "message": "Quay lại bài chọn hôm nay"
+  },
+  "discover_reset": {
+    "message": "Đặt lại những gì Khám phá đã học"
+  },
+  "discover_reset_done": {
+    "message": "Xong. Khám phá sẽ học lại từ những gì bạn đọc."
+  },
+  "discover_new_today": {
+    "message": "Hôm nay có bài chọn mới"
+  },
+  "discover_finished_toast": {
+    "message": "Đọc đến hết. Hôm nay được tính vào chuỗi của bạn."
+  },
+  "discover_recent": {
+    "message": "Đọc gần đây"
+  },
+  "discover_vote_up": {
+    "message": "Tôi thích bài này"
+  },
+  "discover_vote_down": {
+    "message": "Không hợp với tôi"
+  },
+  "caption_limit_guest_title": {
+    "message": "Bạn đã dùng hết phần xem thử furigana phụ đề miễn phí."
+  },
+  "caption_limit_guest_text": {
+    "message": "Đăng nhập miễn phí để có $1 phút furigana phụ đề mỗi ngày. Video vẫn phát trong khi bạn đăng nhập."
+  },
+  "caption_limit_free_title": {
+    "message": "Đã dùng hết $1 phút miễn phí hôm nay."
+  },
+  "caption_limit_free_text": {
+    "message": "Furigana và tra từ trong phụ đề tạm dừng đến ngày mai. Supporter không có giới hạn hằng ngày."
+  },
+  "caption_limit_sign_in": {
+    "message": "Đăng nhập miễn phí"
+  },
+  "caption_limit_later": {
+    "message": "Để sau"
+  },
+  "caption_sign_in_provider": {
+    "message": "Đăng nhập an toàn qua WorkOS"
+  },
+  "caption_preview_left": {
+    "message": "Còn $1 phút xem thử furigana phụ đề miễn phí"
+  },
+  "caption_time_left": {
+    "message": "Hôm nay còn $1 phút furigana phụ đề"
+  },
+  "caption_connected_toast": {
+    "message": "Đã kết nối. Furigana phụ đề đã hoạt động lại."
+  },
+  "caption_popup_unlimited": {
+    "message": "Phụ đề video: không giới hạn hằng ngày"
+  },
+  "caption_popup_free": {
+    "message": "Phụ đề video: hôm nay còn $1/$2 phút"
+  },
+  "caption_popup_free_done": {
+    "message": "Phụ đề video: đã dùng hết $1 phút hôm nay"
+  },
+  "caption_popup_guest": {
+    "message": "Phụ đề video: còn $1 phút xem thử miễn phí"
+  },
+  "caption_popup_guest_done": {
+    "message": "Phụ đề video: đã hết phần xem thử. Đăng nhập miễn phí để có thời gian mỗi ngày."
+  },
+  "supporter_view_captions": {
+    "message": "Phụ đề video"
+  },
+  "supporter_view_captions_desc": {
+    "message": "Furigana và tra từ trong phụ đề của YouTube và các trình phát video khác."
+  },
+  "supporter_view_captions_free": {
+    "message": "$1 phút mỗi ngày"
+  },
+  "supporter_view_captions_supporter": {
+    "message": "Không giới hạn hằng ngày"
+  },
+  "caption_styled_hint": {
+    "message": "Trình phát này vẽ phụ đề có kiểu thành hình ảnh. Hãy tắt phụ đề có kiểu (ASS) trong trình phát để có furigana."
+  },
+  "caption_tip_track_off": {
+    "message": "Video này có phụ đề tiếng Nhật. Hãy bật phụ đề tiếng Nhật trong trình phát (CC) để xem furigana."
+  },
+  "caption_turn_on_text": {
+    "message": "Video này có phụ đề tiếng Nhật."
+  },
+  "caption_turn_on_button": {
+    "message": "Bật phụ đề tiếng Nhật"
+  },
+  "caption_turn_on_failed": {
+    "message": "Không bật được. Hãy chọn tiếng Nhật trong trình đơn phụ đề của trình phát."
+  },
+  "caption_tools_label": {
+    "message": "Công cụ phụ đề Tsukeru"
+  },
+  "caption_tool_replay": {
+    "message": "Phát lại dòng này (\\)"
+  },
+  "caption_tool_previous": {
+    "message": "Dòng trước ([)"
+  },
+  "caption_tool_next": {
+    "message": "Dòng tiếp theo (])"
+  },
+  "caption_tool_explain": {
+    "message": "Giải thích dòng này"
+  },
+  "caption_tool_explain_short": {
+    "message": "Giải thích"
+  },
+  "caption_tool_words_short": {
+    "message": "Từ"
+  },
+  "caption_explain_too_long": {
+    "message": "Dòng này quá dài để giải thích."
+  },
+  "caption_explain_none": {
+    "message": "Không có dòng tiếng Nhật nào trên màn hình để giải thích."
+  },
+  "video_words_title": {
+    "message": "Từ trong video này"
+  },
+  "video_words_reading": {
+    "message": "Đang đọc phụ đề…"
+  },
+  "video_words_none": {
+    "message": "Chưa có dòng phụ đề nào của video này."
+  },
+  "video_words_other": {
+    "message": "Khác"
+  },
+  "video_words_counts": {
+    "message": "$1 từ, $2 từ mới với bạn"
+  },
+  "video_words_partial": {
+    "message": "(đến nay $1% video)"
+  },
+  "video_words_sort_hint": {
+    "message": "Phân loại vào Từ của tôi trong thẻ Trang này của Tsukeru."
+  },
+  "video_words_supporter": {
+    "message": "Supporter xem được mọi từ mới trong video và có thể phân loại vào Từ của tôi."
+  },
+  "video_words_in_list": {
+    "message": "Các từ nằm trong Từ trong văn bản này ở bên dưới, cùng với từ của trang."
+  },
+  "status_captions_only": {
+    "message": "Trang này không có văn bản tiếng Nhật. Furigana sẽ hiện trong phụ đề tiếng Nhật của video."
+  },
+  "caption_file_problem": {
+    "message": "Không tìm thấy dòng phụ đề tiếng Nhật nào trong tệp đó."
+  },
+  "caption_study_pause": {
+    "message": "Dừng sau mỗi dòng"
+  },
+  "caption_study_repeat": {
+    "message": "Lặp lại dòng này"
+  },
+  "caption_study_second": {
+    "message": "Ngôn ngữ thứ hai"
+  },
+  "caption_file_open": {
+    "message": "Mở tệp phụ đề"
+  },
+  "caption_shift_later": {
+    "message": "Hiện phụ đề muộn hơn"
+  },
+  "caption_shift_earlier": {
+    "message": "Hiện phụ đề sớm hơn"
+  },
+  "caption_shift": {
+    "message": "Canh giờ"
+  },
+  "caption_line_jump": {
+    "message": "Phát từ dòng này"
+  },
+  "caption_line_one_new": {
+    "message": "1 từ mới: $1"
+  },
+  "caption_lines_title": {
+    "message": "Các dòng trong video này"
+  },
+  "caption_lines_none": {
+    "message": "Chưa có dòng phụ đề nào của video này. Bạn có thể mở tệp phụ đề của mình."
+  },
+  "caption_second_none": {
+    "message": "Video này không có phụ đề bằng ngôn ngữ của bạn."
+  },
+  "caption_second_hint": {
+    "message": "Đưa con trỏ vào đây để đọc"
+  },
+  "video_words_no_new": {
+    "message": "Không có từ mới để thêm."
+  },
+  "anki_sent_count": {
+    "message": "Đã gửi $1 thẻ sang Anki."
+  },
+  "video_words_added": {
+    "message": "Đã thêm $1 từ vào Từ của tôi."
+  },
+  "video_words_add_all": {
+    "message": "Thêm tất cả vào Từ của tôi"
+  },
+  "anki_add_all": {
+    "message": "Thêm tất cả vào Anki"
+  },
+  "caption_tool_lines_short": {
+    "message": "Dòng"
+  },
+  "video_words_plus": {
+    "message": "Tsukeru Plus thêm mọi từ mới trong video vào Từ của tôi hoặc Anki chỉ với một lần bấm."
+  },
+  "caption_limit_plus_text": {
+    "message": "Furigana và tra từ trong phụ đề tạm dừng đến ngày mai. Tsukeru Plus không có giới hạn hằng ngày."
+  },
+  "plus_see": {
+    "message": "Xem Tsukeru Plus"
+  },
+  "page_limit_title": {
+    "message": "Bạn đã dùng hết $1 ký tự miễn phí hôm nay."
+  },
+  "page_limit_guest_text": {
+    "message": "Đăng nhập miễn phí để có $1 ký tự mỗi ngày, hoặc dùng thử miễn phí 7 ngày Tsukeru Plus không giới hạn hằng ngày. Không cần thẻ."
+  },
+  "page_limit_trial_text": {
+    "message": "Tsukeru Plus không giới hạn hằng ngày với trang và phụ đề video. Dùng thử miễn phí 7 ngày, không cần thẻ."
+  },
+  "page_limit_free_text": {
+    "message": "Tsukeru Plus không giới hạn hằng ngày với trang và phụ đề video, và có AI kiểm tra cách đọc."
+  },
+  "page_limit_note": {
+    "message": "Đã dùng hết ký tự miễn phí hôm nay. Ngày mai furigana sẽ hoạt động lại."
+  },
+  "plus_start_trial": {
+    "message": "Dùng thử miễn phí"
+  },
+  "plus_connected_toast": {
+    "message": "Tsukeru đã kết nối và Tsukeru Plus đang bật."
+  },
+  "anki_sent_now": {
+    "message": "Đã gửi sang Anki."
+  },
+  "anki_added_guest": {
+    "message": "Đã thêm vào Từ của tôi. Đăng nhập miễn phí để gửi sang Anki."
+  },
+  "anki_added_waiting": {
+    "message": "Đã sẵn sàng trong Từ của tôi: $1 thẻ mới."
+  },
+  "anki_error_closed": {
+    "message": "Hãy mở Anki trên máy tính này, rồi gửi thẻ mới từ Từ của tôi."
+  },
+  "anki_error_limit": {
+    "message": "Bạn đã dùng hết thẻ Anki tháng này."
+  },
+  "anki_error_sign_in": {
+    "message": "Đăng nhập miễn phí để gửi từ sang Anki."
+  },
+  "anki_error_busy": {
+    "message": "Một bộ thẻ khác đang được gửi. Hãy thử lại sau giây lát."
+  },
+  "anki_error_failed": {
+    "message": "Không gửi được sang Anki. Các từ vẫn còn trong Từ của tôi."
+  },
+  "anki_add": {
+    "message": "Thêm vào Anki"
+  },
+  "anki_added": {
+    "message": "Đã thêm"
+  },
+  "anki_sign_in": {
+    "message": "Đăng nhập miễn phí để gửi các từ của bạn sang Anki."
+  },
+  "anki_unavailable": {
+    "message": "Hiện chưa xuất được sang Anki."
+  },
+  "anki_none_new": {
+    "message": "Không có thẻ mới. Những từ bạn tra sẽ thành thẻ ở đây."
+  },
+  "anki_new_cards": {
+    "message": "$1 thẻ mới"
+  },
+  "anki_problem_closed": {
+    "message": "Anki không phản hồi. Hãy mở Anki và kiểm tra tiện ích AnkiConnect đã được cài đặt."
+  },
+  "anki_problem_denied": {
+    "message": "Anki cần bạn cho phép một lần. Hãy bấm lại nút này và cho phép trong Anki."
+  },
+  "anki_problem_limit": {
+    "message": "Bạn đã dùng hết thẻ Anki tháng này."
+  },
+  "anki_problem_busy": {
+    "message": "Đã tạo quá nhiều bộ thẻ. Hãy thử lại sau."
+  },
+  "anki_problem_failed": {
+    "message": "Chưa hoàn tất. Các thẻ vẫn còn ở đây; hãy thử lại."
+  },
+  "anki_left": {
+    "message": "Tháng này còn $1/$2 thẻ"
+  },
+  "anki_send": {
+    "message": "Gửi sang Anki"
+  },
+  "anki_save_file": {
+    "message": "Lưu tệp Anki"
+  },
+  "anki_direct_off": {
+    "message": "Ngừng gửi sang Anki trên máy tính"
+  },
+  "anki_direct_on": {
+    "message": "Gửi thẳng sang Anki trên máy tính"
+  },
+  "anki_building": {
+    "message": "Đang tạo thẻ…"
+  },
+  "anki_file_done": {
+    "message": "Đã lưu $1 thẻ. Mở tệp để thêm vào Anki."
+  },
+  "anki_allow_in_anki": {
+    "message": "Hãy cho phép Tsukeru trong cửa sổ Anki hiện ra."
+  },
+  "anki_direct_ready": {
+    "message": "Đã kết nối với Anki trên máy tính này."
+  },
+  "anki_progress": {
+    "message": "$1/$2 thẻ"
+  },
+  "plus_name": {
+    "message": "Tsukeru Plus"
+  },
+  "plus_state_on": {
+    "message": "Đã kết nối với Tsukeru Plus"
+  },
+  "page_popup_done": {
+    "message": "Trang: đã dùng hết $1 ký tự hôm nay"
+  },
+  "page_popup_left": {
+    "message": "Trang: hôm nay còn $1/$2 ký tự"
+  },
+  "plus_trial_left": {
+    "message": "Dùng thử miễn phí: còn $1 ngày"
+  },
+  "plus_row_ai": {
+    "message": "Cách đọc được AI kiểm tra"
+  },
+  "plus_row_ai_text": {
+    "message": "AI đọc cả câu để chọn cách đọc, như 人気 (にんき hoặc ひとけ)."
+  },
+  "plus_cell_ai": {
+    "message": "Mọi trang và video"
+  },
+  "plus_row_pages": {
+    "message": "Furigana trên trang"
+  },
+  "plus_cell_chars": {
+    "message": "$1 ký tự mỗi ngày"
+  },
+  "plus_row_words": {
+    "message": "Từ mới trong video"
+  },
+  "plus_row_words_text": {
+    "message": "Thêm tất cả vào Từ của tôi hoặc Anki, mỗi từ kèm dòng phụ đề."
+  },
+  "plus_cell_first_words": {
+    "message": "$1 từ đầu tiên"
+  },
+  "plus_cell_all_words": {
+    "message": "Tất cả"
+  },
+  "plus_row_anki": {
+    "message": "Thẻ Anki"
+  },
+  "plus_cell_month": {
+    "message": "$1 mỗi tháng"
+  },
+  "plus_cell_up_to_day": {
+    "message": "Tối đa $1 mỗi ngày"
+  },
+  "plus_cell_up_to_words": {
+    "message": "Tối đa $1 từ mới mỗi ngày"
+  },
+  "plus_trial_started": {
+    "message": "Đã bắt đầu dùng thử miễn phí. Trang và phụ đề video không giới hạn hằng ngày trong 7 ngày."
+  },
+  "plus_trial_used": {
+    "message": "Tài khoản này đã dùng thử miễn phí rồi."
+  },
+  "plus_trial_failed": {
+    "message": "Chưa bắt đầu dùng thử được. Hãy thử lại sau giây lát."
+  },
+  "plus_lede_supporter": {
+    "message": "Mọi thứ ở đây đều có trong Supporter. Cảm ơn bạn!"
+  },
+  "plus_lede_active": {
+    "message": "Tsukeru Plus đang bật. Cảm ơn bạn!"
+  },
+  "plus_lede": {
+    "message": "Furigana chính xác hơn, không giới hạn hằng ngày cho trang và video."
+  },
+  "plus_col": {
+    "message": "Plus"
+  },
+  "plus_trial_note": {
+    "message": "Không cần thẻ. Cách đọc được AI kiểm tra có từ gói trả phí."
+  },
+  "ai_checked": {
+    "message": "AI đã kiểm tra"
+  },
+  "ai_readings": {
+    "message": "Cách đọc được AI kiểm tra"
+  },
+  "ai_improved_count": {
+    "message": "Đã cải thiện $1 cách đọc"
+  },
+  "ai_all_fine": {
+    "message": "Đã kiểm tra các từ có nhiều cách đọc. Không cần sửa từ nào."
+  },
+  "ai_limit_reached": {
+    "message": "Đã dùng hết lượt kiểm tra AI hôm nay, nên phần còn lại là cách đọc thông thường."
+  },
+  "ai_could_check": {
+    "message": "Trang này có $1 từ có nhiều cách đọc. Tsukeru Plus kiểm tra bằng AI."
+  },
+  "ai_show_in_text": {
+    "message": "Hiện trong văn bản"
+  },
+  "first_run_title": {
+    "message": "Chào mừng bạn đến với Tsukeru"
+  },
+  "whats_new_title": {
+    "message": "Có gì mới trong Tsukeru 5.0"
+  },
+  "first_run_text": {
+    "message": "Mở một trang tiếng Nhật rồi bấm Áp dụng. Bấm vào từ bất kỳ để xem nghĩa. Ngôn ngữ nằm trong Cài đặt."
+  },
+  "whats_new_text": {
+    "message": "Bảng dòng phụ đề cho video, tệp phụ đề của riêng bạn và thẻ Anki chỉ với một lần bấm. Tài khoản miễn phí nay có giới hạn hằng ngày cho văn bản trên trang."
+  },
+  "first_run_link": {
+    "message": "Thử trên một trang"
+  },
+  "whats_new_link": {
+    "message": "Xem Tsukeru Plus"
+  },
+  "anki_get_connect": {
+    "message": "Tải AnkiConnect"
+  }
+}

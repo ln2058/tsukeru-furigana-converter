@@ -456,6 +456,10 @@ function onPageCaptionsMessage(event) {
     // Only the video on screen: YouTube also loads tracks for previews.
     if (video && video !== currentYoutubeVideoId()) return;
     setCaptionCueTrack(`youtube:${video}:${lang}:${data.track.auto === true ? 'auto' : 'manual'}`, 'youtube', parseYoutubeJson3(data.body));
+  } else if (data.kind === 'youtube-second' && currentSite === 'youtube') {
+    if (video === currentYoutubeVideoId()) noteSecondYoutubeTrack(data.body);
+  } else if (data.kind === 'site-subtitles') {
+    noteSiteSubtitles(data.track, data.body);
   } else if (data.kind === 'netflix-ttml' && /(^|\.)netflix\.com$/.test(location.hostname)) {
     if (typeof startNetflixCaptions === 'function') startNetflixCaptions(`netflix:${video}`, parseTtml(data.body));
   }

@@ -302,7 +302,7 @@ Security Notes:
   /* ---------- sentence explanations ---------- */
 
   // The same shape and limits as EZFurigana's word-progress.js.
-  const EXPLANATION_LOCALES = new Set(['en', 'ja', 'ko', 'zh', 'zh-Hant', 'id']);
+  const EXPLANATION_LOCALES = new Set(['en', 'ja', 'ko', 'zh', 'zh-Hant', 'id', 'es', 'fr', 'pt-BR', 'vi']);
   const MAX_EXPLANATION_POINTS = 4;
   const MAX_EXPLANATION_TRANSLATION = 400;
   const MAX_EXPLANATION_PIECE = 80;

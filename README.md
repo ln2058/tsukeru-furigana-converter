@@ -16,7 +16,7 @@
 
 Tsukeru is a browser extension for Chrome, Microsoft Edge, and Firefox. It adds readings above kanji while preserving the layout of the page, with dictionary lookup, word lists, and Anki export.
 
-Version **4.8.0** adds furigana to Japanese video captions on YouTube, Netflix and video players on other sites, with word lookup, line replay, Explain and the words in each video (30 minutes a day on a free EZFurigana account, no daily limit for Supporters). It also adds Review first, the page buttons and kana-only words in My Words. Version 4.7.0 added Discover: five Japanese articles a day from other sites, picked for your level and what you enjoy, with finished articles counting toward your EZFurigana streak. Version 4.6.0 asked your Japanese level and showed how much of each page you know, offered to mark the words you probably know in one go, let a free EZFurigana account try sentence audio and Explain a few times a week, and let you drag the dictionary out of the way. Version 4.5.2 opened account links in the popup's language and counted weekly users with a random ID that changes every week. See the [changelog](CHANGELOG.md) for details.
+Version **5.0.0** adds Tsukeru Plus, AI-checked readings, a panel with every line of a video's subtitles, your own subtitle files, one-press Anki cards, and Spanish, French, Brazilian Portuguese and Vietnamese. See the [changelog](CHANGELOG.md).
 
 ![Tsukeru adding furigana to a Japanese Wikipedia article, with its popup open](.github/images/furigana-on-any-website.webp)
 
@@ -24,9 +24,10 @@ Version **4.8.0** adds furigana to Japanese video captions on YouTube, Netflix a
 
 - Add furigana to Japanese text on ordinary and dynamic webpages.
 - Add furigana to Japanese captions on YouTube, Netflix and video players on other sites, and look up caption words as you watch (30 minutes a day on a free EZFurigana account, no daily limit for Supporters).
+- Study with a video's subtitles: jump to any line, pause after each one, open your own subtitle file, or show a second language.
 - Choose a minimum JLPT level and adjust reading size, colour, weight, and display style.
 - Look up annotated words for definitions, parts of speech, JLPT level, word frequency, pitch accent, example sentences, and audio. The Kanji tab shows each character's readings, details, and stroke order. English entries prefer TKGJE data and fall back to JMdict.
-- Read definitions in easy Japanese, Korean, or Traditional Chinese, with AI translation for untranslated entries within daily limits.
+- Read definitions in easy Japanese, Korean, Chinese, Spanish, French, Brazilian Portuguese or Vietnamese, with AI translation for untranslated entries within daily limits.
 - Play the word's sentence aloud with an EZFurigana account, in the tooltip or in My Words. Free accounts can try it a few times a week; Supporters get much more.
 - Explain the word's sentence in your display language with an EZFurigana account (a few times a week on a free account). The explanation is kept with the word in My Words.
 - Add furigana automatically on sites you choose in Settings.
@@ -34,10 +35,11 @@ Version **4.8.0** adds furigana to Japanese video captions on YouTube, Netflix a
 - Keep **Learning** and **Known** lists in My Words, see how many words are due, and review them on EZFurigana.
 - Hide readings in **Study mode**. Click a word to reveal its reading, then click again to see its meaning.
 - Hide furigana for Known words, or turn this off in Settings.
-- Export to Anki through EZFurigana, or download a list as a CSV file.
+- Send new words to Anki on your computer (through [AnkiConnect](https://ankiweb.net/shared/info/2055492159)) or save them as an Anki file, or download a list as a CSV file.
 - Highlight words by JLPT level or part of speech, and choose a light or dark theme.
 - Handle changing content, such as comments and infinite scroll. YouTube, X and Reddit always do this; on other sites it is on by default.
-- Use the extension in English, Japanese, Korean, Simplified Chinese, or Traditional Chinese.
+- Use the extension in English, Japanese, Korean, Simplified or Traditional Chinese, Spanish, French, Brazilian Portuguese, or Vietnamese.
+- With Tsukeru Plus or Supporter: AI-checked readings, and no daily limit on pages and video captions. Without an account 20,000 characters of page text a day are free, and 50,000 with a free account.
 
 ![The dictionary popup for 地方, with its JLPT level, pitch accent, audio, sentence tools and meanings](.github/images/dictionary.webp)
 ![Furigana on YouTube and X](.github/images/youtube-and-x.webp)
@@ -66,7 +68,7 @@ When you upgrade, words from the old saved vocabulary list move into Learning au
 
 Words written only in kana, such as こんにちは and テレビ, are tracked too when you look them up, as long as they have at least two kana and are not grammar words like particles.
 
-**Export to Anki** opens EZFurigana's Anki export, which builds a deck with readings, meanings, and audio from your synced words. Under **Other formats**, **Download list (CSV)** saves the selected Learning or Known list with words, readings, definitions, and example sentences. CSV export can request missing definitions from EZFurigana and does not include audio.
+**Send to Anki**, at the top of My Words, builds a deck with readings, meanings, and audio from your new words. Tsukeru hands it to Anki on your computer if you turn that on, or saves it as a file. **Export to Anki** opens the same export on EZFurigana with more options. Under **Other formats**, **Download list (CSV)** saves the selected Learning or Known list with words, readings, definitions, and example sentences. CSV export can request missing definitions from EZFurigana and does not include audio.
 
 ## Sync with EZFurigana
 

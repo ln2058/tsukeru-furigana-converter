@@ -4,6 +4,7 @@ Purpose: Route extension events and messages between popup/content scripts and b
 
 Inputs:
 - Shared UI catalogs, uiLocale storage changes, runtime install, command, and context menu events.
+- Browser update notices (`runtime.onUpdateAvailable`).
 - Message actions and payloads from popup/content scripts, including video caption playback ticks and the caption limit card's sign-in, the usage counters' `captionStat`, `captionVideo` and `promptViewed` notes (via `bg-stats`), the top page's request for an embedded frame's caption tip (`frameCaptionHint`), content scripts' request for content.css text for shadow roots (`getContentStyles`), My Words, the vocabulary estimate, EZFurigana sync actions, the Discover feed, and Discover reading (visits, progress, votes, articles not found and the popup's notes, via `bg-discover`).
 - Browser startup and tab activation, which refresh the review badge.
 
@@ -14,6 +15,7 @@ Outputs:
 Side Effects:
 - Serves private UI catalogs to this extension and updates localized menu titles.
 - Seeds and reads `chrome.storage.sync` defaults.
+- Applies a downloaded update once no caption video is playing and no deck is being sent; pages open before it ask to be refreshed. Notes the version for the popup's one-time "What's new" (`whatsNew`).
 - Records the review-prompt first-seen time and local days with successful furigana in `chrome.storage.local`.
 - Sends any queued usage counters when the worker starts (`bg-stats`).
 - Sets `captionTipDone` in local storage once Japanese captions were found, so the popup's caption tip is never shown again.
@@ -28,6 +30,8 @@ Security Notes:
 - Delegates external network traffic to `bg-api` only; `getContentStyles` reads only the extension's own content.css.
 - Audio proxy messages accept only HTTPS www.ezfurigana.com URLs on the default port.
 - Account token handoff messages are accepted only from this extension's script on the website; the popup may only read the plan.
+- Page text is refused (`page_limit`) for a new page once the day's characters are used without Tsukeru Plus (`bg-plan`).
+- Anki messages come from the popup; a page's content script may only add one word (`bg-anki`).
 - Caption text is refused (`caption_limit`) once the video caption allowance is used (`bg-captions`); caption requests add only the `x-extension-surface: captions` header.
 - Usage counter notes are accepted only from this extension; the caption site is taken from the address the browser reports for the sending frame, reduced to a fixed site name by `bg-stats`; a placement, player and caption outcome must each be one of a fixed list.
 - Automatic furigana is decided from the tab address the browser reports for a top-level page, never from a URL the page sends, or once for a tab the popup opened from Discover.
@@ -43,14 +47,16 @@ import {
   handlePlayAudio, handlePlayAudioDirect, handleFetchProxyAudio, handleReportReadingError,
   DEFAULT_SETTINGS, getRateLimitState, getAccountToken, getSupporterPlan, getSupporterStatus, hasSupporterToken, storeSupporterHandoff, supporterRefreshDue,
   fetchSentenceAudio, fetchExampleAudio, fetchSentenceExplanation, fetchDiscoverFeed, discoverArticle,
-  getSupporterPerks, sentenceAudioAvailable,
+  getSupporterPerks, sentenceAudioAvailable, getPlusPerks, startPlusTrial,
 } from './js/bg-api.js';
+import { admitPage, notePageChars, pageAllowance, startPageGrace } from './js/bg-plan.js';
+import { handleAnkiMessage, isAnkiAction, sendAddedWords } from './js/bg-anki.js';
 import {
   MAX_TICK_MS, allowanceOpen, finishCaptionSignIn, getCaptionAllowance, noteCaptionPlayback, openCaptionSignIn,
 } from './js/bg-captions.js';
 import {
   CAPTION_OUTCOMES, CAPTION_PLAYERS, CAPTION_RESULTS, PROMPT_PLACEMENTS, flushStats, noteCaptionLimit, noteCaptionSite,
-  noteCaptionVideo, notePromptViewed,
+  noteCaptionVideo, notePageLimit, notePromptViewed,
 } from './js/bg-stats.js';
 import { discoverVisitFor, missingFromTab, noteDiscoverEvent, noteDiscoverProgress, startDiscoverVisit, voteFromTab } from './js/bg-discover.js';
 import { handleWordsMessage, isEzfuriganaSender, isWordsAction, refreshWordBadge } from './js/bg-words.js';
@@ -110,7 +116,14 @@ function isSupportedTabUrl(url = '') {
 }
 
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
+  startPageGrace();
+  // The popup shows what is new once, to readers who had an earlier version.
+  if (details?.reason === 'update' && /^[0-4]\./.test(details.previousVersion || '')) {
+    chrome.storage.local.set({ whatsNew: '5.0' }).catch(() => {});
+  } else if (details?.reason === 'install') {
+    chrome.storage.local.set({ firstRun: true }).catch(() => {});
+  }
   // Seed defaults without overwriting existing user settings
   chrome.storage.sync.get(DEFAULT_SETTINGS, (stored) => {
     chrome.storage.sync.set({
@@ -186,6 +199,27 @@ if (chrome.contextMenus) {
   console.warn('contextMenus API not available (missing permission?)');
 }
 
+// An update the browser has downloaded waits for the worker to stop, which an
+// open video can delay for hours. Take it as soon as nothing is under way.
+let updateWaiting = false;
+let lastBusyAt = 0;
+const UPDATE_IDLE_MS = 2 * 60 * 1000;
+
+function noteBusy() {
+  lastBusyAt = Date.now();
+}
+
+function applyUpdateWhenIdle() {
+  if (!updateWaiting) return;
+  if (Date.now() - lastBusyAt >= UPDATE_IDLE_MS) chrome.runtime.reload();
+  else setTimeout(applyUpdateWhenIdle, UPDATE_IDLE_MS);
+}
+
+chrome.runtime.onUpdateAvailable?.addListener(() => {
+  updateWaiting = true;
+  applyUpdateWhenIdle();
+});
+
 // The review badge counts words that fall due over time, so refresh it when
 // the browser starts and whenever the reader switches tabs.
 refreshWordBadge();
@@ -233,11 +267,43 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (isWordsAction(message?.action)) {
     handleWordsMessage(message, sender)
-      .then(sendResponse)
+      .then(async (answer) => {
+        // "Add all to Anki" from a video: the words are saved first, whatever Anki answers.
+        if (message.action !== 'wordsAddMany' || message.anki !== true || !answer.success) return sendResponse(answer);
+        const { ids, ...added } = answer;
+        try {
+          return sendResponse({ ...added, sent: await sendAddedWords(ids) });
+        } catch (error) {
+          return sendResponse({ success: false, error: error?.code || 'anki_failed' });
+        }
+      })
       .catch((error) => {
         console.warn('Tsukeru: word storage failed', error?.message);
         sendResponse({ success: false, error: 'Word storage failed' });
       });
+    return true;
+  }
+
+  if (isAnkiAction(message?.action)) {
+    noteBusy();
+    handleAnkiMessage(message, sender).then((answer) => { noteBusy(); sendResponse(answer); });
+    return true;
+  }
+
+  // Tsukeru Plus: its figures, today's page characters, and starting the trial.
+  if (message?.action === 'getPlusPlan') {
+    if (sender.id !== chrome.runtime.id) return false;
+    Promise.all([getPlusPerks().catch(() => null), pageAllowance(), getSupporterStatus()])
+      .then(([perks, page, status]) => sendResponse({ success: true, perks, page, status }))
+      .catch(() => sendResponse({ success: false }));
+    return true;
+  }
+
+  if (message?.action === 'startPlusTrial') {
+    if (sender.id !== chrome.runtime.id || sender.tab) return false;
+    startPlusTrial()
+      .then((status) => sendResponse({ success: true, status }))
+      .catch((error) => sendResponse({ success: false, error: error?.code || 'trial_unavailable' }));
     return true;
   }
 
@@ -259,11 +325,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     const work = message.action === 'supporterRefreshDue'
       ? supporterRefreshDue(Date.now(), { forced: message.forced === true }).then((due) => ({ success: true, due }))
-      : storeSupporterHandoff({ plan: message.plan, token: message.token, expiresAt: message.expiresAt }, Date.now(), { connect: message.connect === true })
-        .then(({ plan, changed }) => {
+      : storeSupporterHandoff({ plan: message.plan, token: message.token, expiresAt: message.expiresAt, details: message.details }, Date.now(), { connect: message.connect === true })
+        .then(async ({ plan, changed }) => {
           // A sign-in tab opened from a caption limit card closes and returns to the video.
           finishCaptionSignIn(sender.tab?.id, plan).catch(() => {});
-          return { success: true, plan, changed };
+          return { success: true, plan, changed, tier: (await getSupporterStatus()).tier };
         });
     work.then(sendResponse).catch(() => sendResponse({ success: false, error: 'Supporter handoff failed' }));
     return true;
@@ -457,6 +523,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendResponse({ success: false, error: 'invalid_tick' });
       return true;
     }
+    noteBusy();
     noteCaptionPlayback(ms).then((allowance) => sendResponse({ success: true, allowance }));
     return true;
   }
@@ -539,20 +606,27 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.action === 'processFurigana') {
-    const { caption = false, ...payload } = message.payload || {};
-    // Caption text is processed only while the daily allowance lasts; other page text is never limited.
+    noteBusy();
+    const { caption = false, pageKey = '', ...payload } = message.payload || {};
+    // Caption text follows the caption allowance; page text the daily characters, for a page not started yet.
     const allowed = caption === true
       ? getCaptionAllowance().then((allowance) => ({ open: allowanceOpen(allowance), allowance }))
-      : Promise.resolve({ open: true });
+      : admitPage(pageKey);
     allowed.then(({ open, allowance }) => {
+      if (!open && caption !== true) {
+        void notePageLimit();
+        sendResponse({ success: false, error: 'Daily page characters used', errorCode: 'page_limit', allowance });
+        return;
+      }
       if (!open) {
         void noteCaptionLimit();
         sendResponse({ success: false, error: 'Caption allowance used', errorCode: 'caption_limit', allowance });
         return;
       }
       handleFuriganaRequest(payload, { caption: caption === true })
-        .then((result) => {
+        .then(({ sentChars = 0, ...result }) => {
           recordSuccessfulFuriganaDay();
+          if (caption !== true) void notePageChars(sentChars);
           sendResponse({ success: true, ...result });
         })
         .catch((error) => {
@@ -568,7 +642,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       && !/[\u0000-\u001f\u007f]/.test(value) && !/https?:\/\//i.test(value);
     if (sender.id !== chrome.runtime.id || !validText(message.word) || !message.word.trim()
         || !validText(message.reading) || !['', 'hiragana', 'katakana', 'romaji'].includes(message.readingType)
-        || !['en', 'ja', 'ko', 'zh-CN', 'zh_CN', 'zh_TW', 'zh-TW'].includes(message.uiLocale)
+        || !['en', 'ja', 'ko', 'zh-CN', 'zh_CN', 'zh_TW', 'zh-TW', 'es', 'pt-BR', 'pt_BR', 'fr', 'vi'].includes(message.uiLocale)
         || typeof message.cacheOnly !== 'boolean') {
       sendResponse({ success: false, error: 'Invalid localized lookup' });
       return false;
@@ -725,6 +799,7 @@ const CONTENT_SCRIPT_FILES = [
   'js/i18n.js',
   'js/ui-messages.js',
   'js/content-ui.js',
+  'js/content-plus.js',
   'js/content-rate-limit.js',
   'js/content-dom.js',
   'js/content-shadow.js',
@@ -737,6 +812,7 @@ const CONTENT_SCRIPT_FILES = [
   'js/content-caption-cues.js',
   'js/content-caption-layer.js',
   'js/content-caption-tools.js',
+  'js/content-caption-study.js',
   'js/content-captions.js',
   'js/content-main.js',
 ];

@@ -131,7 +131,7 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.deepEqual({ ...first }, { plan: 'supporter', changed: true }, 'a new connection is confirmed once');
     const again = await api.storeSupporterHandoff({ plan: 'supporter', token, expiresAt }, now);
     assert.equal(again.changed, false, 'later visits stay quiet');
-    assert.deepEqual({ ...(await api.getSupporterStatus(now)) }, { state: 'supporter', checkedAt: now, expiresAt });
+    assert.deepEqual({ ...(await api.getSupporterStatus(now)) }, { state: 'supporter', checkedAt: now, expiresAt, tier: 'supporter', trialUntil: null });
     assert.equal(await api.hasSupporterToken(now), true, 'known without a request');
     assert.equal(await api.supporterRefreshDue(now), false, 'checked at most daily');
     assert.equal(await api.supporterRefreshDue(now + 86_400_000), true);
@@ -226,7 +226,7 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.equal(call.options.credentials, 'omit');
     assert.deepEqual(JSON.parse(call.options.body), { text: '今日はいい天気ですね。', locale: 'zh-TW' });
 
-    await assert.rejects(api.fetchSentenceExplanation('今日はいい天気ですね。', 'fr'), { code: 'daily_limit', status: 429 });
+    await assert.rejects(api.fetchSentenceExplanation('今日はいい天気ですね。', 'de'), { code: 'daily_limit', status: 429 });
     assert.equal(JSON.parse(calls.at(-1).options.body).locale, 'en', 'unknown languages ask for English');
     // A rejected live token was disconnected; only Connect hands over a new one.
     await assert.rejects(api.fetchSentenceExplanation('今日はいい天気ですね。', 'en'), { code: 'account_required' });
@@ -358,7 +358,9 @@ for (const browserName of ['chrome', 'firefox']) {
 
     // An older website answered Free without a token: ask again on the next visit.
     await api.storeSupporterHandoff({ plan: 'free', token: 'ignored' }, now);
-    assert.deepEqual({ ...storage.values.tsukeruSupporter }, { plan: 'free', checkedAt: now });
+    assert.deepEqual({ ...storage.values.tsukeruSupporter }, {
+      plan: 'free', checkedAt: now, tier: 'free', trialUntil: null, trialAvailable: false,
+    });
     assert.deepEqual({ ...(await api.supporterHeaders(now)) }, {});
     assert.equal(await api.supporterRefreshDue(now + 30_000), true);
     assert.equal(await api.getSupporterPlan(now), 'free');
@@ -369,7 +371,7 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.deepEqual({ ...(await api.getAccountToken(now)) }, { account: true, supporter: false });
     assert.equal(await api.hasSupporterToken(now), false);
     assert.deepEqual({ ...(await api.supporterHeaders(now)) }, { 'x-tsukeru-supporter': freeToken });
-    assert.deepEqual({ ...(await api.getSupporterStatus(now)) }, { state: 'free', checkedAt: now });
+    assert.deepEqual({ ...(await api.getSupporterStatus(now)) }, { state: 'free', checkedAt: now, trialAvailable: false });
     // Asked again on the next visit, after checking the account has not disconnected this browser.
     assert.equal(await api.supporterRefreshDue(now + 30_000), false);
     assert.equal(await api.supporterRefreshDue(now + 60_000), true);
@@ -817,7 +819,7 @@ for (const browserName of ['chrome', 'firefox']) {
       assert.equal(fixture.calls.length, count, 'cached success avoids generation entirely');
     }
     assert.notEqual(fixture.api.getLocalizedDefinitionCacheKey('本', 'ほん', 'ja'), fixture.api.getLocalizedDefinitionCacheKey('本', 'ほん', 'ko'));
-    await assert.rejects(() => fixture.api.lookupLocalizedDefinition('本', '', '', 'fr'));
+    await assert.rejects(() => fixture.api.lookupLocalizedDefinition('本', '', '', 'de'));
   });
 
   test(`${browserName} sends a Supporter's token only with localized lookups that may create an entry, a free account's with all`, async () => {

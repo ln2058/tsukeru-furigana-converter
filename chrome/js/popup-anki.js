@@ -1,0 +1,161 @@
+/*
+Module: popup-anki
+Purpose: "Send to Anki" at the top of My Words: how many cards are new, sending them to Anki on this computer or saving them as a file, and turning Anki desktop on.
+
+Inputs:
+- The background's Anki answers (`ankiStatus`, `ankiSend`, `ankiFile`, `ankiDirect`) and `ankiProgress` messages.
+- Clicks on the card's buttons.
+
+Outputs:
+- The card's text, progress and result; an .apkg file saved by the browser.
+
+Side Effects:
+- Asks the browser for the optional permission to reach AnkiConnect on this computer, only from the reader's click.
+
+Failure Modes:
+- Every refusal has its own sentence and leaves the cards new; a deck Anki did not take can be saved as a file without using more cards.
+
+Security Notes:
+- The permission covers only this computer (127.0.0.1). Text is set as text; the file is made from the background's bytes.
+*/
+import { t } from './popup-settings.js';
+import { planLink } from './popup-plus.js';
+
+const ANKI_ORIGIN = 'http://127.0.0.1/*';
+const ANKI_CONNECT_PAGE = 'https://ankiweb.net/shared/info/2055492159';
+let status = null;
+let busy = false;
+
+const el = (id) => document.getElementById(id);
+
+async function ask(message) {
+  try {
+    return await chrome.runtime.sendMessage(message);
+  } catch (_) {
+    return { success: false, error: 'anki_unavailable' };
+  }
+}
+
+/** The card's main line for a status. */
+export function ankiSummary(state) {
+  if (!state?.connected) return t('anki_sign_in', undefined, 'Sign in free to send your words to Anki.');
+  if (state.newCards == null) return t('anki_unavailable', undefined, "Anki export isn't available right now.");
+  if (!state.newCards) return t('anki_none_new', undefined, 'No new cards. Words you look up become cards here.');
+  return t('anki_new_cards', [String(state.newCards)], `${state.newCards} new cards`);
+}
+
+/** Why sending failed, and what to do. */
+export function ankiProblem(error) {
+  switch (error) {
+    case 'anki_closed': return t('anki_problem_closed', undefined, 'Anki did not answer. Open Anki, and check that the AnkiConnect add-on is installed.');
+    case 'anki_denied': return t('anki_problem_denied', undefined, 'Anki needs your permission once. Press the button again and allow it in Anki.');
+    case 'card_limit': return t('anki_problem_limit', undefined, "You've used this month's Anki cards.");
+    case 'account_required': return t('anki_sign_in', undefined, 'Sign in free to send your words to Anki.');
+    case 'nothing_new': return t('anki_none_new', undefined, 'No new cards. Words you look up become cards here.');
+    case 'rate_limited': return t('anki_problem_busy', undefined, 'Too many decks for now. Please try again later.');
+    default: return t('anki_problem_failed', undefined, "That didn't finish. Your cards are still here; please try again.");
+  }
+}
+
+function render(note = '') {
+  const card = el('ankiCard');
+  if (!card) return;
+  const ready = status?.connected === true && status.newCards > 0;
+  el('ankiCardTitle').textContent = ankiSummary(status);
+  const left = status?.limit ? t('anki_left', [String(Math.max(0, status.limit - status.used)), String(status.limit)], `${Math.max(0, status.limit - status.used)} of ${status.limit} left this month`) : '';
+  el('ankiCardText').textContent = note || (status?.connected ? left : '');
+  const send = el('ankiCardSend');
+  send.hidden = busy || (status?.connected === true && !ready);
+  send.textContent = !status?.connected
+    ? t('supporter_sign_in', undefined, 'Sign in')
+    : status.direct ? t('anki_send', undefined, 'Send to Anki') : t('anki_save_file', undefined, 'Save Anki file');
+  el('ankiCardFile').hidden = busy || !ready || !status.direct;
+  const direct = el('ankiCardDirect');
+  direct.hidden = busy || !status?.connected;
+  direct.textContent = status?.direct
+    ? t('anki_direct_off', undefined, 'Stop sending to Anki desktop')
+    : t('anki_direct_on', undefined, 'Send straight to Anki desktop');
+  card.setAttribute('aria-busy', String(busy));
+  card.hidden = false;
+}
+
+function offerPlus() {
+  const link = el('ankiCardOffer');
+  const offer = planLink('extension_anki');
+  link.href = offer.href;
+  link.textContent = offer.label;
+  link.hidden = false;
+  Promise.resolve(chrome.runtime.sendMessage({ action: 'promptViewed', placement: 'extension_anki' })).catch(() => {});
+}
+
+function saveFile({ base64, name }) {
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function run(action) {
+  if (busy) return;
+  busy = true;
+  el('ankiCardOffer').hidden = true;
+  render(t('anki_building', undefined, 'Building your cards…'));
+  const answer = await ask({ action });
+  busy = false;
+  let note;
+  if (answer?.success) {
+    if (action === 'ankiFile') saveFile(answer);
+    note = action === 'ankiFile'
+      ? t('anki_file_done', [String(answer.cards)], `Saved ${answer.cards} cards. Open the file to add them to Anki.`)
+      : t('anki_sent_count', [String(answer.cards)], `Sent ${answer.cards} cards to Anki.`);
+  } else {
+    note = ankiProblem(answer?.error);
+    if (answer?.error === 'card_limit') offerPlus();
+  }
+  status = await ask({ action: 'ankiStatus' });
+  render(note);
+}
+
+async function toggleDirect() {
+  if (status?.direct) {
+    await ask({ action: 'ankiDirect', on: false });
+    status = await ask({ action: 'ankiStatus' });
+    render();
+    return;
+  }
+  // The browser asks only while this click is being handled, so nothing may come before it.
+  const allowed = await chrome.permissions.request({ origins: [ANKI_ORIGIN] }).catch(() => false);
+  if (!allowed) return;
+  render(t('anki_allow_in_anki', undefined, 'Allow Tsukeru in the window Anki shows.'));
+  const answer = await ask({ action: 'ankiDirect', on: true });
+  status = await ask({ action: 'ankiStatus' });
+  render(answer?.success ? t('anki_direct_ready', undefined, 'Connected to Anki on this computer.') : ankiProblem(answer?.error));
+  el('ankiCardHelp').hidden = answer?.success === true;
+}
+
+export async function refreshAnkiCard() {
+  if (busy) return;
+  status = await ask({ action: 'ankiStatus' });
+  render();
+}
+
+export function initAnkiCard() {
+  if (!el('ankiCard')) return;
+  el('ankiCardHelp').href = ANKI_CONNECT_PAGE;
+  el('ankiCardSend').addEventListener('click', () => {
+    if (!status?.connected) window.open(TsukeruI18n.signInUrl('tsukeru_connect'), '_blank', 'noopener,noreferrer');
+    else run(status.direct ? 'ankiSend' : 'ankiFile');
+  });
+  el('ankiCardFile').addEventListener('click', () => run('ankiFile'));
+  el('ankiCardDirect').addEventListener('click', toggleDirect);
+  document.querySelector('.tab-btn[data-tab="words"]')?.addEventListener('click', () => { void refreshAnkiCard(); });
+  chrome.runtime.onMessage.addListener((message, sender) => {
+    if (sender.id !== chrome.runtime.id || message?.action !== 'ankiProgress' || !busy) return;
+    el('ankiCardText').textContent = t('anki_progress', [String(message.done), String(message.total)], `${message.done} of ${message.total} cards`);
+  });
+}

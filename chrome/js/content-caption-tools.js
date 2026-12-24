@@ -1,6 +1,6 @@
 /*
 Module: content-caption-tools
-Purpose: Tools for studying with video captions: pause while a caption word's dictionary popup is open, replay / previous / next line, Explain this line, and Words in this video (counts for everyone, the full list for Supporters).
+Purpose: Tools for studying with video captions (the Lines panel is content-caption-study's): pause while a caption word's dictionary popup is open, replay / previous / next line, Explain this line, and Words in this video (counts for everyone, the first five new words for free accounts, all of them for Tsukeru Plus and Supporters).
 
 Inputs:
 - Clicks on caption words (from content-tooltip's dictionary click) and the popup closing.
@@ -101,16 +101,17 @@ function seekCaptionLine(direction) {
   const video = captionToolsVideo();
   if (!video || !canSeekCaptions()) return;
   const cues = captionCueTrack.cues;
-  const current = cueIndexAt(video.currentTime);
+  const time = captionCueTime(video);
+  const current = cueIndexAt(time);
   let target = current;
   if (direction === 'previous') {
     // Early in a line, previous means the line before; later, the start of this one first.
-    target = current > 0 && video.currentTime - cues[current].start < 1.2 ? current - 1 : current;
+    target = current > 0 && time - cues[current].start < 1.2 ? current - 1 : current;
   } else if (direction === 'next') {
     target = Math.min(cues.length - 1, current + 1);
   }
   if (target < 0) target = 0;
-  video.currentTime = cues[target].start + 0.01;
+  video.currentTime = Math.max(0, cues[target].start - captionClockOffset + 0.01);
   if (video.paused && direction === 'replay') video.play()?.catch?.(() => {});
 }
 
@@ -185,14 +186,16 @@ function buildCaptionTools() {
   const next = captionToolButton('tsukeru-caption-tool-next', t('caption_tool_next', undefined, 'Next line (])'), { icon: 'next' });
   const explain = captionToolButton('tsukeru-caption-tool-explain', t('caption_tool_explain', undefined, 'Explain this line'), { text: t('caption_tool_explain_short', undefined, 'Explain') });
   const words = captionToolButton('tsukeru-caption-tool-words', t('video_words_title', undefined, 'Words in this video'), { text: t('caption_tool_words_short', undefined, 'Words') });
-  root.append(replay, previous, next, explain, words);
+  const lines = captionToolButton('tsukeru-caption-tool-lines', t('caption_lines_title', undefined, 'Lines in this video'), { text: t('caption_tool_lines_short', undefined, 'Lines') });
+  root.append(replay, previous, next, explain, words, lines);
   const on = (button, action) => button.addEventListener('click', (event) => { if (event.isTrusted) action(); });
   on(replay, () => seekCaptionLine('replay'));
   on(previous, () => seekCaptionLine('previous'));
   on(next, () => seekCaptionLine('next'));
   on(explain, () => explainCaptionLine());
   on(words, () => showCaptionWordsPanel());
-  return { root, replay, previous, next, explain, words };
+  on(lines, () => (captionPanel?.dataset.kind === 'lines' ? removeCaptionPanel() : showCaptionTranscript()));
+  return { root, replay, previous, next, explain, words, lines };
 }
 
 // The bar shows with the player's own controls: players mark the moment their
@@ -462,6 +465,7 @@ async function getVideoWords() {
   return {
     available: true,
     supporter: Boolean(token?.success && token.supporter === true),
+    account: Boolean(token?.success && token.account === true),
     coverage,
     words,
     units,
@@ -489,7 +493,7 @@ async function showCaptionWordsPanel() {
       + (answer.coverage < 1 ? ` ${t('video_words_partial', [String(Math.round(answer.coverage * 100))], `(${Math.round(answer.coverage * 100)}% of the video so far)`)}` : '');
     body.querySelector('.tsukeru-caption-words-levels')?.remove();
     body.querySelector('.tsukeru-caption-words-list')?.remove();
-    body.querySelector('.tsukeru-caption-card-actions')?.remove();
+    body.querySelectorAll('.tsukeru-caption-card-actions, .tsukeru-caption-card-note, .tsukeru-caption-words-sample, .tsukeru-caption-words-offer').forEach((node) => node.remove());
     body.append(meter);
     if (answer.supporter) {
       const list = document.createElement('ul');
@@ -501,19 +505,31 @@ async function showCaptionWordsPanel() {
         if (word.reading && word.reading !== word.word) item.append(captionText('span', 'tsukeru-caption-word-reading', word.reading));
         list.append(item);
       }
-      body.append(list, captionText('p', 'tsukeru-caption-card-note', t('video_words_sort_hint', undefined, 'Sort them into My Words from Tsukeru\'s This page tab.')));
+      body.append(list, ...videoWordsActions());
     } else {
+      if (answer.account && fresh.length) {
+        // A free account sees the first few, so the offer below shows what it is.
+        const sample = captionText('p', 'tsukeru-caption-card-text', fresh.slice(0, CAPTION_FREE_WORDS).map((word) => word.word).join('、'));
+        sample.classList.add('tsukeru-caption-words-sample');
+        sample.setAttribute('lang', 'ja');
+        body.append(sample);
+      }
       const actions = document.createElement('div');
       actions.className = 'tsukeru-caption-card-actions';
       const upgrade = document.createElement('a');
       upgrade.className = 'tsukeru-caption-card-primary';
-      upgrade.href = TsukeruI18n.websiteUrl('/pricing?from=tsukeru&placement=extension_video_words');
+      const offer = planOffer('extension_video_words');
+      upgrade.href = offer.href;
       upgrade.target = '_blank';
       upgrade.rel = 'noopener noreferrer';
-      upgrade.textContent = t('supporter_become', undefined, 'Become a Supporter');
+      upgrade.textContent = offer.label;
       actions.append(upgrade);
       noteTsukeruPrompt('extension_video_words');
-      body.append(captionText('p', 'tsukeru-caption-card-text', t('video_words_supporter', undefined, 'Supporters see every new word from the video and can sort them into My Words.')), actions);
+      const pitch = captionText('p', 'tsukeru-caption-card-text', plusOffered()
+        ? t('video_words_plus', undefined, 'Tsukeru Plus adds every new word from the video to My Words or Anki in one press.')
+        : t('video_words_supporter', undefined, 'Supporters see every new word from the video and can sort them into My Words.'));
+      pitch.classList.add('tsukeru-caption-words-offer');
+      body.append(pitch, actions);
     }
     polls += 1;
     if (answer.coverage < 1 && captionGateOpen() && body.isConnected && polls < 12) setTimeout(render, 2500);

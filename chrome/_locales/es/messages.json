@@ -1,0 +1,1718 @@
+{
+  "ui_lang": {
+    "message": "es"
+  },
+  "manifest_name": {
+    "message": "Furigana Tsukeru"
+  },
+  "manifest_description": {
+    "message": "Furigana muy preciso para textos en japonés con EZFurigana. Incluye diccionario, vocabulario guardado y lectura en voz alta."
+  },
+  "command_toggle_furigana_description": {
+    "message": "Activar o desactivar furigana"
+  },
+  "theme_switch_to_light": {
+    "message": "Cambiar al modo claro"
+  },
+  "theme_switch_to_dark": {
+    "message": "Cambiar al modo oscuro"
+  },
+  "header_by_label": {
+    "message": "de EZFurigana"
+  },
+  "header_support_text": {
+    "message": "¡Ayuda a crear nuevas funciones! ♥"
+  },
+  "header_title_view_source": {
+    "message": "Ver el código en GitHub"
+  },
+  "utility_source": {
+    "message": "Código"
+  },
+  "utility_review": {
+    "message": "Reseña"
+  },
+  "utility_support": {
+    "message": "Apoyar"
+  },
+  "header_title_become_supporter": {
+    "message": "Hazte Supporter"
+  },
+  "header_title_supporter_active": {
+    "message": "Eres Supporter"
+  },
+  "header_title_review_chrome": {
+    "message": "Escribir una reseña en Chrome Web Store"
+  },
+  "header_title_review_firefox": {
+    "message": "Escribir una reseña en Firefox Add-ons"
+  },
+  "header_title_review_edge": {
+    "message": "Escribir una reseña en Edge Add-ons"
+  },
+  "header_title_open_ezfurigana": {
+    "message": "Abrir EZFurigana"
+  },
+  "tab_settings": {
+    "message": "Ajustes"
+  },
+  "tab_discover": {
+    "message": "Descubrir"
+  },
+  "settings_section_furigana_appearance": {
+    "message": "Aspecto del furigana"
+  },
+  "settings_section_reading": {
+    "message": "Lectura"
+  },
+  "settings_section_appearance": {
+    "message": "Aspecto"
+  },
+  "settings_section_page_behavior": {
+    "message": "Comportamiento en la página"
+  },
+  "settings_preview_label": {
+    "message": "Vista previa"
+  },
+  "settings_label_size": {
+    "message": "Tamaño"
+  },
+  "settings_label_color": {
+    "message": "Color"
+  },
+  "settings_option_weight_bold": {
+    "message": "Negrita"
+  },
+  "settings_section_furigana_options": {
+    "message": "Opciones de furigana"
+  },
+  "settings_watch_dynamic": {
+    "message": "Aplicar al contenido nuevo de la página"
+  },
+  "settings_watch_dynamic_hint": {
+    "message": "Añade furigana a medida que cargan publicaciones, comentarios y chats, como en YouTube y X."
+  },
+  "settings_page_dock": {
+    "message": "Botones en la página"
+  },
+  "settings_page_dock_hint": {
+    "message": "Activar furigana, Escuchar y Explicar, abajo a la derecha en las páginas con furigana."
+  },
+  "settings_auto_site": {
+    "message": "Añadir siempre furigana en este sitio"
+  },
+  "popup_auto_site": {
+    "message": "Siempre activo en $1"
+  },
+  "settings_auto_sites_list": {
+    "message": "Sitios con furigana automático"
+  },
+  "settings_auto_sites_empty": {
+    "message": "Activa el interruptor que está debajo de Aplicar para añadir el sitio en el que estás."
+  },
+  "settings_auto_site_remove": {
+    "message": "Quitar $1"
+  },
+  "settings_auto_site_failed": {
+    "message": "No se pudo guardar este sitio. Inténtalo de nuevo."
+  },
+  "settings_custom_styling": {
+    "message": "Personalizar el aspecto del furigana"
+  },
+  "settings_custom_styling_hint": {
+    "message": "Si está desactivado, el furigana usa el aspecto del sitio y se ocultan los colores de JLPT y categoría gramatical."
+  },
+  "settings_size_smaller": {
+    "message": "Furigana más pequeño"
+  },
+  "settings_size_larger": {
+    "message": "Furigana más grande"
+  },
+  "settings_reset_style": {
+    "message": "Restablecer estilo"
+  },
+  "settings_label_reading_type": {
+    "message": "Tipo de lectura"
+  },
+  "settings_label_level": {
+    "message": "Nivel de furigana"
+  },
+  "settings_level_all": {
+    "message": "Todos los kanji"
+  },
+  "settings_level_beyond_n1": {
+    "message": "Más allá de N1"
+  },
+  "settings_level_grade": {
+    "message": "Curso escolar"
+  },
+  "settings_level_grade_n": {
+    "message": "Curso $1"
+  },
+  "settings_level_junior_high": {
+    "message": "Secundaria"
+  },
+  "settings_level_non_joyo": {
+    "message": "Solo no jōyō"
+  },
+  "settings_level_desc_all": {
+    "message": "Furigana en todas las palabras con kanji."
+  },
+  "settings_level_desc_jlpt": {
+    "message": "Furigana en las palabras de $1 y en las que no están en las listas del JLPT."
+  },
+  "settings_level_desc_beyond_n1": {
+    "message": "Furigana solo en las palabras que no están en las listas del JLPT."
+  },
+  "settings_level_desc_grade": {
+    "message": "Furigana en los kanji a partir de $1, además de lecturas especiales y palabras con más de una lectura."
+  },
+  "settings_level_desc_non_joyo": {
+    "message": "Furigana solo en kanji no jōyō, lecturas especiales y palabras con más de una lectura."
+  },
+  "settings_option_reading_hiragana": {
+    "message": "Hiragana"
+  },
+  "settings_option_reading_katakana": {
+    "message": "Katakana"
+  },
+  "settings_option_reading_romaji": {
+    "message": "Romaji"
+  },
+  "settings_romaji_style": {
+    "message": "Estilo de romaji"
+  },
+  "romaji_style_hepburn": {
+    "message": "Hepburn"
+  },
+  "romaji_style_plain": {
+    "message": "Hepburn sin macrones"
+  },
+  "romaji_style_doubled": {
+    "message": "Vocales dobles"
+  },
+  "romaji_style_kunrei": {
+    "message": "Kunrei-shiki"
+  },
+  "settings_label_highlight_mode": {
+    "message": "Resaltar"
+  },
+  "settings_highlight_off": {
+    "message": "No"
+  },
+  "settings_highlight_pos": {
+    "message": "Categoría gramatical"
+  },
+  "settings_highlight_jlpt": {
+    "message": "JLPT"
+  },
+  "settings_color_slate": {
+    "message": "Pizarra"
+  },
+  "settings_color_red": {
+    "message": "Rojo"
+  },
+  "settings_color_blue": {
+    "message": "Azul"
+  },
+  "settings_color_green": {
+    "message": "Verde"
+  },
+  "settings_color_amber": {
+    "message": "Ámbar"
+  },
+  "settings_color_purple": {
+    "message": "Morado"
+  },
+  "settings_color_white": {
+    "message": "Blanco"
+  },
+  "settings_pos_noun": {
+    "message": "Sust."
+  },
+  "settings_pos_verb": {
+    "message": "Verbo"
+  },
+  "settings_pos_adj": {
+    "message": "Adj."
+  },
+  "settings_pos_adv": {
+    "message": "Adv."
+  },
+  "settings_pos_particle": {
+    "message": "Partícula"
+  },
+  "settings_pos_other": {
+    "message": "Otro"
+  },
+  "vocab_export_anki": {
+    "message": "Exportar a Anki"
+  },
+  "vocab_export_csv": {
+    "message": "Descargar lista (CSV)"
+  },
+  "vocab_export_other": {
+    "message": "Otros formatos"
+  },
+  "vocab_export_menu": {
+    "message": "Exportar"
+  },
+  "vocab_show_more": {
+    "message": "Mostrar más"
+  },
+  "vocab_no_items_to_export": {
+    "message": "No hay vocabulario para exportar"
+  },
+  "vocab_export_failed_short": {
+    "message": "No se pudieron exportar tus palabras. Inténtalo de nuevo."
+  },
+  "vocab_export_failed_with_reason": {
+    "message": "Error al exportar: $1"
+  },
+  "actions_apply": {
+    "message": "Aplicar"
+  },
+  "actions_clear": {
+    "message": "Quitar"
+  },
+  "actions_applying": {
+    "message": "Añadiendo..."
+  },
+  "actions_applied": {
+    "message": "Aplicado"
+  },
+  "actions_apply_again": {
+    "message": "Aplicar de nuevo con los ajustes actuales"
+  },
+  "notice_label_error": {
+    "message": "Error"
+  },
+  "notice_label_limit": {
+    "message": "Límite"
+  },
+  "notice_label_tip": {
+    "message": "Consejo"
+  },
+  "report_modal_title": {
+    "message": "Informar de una lectura incorrecta"
+  },
+  "report_label_word": {
+    "message": "Palabra"
+  },
+  "report_label_current_reading_wrong": {
+    "message": "Lectura incorrecta"
+  },
+  "report_label_context": {
+    "message": "Contexto"
+  },
+  "report_label_correct_reading_optional": {
+    "message": "Lectura correcta (opcional)"
+  },
+  "report_correct_placeholder": {
+    "message": "Escribe la lectura correcta..."
+  },
+  "report_submit_button": {
+    "message": "Enviar informe"
+  },
+  "report_submitting": {
+    "message": "Enviando..."
+  },
+  "report_submit_success": {
+    "message": "¡Gracias! Tu informe se ha enviado."
+  },
+  "report_submit_failed": {
+    "message": "No se pudo enviar tu informe. Inténtalo de nuevo."
+  },
+  "content_close": {
+    "message": "Cerrar"
+  },
+  "content_loading": {
+    "message": "Cargando..."
+  },
+  "content_error_loading_definition": {
+    "message": "Error al cargar la definición"
+  },
+  "content_dictionary_unavailable": {
+    "message": "Diccionario no disponible"
+  },
+  "content_no_definition_found": {
+    "message": "No se encontró ninguna definición"
+  },
+  "content_alt_readings_count": {
+    "message": "Otras lecturas ($1)"
+  },
+  "content_more_count": {
+    "message": "+$1 más"
+  },
+  "content_full_entry_tkgje": {
+    "message": "Entrada completa en TKGJE"
+  },
+  "content_play_pronunciation": {
+    "message": "Reproducir pronunciación"
+  },
+  "content_play_example": {
+    "message": "Reproducir frase de ejemplo"
+  },
+  "content_play_sentence": {
+    "message": "Reproducir frase"
+  },
+  "content_show_meaning": {
+    "message": "Mostrar significado"
+  },
+  "content_sentence_audio_supporter": {
+    "message": "El audio de frases es una función de Supporter. Inicia sesión en ezfurigana.com como Supporter para activarlo."
+  },
+  "content_sentence_audio_sign_in": {
+    "message": "Inicia sesión para probar gratis el audio de frases."
+  },
+  "content_sentence_audio_free_used": {
+    "message": "Has usado el audio de frases gratis de esta semana. Los Supporters pueden seguir escuchando."
+  },
+  "content_sentence_audio_free_pool": {
+    "message": "El audio de frases gratis de hoy se ha agotado. Vuelve mañana o hazte Supporter para seguir escuchando."
+  },
+  "content_explain": {
+    "message": "Explicar"
+  },
+  "content_explain_sentence": {
+    "message": "Explicar esta frase"
+  },
+  "content_explain_working": {
+    "message": "Explicando…"
+  },
+  "content_explain_continue": {
+    "message": "Continuar"
+  },
+  "content_explain_notice": {
+    "message": "Esta frase se enviará a OpenAI para escribir la explicación, y OpenAI puede usarla para mejorar sus modelos."
+  },
+  "content_sentence_audio_notice": {
+    "message": "Esta frase se enviará a ElevenLabs para crear el audio."
+  },
+  "content_explain_ai_note": {
+    "message": "Escrito por IA. Puede contener errores."
+  },
+  "content_explain_supporter": {
+    "message": "Las explicaciones de frases son una función de Supporter. Inicia sesión en ezfurigana.com como Supporter para activarlas."
+  },
+  "content_explain_sign_in": {
+    "message": "Inicia sesión para probar gratis las explicaciones de frases."
+  },
+  "content_explain_free_used": {
+    "message": "Has usado las explicaciones gratis de esta semana. Los Supporters tienen más cada día."
+  },
+  "content_explain_limit": {
+    "message": "Has usado las explicaciones de hoy. Se renuevan mañana."
+  },
+  "content_explain_not_available": {
+    "message": "Las explicaciones de frases no están disponibles para esta cuenta."
+  },
+  "content_explain_failed": {
+    "message": "Las explicaciones no están disponibles ahora. Inténtalo más tarde."
+  },
+  "content_sentence_audio_limit": {
+    "message": "Has usado el audio de frases de este mes. Se renueva a principios del mes que viene."
+  },
+  "content_sentence_audio_failed": {
+    "message": "El audio de frases no está disponible ahora. Inténtalo más tarde."
+  },
+  "content_report_wrong_reading": {
+    "message": "Informar de una lectura errónea"
+  },
+  "content_report_title": {
+    "message": "Informar de una lectura incorrecta"
+  },
+  "content_report_label_word": {
+    "message": "Palabra:"
+  },
+  "content_report_label_wrong_reading": {
+    "message": "Lectura incorrecta:"
+  },
+  "content_report_label_context": {
+    "message": "Contexto:"
+  },
+  "content_report_label_correction_optional": {
+    "message": "Lectura correcta (opcional):"
+  },
+  "content_report_submit": {
+    "message": "Enviar informe"
+  },
+  "content_report_submitting": {
+    "message": "Enviando..."
+  },
+  "content_report_success": {
+    "message": "¡Gracias por tu informe!"
+  },
+  "content_report_failed": {
+    "message": "No se pudo enviar tu informe. Inténtalo de nuevo."
+  },
+  "content_error_no_text_found": {
+    "message": "No se encontró texto en japonés en esta página."
+  },
+  "content_error_backend_empty": {
+    "message": "El servidor devolvió una respuesta vacía"
+  },
+  "content_apply_failed_with_reason": {
+    "message": "No se pudo aplicar el furigana: $1"
+  },
+  "shortcut_toggle": {
+    "message": "$1 para activar o desactivar"
+  },
+  "status_open_supported_page": {
+    "message": "Abre una página http/https o un archivo HTML/XHTML local e inténtalo de nuevo."
+  },
+  "status_enable_file_access": {
+    "message": "Para usar Tsukeru en archivos locales, activa \"Permitir acceso a URL de archivo\" en la página de detalles de la extensión."
+  },
+  "status_local_files_not_supported": {
+    "message": "Los archivos HTML locales requieren \"Permitir acceso a URL de archivo\" en Chrome o Edge."
+  },
+  "status_furigana_applied": {
+    "message": "Furigana aplicado"
+  },
+  "status_waiting_for_content": {
+    "message": "Esperando el contenido de la página..."
+  },
+  "status_furigana_cleared": {
+    "message": "Furigana quitado"
+  },
+  "status_reload_and_retry": {
+    "message": "No se pudo conectar con esta página. Recárgala e inténtalo de nuevo."
+  },
+  "status_could_not_reach_page": {
+    "message": "No se pudo acceder a la página"
+  },
+  "status_failed_with_reason": {
+    "message": "Error: $1"
+  },
+  "rate_limit_wait": {
+    "message": "Furigana en pausa. Inténtalo de nuevo en $1."
+  },
+  "rate_limit_ready": {
+    "message": "Ya puedes volver a intentarlo."
+  },
+  "rate_limit_countdown_suffix": {
+    "message": "Inténtalo de nuevo en $1."
+  },
+  "rate_limit_service_unavailable": {
+    "message": "El servicio no está disponible temporalmente. Inténtalo más tarde."
+  },
+  "contextMenuApplyFurigana": {
+    "message": "Aplicar furigana a la página"
+  },
+  "contextMenuClearFurigana": {
+    "message": "Quitar furigana"
+  },
+  "errorRateLimitShort": {
+    "message": "Has superado el límite de solicitudes. Inténtalo de nuevo en una hora."
+  },
+  "errorNetworkShort": {
+    "message": "Error de red. Inténtalo más tarde."
+  },
+  "errorUnexpectedShort": {
+    "message": "Error inesperado. Inténtalo de nuevo."
+  },
+  "rate_limit_toast_request_count": {
+    "message": "Procesamiento en pausa. Nuevo intento en $1."
+  },
+  "rate_limit_toast_char_rate": {
+    "message": "Procesamiento en pausa. Nuevo intento en $1."
+  },
+  "rate_limit_toast_hourly": {
+    "message": "Has procesado mucho texto hace poco. Inténtalo más tarde."
+  },
+  "rate_limit_toast_daily": {
+    "message": "Has alcanzado el límite diario de texto. Inténtalo mañana."
+  },
+  "rate_limit_toast_nonce": {
+    "message": "Tsukeru tuvo problemas para conectarse. Inténtalo de nuevo en un momento."
+  },
+  "rate_limit_toast_retry_exhausted": {
+    "message": "Tsukeru sigue ocupado. Inténtalo más tarde."
+  },
+  "content_toast_connection_error": {
+    "message": "Tsukeru tuvo problemas para conectarse. Inténtalo de nuevo en un momento."
+  },
+  "content_toast_generic_error": {
+    "message": "No se pudo añadir el furigana. Inténtalo de nuevo."
+  },
+  "csv_header_word": {
+    "message": "Palabra"
+  },
+  "csv_header_reading": {
+    "message": "Lectura"
+  },
+  "csv_header_definition": {
+    "message": "Definición"
+  },
+  "csv_header_sentence_plain_text": {
+    "message": "Frase (texto sin formato)"
+  },
+  "csv_header_jlpt": {
+    "message": "JLPT"
+  },
+  "csv_header_pos": {
+    "message": "Categoría gramatical"
+  },
+  "csv_header_date": {
+    "message": "Fecha"
+  },
+  "content_word_state_for": {
+    "message": "Estado de $1"
+  },
+  "content_state_learning": {
+    "message": "Aprendiendo"
+  },
+  "content_state_known": {
+    "message": "Conocida"
+  },
+  "tab_this_page": {
+    "message": "Esta página"
+  },
+  "tab_my_words": {
+    "message": "Mis palabras"
+  },
+  "study_mode_label": {
+    "message": "Modo estudio"
+  },
+  "study_mode_hint": {
+    "message": "Oculta las lecturas. Haz clic en una palabra para verla y otra vez para ver su significado."
+  },
+  "page_words_title": {
+    "message": "Palabras de este texto"
+  },
+  "page_words_hint": {
+    "message": "Marca las palabras como Aprendiendo o Conocida. Las que estás aprendiendo se pueden repasar en EZFurigana. El furigana se oculta en las conocidas; puedes desactivarlo en Ajustes."
+  },
+  "page_words_empty_text": {
+    "message": "Aún no hay palabras en esta página"
+  },
+  "page_words_empty_hint": {
+    "message": "Aplica furigana para ver las palabras de este texto"
+  },
+  "review_nothing_yet": {
+    "message": "Aún no hay nada que repasar"
+  },
+  "review_now": {
+    "message": "Repasar ahora"
+  },
+  "review_due_one": {
+    "message": "1 palabra por repasar"
+  },
+  "review_due_many": {
+    "message": "$1 palabras por repasar"
+  },
+  "review_caught_up": {
+    "message": "Todo al día"
+  },
+  "review_next_due": {
+    "message": "Próximo repaso: $1"
+  },
+  "level_beyond_n1": {
+    "message": "Más allá de N1"
+  },
+  "level_no_jlpt": {
+    "message": "Sin nivel JLPT"
+  },
+  "state_learning": {
+    "message": "Aprendiendo"
+  },
+  "state_known": {
+    "message": "Conocidas"
+  },
+  "known_list_helper": {
+    "message": "El furigana está oculto en estas palabras. Puedes cambiarlo en Ajustes."
+  },
+  "clear_list": {
+    "message": "Vaciar lista"
+  },
+  "vocab_find_word": {
+    "message": "Buscar una palabra"
+  },
+  "vocab_search_empty": {
+    "message": "Ninguna palabra coincide con tu búsqueda."
+  },
+  "learning_empty_text": {
+    "message": "Aún no estás aprendiendo ninguna palabra"
+  },
+  "learning_empty_hint": {
+    "message": "Haz clic en una palabra con furigana, o descúbrela en el modo estudio, para añadirla aquí."
+  },
+  "known_empty_text": {
+    "message": "Aún no hay palabras conocidas"
+  },
+  "known_empty_hint": {
+    "message": "Marca palabras como Conocida en su ventana del diccionario o en Palabras de este texto."
+  },
+  "settings_hide_known_furigana": {
+    "message": "Ocultar el furigana de las palabras que conoces"
+  },
+  "profile_learning": {
+    "message": "$1 aprendiendo"
+  },
+  "profile_known": {
+    "message": "$1 conocidas"
+  },
+  "profile_words_one": {
+    "message": "1 palabra"
+  },
+  "profile_words_many": {
+    "message": "$1 palabras"
+  },
+  "profile_new": {
+    "message": "$1 nuevas"
+  },
+  "profile_coverage": {
+    "message": "Conoces el $1 %"
+  },
+  "level_ask_prompt": {
+    "message": "¿Cuál es tu nivel de japonés?"
+  },
+  "level_ask_change": {
+    "message": "Tu nivel"
+  },
+  "level_ask_hint": {
+    "message": "Determina qué palabras llevan furigana y cuánto conoces de cada página. Puedes cambiarlo en Ajustes."
+  },
+  "level_ask_change_hint": {
+    "message": "Calcula cuánto conoces de cada página."
+  },
+  "level_ask_skip": {
+    "message": "Omitir"
+  },
+  "level_beginner": {
+    "message": "Principiante"
+  },
+  "profile_coverage_estimate_title": {
+    "message": "De las palabras de esta página, contando las repetidas: las que marcaste como Conocida y una estimación de las que no has marcado"
+  },
+  "difficulty_comfortable": {
+    "message": "Cómodo"
+  },
+  "difficulty_stretch": {
+    "message": "Un reto"
+  },
+  "difficulty_hard": {
+    "message": "Difícil"
+  },
+  "probable_many": {
+    "message": "Probablemente conoces $1 de estas palabras."
+  },
+  "sort_title": {
+    "message": "Probablemente conoces estas $1 palabras"
+  },
+  "sort_hint": {
+    "message": "Toca las que conoces."
+  },
+  "select_all": {
+    "message": "Seleccionar todo"
+  },
+  "sort_done": {
+    "message": "Marcar $1 como conocidas"
+  },
+  "sort_done_none": {
+    "message": "Marcar como conocida"
+  },
+  "sorted_known": {
+    "message": "$1 marcadas como conocidas"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "probable_sort": {
+    "message": "Clasificarlas"
+  },
+  "known_readings_hidden": {
+    "message": "Furigana oculto en $1 palabras conocidas"
+  },
+  "show_all_words": {
+    "message": "Mostrar las $1 palabras"
+  },
+  "word_state_for": {
+    "message": "Estado de $1"
+  },
+  "learn_again_word": {
+    "message": "Volver a aprender $1"
+  },
+  "mark_known_word": {
+    "message": "Conozco $1"
+  },
+  "remove_listed_word": {
+    "message": "Quitar $1 de esta lista"
+  },
+  "content_review_first": {
+    "message": "Repasar primero"
+  },
+  "content_review_first_full": {
+    "message": "Repasar primero está lleno ($1 palabras)"
+  },
+  "content_dock_furigana_hide": {
+    "message": "Ocultar furigana"
+  },
+  "content_dock_furigana_show": {
+    "message": "Mostrar furigana"
+  },
+  "content_dock_listen": {
+    "message": "Escuchar el texto seleccionado"
+  },
+  "content_dock_explain": {
+    "message": "Explicar el texto seleccionado"
+  },
+  "content_dock_collapse": {
+    "message": "Ocultar estos botones"
+  },
+  "content_dock_expand": {
+    "message": "Mostrar los botones de Tsukeru"
+  },
+  "content_dock_select_hint": {
+    "message": "Primero selecciona texto en japonés en la página, hasta $1 caracteres."
+  },
+  "content_dock_too_long": {
+    "message": "La selección es demasiado larga. Selecciona hasta $1 caracteres."
+  },
+  "content_state_tap_to_hide": {
+    "message": "Toca otra vez para ocultar esta palabra de Mis palabras"
+  },
+  "hidden_words_count": {
+    "message": "Ocultas ($1)"
+  },
+  "hidden_words_helper": {
+    "message": "Las palabras ocultas no se repasan ni se vuelven a añadir cuando las buscas."
+  },
+  "clear_learning_confirm": {
+    "message": "¿Quitar todas las palabras que estás aprendiendo? También se quitarán en EZFurigana."
+  },
+  "clear_known_confirm": {
+    "message": "¿Quitar todas las palabras conocidas? El furigana puede volver a aparecer, aquí y en EZFurigana, según tus ajustes."
+  },
+  "sync_last": {
+    "message": "Sincronizado $1"
+  },
+  "sync_never": {
+    "message": "Abre EZFurigana una vez para sincronizar tus palabras."
+  },
+  "duration_seconds": {
+    "message": "$1 s"
+  },
+  "duration_minutes_seconds": {
+    "message": "$1 min $2 s"
+  },
+  "duration_hours_minutes": {
+    "message": "$1 h $2 min"
+  },
+  "error_rate_limited_wait": {
+    "message": "Demasiadas solicitudes. Inténtalo de nuevo en $1."
+  },
+  "error_rate_limited": {
+    "message": "Demasiadas solicitudes. Inténtalo más tarde."
+  },
+  "error_network": {
+    "message": "No se pudo conectar. Comprueba tu conexión a internet e inténtalo de nuevo."
+  },
+  "error_timeout": {
+    "message": "La solicitud tardó demasiado. Inténtalo de nuevo."
+  },
+  "settings_section_language": {
+    "message": "Idioma"
+  },
+  "settings_label_display_language": {
+    "message": "Idioma de la interfaz"
+  },
+  "settings_option_language_auto": {
+    "message": "Automático ($1)"
+  },
+  "settings_language_hint": {
+    "message": "El nombre de la extensión y el atajo de teclado siguen el idioma del navegador."
+  },
+  "settings_language_save_error": {
+    "message": "No se pudo guardar el idioma de la interfaz. Inténtalo de nuevo."
+  },
+  "dictionary_translate": {
+    "message": "Ver traducción"
+  },
+  "dictionary_ai_translation": {
+    "message": "Traducción con IA"
+  },
+  "dictionary_translation_loading": {
+    "message": "Traduciendo…"
+  },
+  "dictionary_translation_limit": {
+    "message": "Has usado las traducciones del diccionario de hoy. Se mostrará en inglés hasta mañana."
+  },
+  "dictionary_translation_supporter": {
+    "message": "Has usado las traducciones gratis del diccionario de esta semana. Los Supporters tienen más cada día."
+  },
+  "dictionary_translation_pending": {
+    "message": "Se está preparando una traducción. Se muestra en inglés."
+  },
+  "dictionary_translation_unavailable": {
+    "message": "Traducción no disponible. Se muestra en inglés."
+  },
+  "dictionary_english_option": {
+    "message": "Inglés"
+  },
+  "dictionary_translations_left": {
+    "message": "Quedan $1 esta semana"
+  },
+  "dictionary_translation_supporter_daily": {
+    "message": "Los Supporters tienen $1 traducciones nuevas al día."
+  },
+  "review_prompt_title": {
+    "message": "¿Te gusta Tsukeru?"
+  },
+  "review_prompt_text": {
+    "message": "Una reseña breve ayuda a otros estudiantes de japonés a encontrar Tsukeru."
+  },
+  "review_prompt_rate": {
+    "message": "Escribir una reseña"
+  },
+  "review_prompt_later": {
+    "message": "Más tarde"
+  },
+  "review_prompt_never": {
+    "message": "No volver a preguntar"
+  },
+  "kakurenbo_slip_title": {
+    "message": "かくれんぼ de hoy"
+  },
+  "kakurenbo_slip_text": {
+    "message": "Un juego de palabras diario: encuentra la palabra oculta de cuatro kana en seis intentos."
+  },
+  "kakurenbo_slip_play": {
+    "message": "Jugar"
+  },
+  "kakurenbo_slip_later": {
+    "message": "Ahora no"
+  },
+  "settings_label_popup_size": {
+    "message": "Tamaño de la ventana del diccionario"
+  },
+  "settings_popup_size_small": {
+    "message": "Pequeño"
+  },
+  "settings_popup_size_medium": {
+    "message": "Mediano"
+  },
+  "settings_popup_size_large": {
+    "message": "Grande"
+  },
+  "content_form_label": {
+    "message": "Forma"
+  },
+  "content_tab_meaning": {
+    "message": "Significado"
+  },
+  "content_tab_kanji": {
+    "message": "Kanji"
+  },
+  "content_loading_kanji": {
+    "message": "Cargando kanji..."
+  },
+  "content_kanji_unavailable": {
+    "message": "Los detalles de los kanji no están disponibles ahora."
+  },
+  "content_kanji_grade": {
+    "message": "Curso $1"
+  },
+  "content_kanji_junior_high": {
+    "message": "Secundaria"
+  },
+  "content_kanji_strokes": {
+    "message": "$1 trazos"
+  },
+  "content_inflection_polite": {
+    "message": "cortés"
+  },
+  "content_inflection_negative": {
+    "message": "negativo"
+  },
+  "content_inflection_past": {
+    "message": "pasado"
+  },
+  "content_inflection_te": {
+    "message": "forma te"
+  },
+  "content_inflection_want": {
+    "message": "querer"
+  },
+  "content_inflection_causative": {
+    "message": "causativo"
+  },
+  "content_inflection_passive": {
+    "message": "pasivo"
+  },
+  "content_inflection_potential": {
+    "message": "potencial"
+  },
+  "content_inflection_passive_potential": {
+    "message": "pasivo/potencial"
+  },
+  "content_inflection_volitional": {
+    "message": "volitivo"
+  },
+  "content_inflection_conditional": {
+    "message": "condicional"
+  },
+  "content_inflection_imperative": {
+    "message": "imperativo"
+  },
+  "content_inflection_adverbial": {
+    "message": "forma adverbial"
+  },
+  "content_frequency_common": {
+    "message": "Común"
+  },
+  "content_frequency_uncommon": {
+    "message": "Poco común"
+  },
+  "content_frequency_rare": {
+    "message": "Rara"
+  },
+  "content_frequency_title": {
+    "message": "Con qué frecuencia aparece esta palabra en el japonés cotidiano"
+  },
+  "content_stroke_order_of": {
+    "message": "Orden de los trazos de $1"
+  },
+  "content_play_strokes": {
+    "message": "Reproducir el orden de los trazos"
+  },
+  "content_pause_strokes": {
+    "message": "Pausa"
+  },
+  "content_next_stroke": {
+    "message": "Trazo siguiente"
+  },
+  "content_stroke_order_data": {
+    "message": "Datos del orden de los trazos:"
+  },
+  "content_pitch_accent_title": {
+    "message": "Acento tonal $1"
+  },
+  "supporter_card_title": {
+    "message": "Cuenta de EZFurigana"
+  },
+  "supporter_state_none": {
+    "message": "Conecta una cuenta gratuita para probar el audio de frases y las explicaciones. Los Supporters tienen mucho más."
+  },
+  "supporter_state_none_explain": {
+    "message": "Conecta una cuenta gratuita para probar las explicaciones de frases. Los Supporters tienen mucho más."
+  },
+  "supporter_connect": {
+    "message": "Conectar cuenta"
+  },
+  "supporter_connect_hint": {
+    "message": "Abre la página de inicio de sesión de EZFurigana. Cuando inicies sesión, Tsukeru se conectará solo."
+  },
+  "supporter_state_supporter": {
+    "message": "Conectado como Supporter"
+  },
+  "supporter_checked": {
+    "message": "Comprobado $1"
+  },
+  "supporter_manage": {
+    "message": "Gestionar cuenta"
+  },
+  "supporter_state_free": {
+    "message": "Conectado con una cuenta gratuita. Puedes probar el audio de frases y las explicaciones unas cuantas veces por semana."
+  },
+  "supporter_state_free_explain": {
+    "message": "Conectado con una cuenta gratuita. Puedes probar las explicaciones de frases unas cuantas veces por semana."
+  },
+  "supporter_become": {
+    "message": "Hazte Supporter"
+  },
+  "supporter_view_title": {
+    "message": "Supporter"
+  },
+  "supporter_view_lede": {
+    "message": "Supporter mantiene Tsukeru gratis para todos y amplía tus límites para el estudio diario."
+  },
+  "supporter_view_lede_supporter": {
+    "message": "Eres Supporter. ¡Gracias!"
+  },
+  "supporter_view_sign_in_count": {
+    "message": "Inicia sesión gratis para empezar: $1 frases por semana para escuchar y explicar."
+  },
+  "supporter_view_sign_in": {
+    "message": "Inicia sesión gratis para empezar a escuchar y explicar frases."
+  },
+  "supporter_view_sign_in_explain": {
+    "message": "Inicia sesión gratis para empezar a explicar frases."
+  },
+  "supporter_view_col_free": {
+    "message": "Cuenta gratuita"
+  },
+  "supporter_view_col_supporter": {
+    "message": "Supporter"
+  },
+  "supporter_view_audio": {
+    "message": "Audio de frases"
+  },
+  "supporter_view_audio_desc": {
+    "message": "Escucha una frase leída por una voz japonesa natural."
+  },
+  "supporter_view_audio_free": {
+    "message": "$1 frases nuevas por semana"
+  },
+  "supporter_view_audio_supporter": {
+    "message": "Unas $1 frases nuevas al mes"
+  },
+  "supporter_view_explain": {
+    "message": "Explicar una frase"
+  },
+  "supporter_view_explain_desc": {
+    "message": "Una traducción a tu idioma y lo que significa cada parte de la frase."
+  },
+  "supporter_view_explain_free": {
+    "message": "$1 por semana"
+  },
+  "supporter_view_explain_supporter": {
+    "message": "$1 al día"
+  },
+  "supporter_view_dictionary": {
+    "message": "Diccionario en tu idioma"
+  },
+  "supporter_view_dictionary_desc": {
+    "message": "Los significados en tu idioma en lugar de en inglés."
+  },
+  "supporter_view_dictionary_free": {
+    "message": "$1 palabras nuevas por semana"
+  },
+  "supporter_view_dictionary_supporter": {
+    "message": "$1 palabras nuevas al día"
+  },
+  "supporter_view_always_free_label": {
+    "message": "Siempre gratis:"
+  },
+  "supporter_view_always_free": {
+    "message": "furigana, diccionario, audio de palabras, Mis palabras y repasos."
+  },
+  "supporter_view_website_label": {
+    "message": "También en EZFurigana:"
+  },
+  "supporter_view_website": {
+    "message": "archivos más grandes, más descargas de PDF, OCR y libros electrónicos, y lecturas mejoradas por IA en textos más largos."
+  },
+  "supporter_view_solo": {
+    "message": "Apoya a un desarrollador independiente"
+  },
+  "supporter_view_plans": {
+    "message": "Ver planes y precios"
+  },
+  "supporter_sign_in": {
+    "message": "Iniciar sesión"
+  },
+  "supporter_state_expired": {
+    "message": "Tu conexión de Supporter ha caducado. Abre EZFurigana una vez para volver a conectarte."
+  },
+  "supporter_state_disconnected": {
+    "message": "Desconectado de tu cuenta de EZFurigana. Conéctate de nuevo para usar tu cuenta en Tsukeru."
+  },
+  "supporter_reconnect": {
+    "message": "Volver a conectar"
+  },
+  "supporter_connected_toast": {
+    "message": "Tsukeru está conectado a tu cuenta de Supporter. El audio de frases está activado."
+  },
+  "supporter_connected_plain_toast": {
+    "message": "Tsukeru está conectado a tu cuenta de Supporter."
+  },
+  "supporter_connected_free_toast": {
+    "message": "Tsukeru está conectado a tu cuenta gratuita. Puedes probar el audio de frases y las explicaciones unas cuantas veces por semana."
+  },
+  "supporter_connected_free_explain_toast": {
+    "message": "Tsukeru está conectado a tu cuenta gratuita. Puedes probar las explicaciones de frases unas cuantas veces por semana."
+  },
+  "discover_filter_levels": {
+    "message": "Nivel"
+  },
+  "discover_filter_categories": {
+    "message": "Categoría"
+  },
+  "discover_for_you": {
+    "message": "Para ti"
+  },
+  "discover_all": {
+    "message": "Todo"
+  },
+  "discover_category_learner": {
+    "message": "Escrito por estudiantes"
+  },
+  "discover_category_did_you_know": {
+    "message": "¿Sabías que...?"
+  },
+  "discover_category_science": {
+    "message": "Ciencia y naturaleza"
+  },
+  "discover_category_tech": {
+    "message": "Tecnología"
+  },
+  "discover_category_news": {
+    "message": "Noticias"
+  },
+  "discover_category_culture": {
+    "message": "Cultura e historia"
+  },
+  "discover_category_food_travel": {
+    "message": "Comida y viajes"
+  },
+  "discover_category_anime_games": {
+    "message": "Anime, manga y juegos"
+  },
+  "discover_category_entertainment_sports": {
+    "message": "Espectáculos y deportes"
+  },
+  "discover_category_life_society": {
+    "message": "Vida y sociedad"
+  },
+  "discover_category_stories": {
+    "message": "Cuentos"
+  },
+  "discover_minutes": {
+    "message": "$1 min"
+  },
+  "discover_known": {
+    "message": "Conoces el $1 %"
+  },
+  "discover_learning_one": {
+    "message": "1 palabra que estás aprendiendo"
+  },
+  "discover_learning_many": {
+    "message": "$1 palabras que estás aprendiendo"
+  },
+  "discover_hide": {
+    "message": "Ocultar"
+  },
+  "discover_level_note": {
+    "message": "Elige tu nivel para ver cuánto conoces de cada artículo."
+  },
+  "discover_level_action": {
+    "message": "Elegir nivel"
+  },
+  "discover_loading": {
+    "message": "Cargando artículos…"
+  },
+  "discover_empty": {
+    "message": "Ningún artículo coincide con estos filtros."
+  },
+  "discover_error": {
+    "message": "No se pudieron cargar los artículos. Comprueba tu conexión e inténtalo de nuevo."
+  },
+  "discover_retry": {
+    "message": "Reintentar"
+  },
+  "discover_today": {
+    "message": "Selección de hoy"
+  },
+  "discover_today_progress": {
+    "message": "$1 de $2 leídos"
+  },
+  "discover_today_done": {
+    "message": "Todo leído. Mañana habrá una nueva selección."
+  },
+  "discover_today_empty": {
+    "message": "Hoy no hay selección nueva. Mira todos los artículos abajo."
+  },
+  "discover_tadoku_title": {
+    "message": "Cuentos fáciles para empezar"
+  },
+  "discover_tadoku_text": {
+    "message": "Tadoku tiene libros cortos gratuitos para principiantes, ordenados por nivel. Empieza en el nivel 0 o 1 y vuelve a estos artículos cuando leer te resulte más fácil."
+  },
+  "discover_tadoku_open": {
+    "message": "Buscar cuentos fáciles"
+  },
+  "discover_video_title": {
+    "message": "Aprende japonés con YouTube, Netflix y anime"
+  },
+  "discover_video_text": {
+    "message": "Ve furigana en los subtítulos en japonés y haz clic en cualquier palabra para buscarla mientras miras. También funciona en reproductores de otros sitios, como cursos en línea."
+  },
+  "discover_video_other": {
+    "message": "Otros sitios"
+  },
+  "discover_streak_one": {
+    "message": "Racha de 1 día"
+  },
+  "discover_streak_many": {
+    "message": "Racha de $1 días"
+  },
+  "discover_streak_keep": {
+    "message": "$1: lee uno hasta el final para mantenerla"
+  },
+  "discover_reason_category": {
+    "message": "Porque leíste $1"
+  },
+  "discover_reason_source": {
+    "message": "De $1, un sitio que lees"
+  },
+  "discover_reason_crowd": {
+    "message": "Los lectores suelen terminar este"
+  },
+  "discover_reason_level": {
+    "message": "Adecuado para tu nivel"
+  },
+  "discover_reason_explore": {
+    "message": "Algo nuevo para probar"
+  },
+  "discover_card_finished": {
+    "message": "Leído"
+  },
+  "discover_card_started": {
+    "message": "Empezado"
+  },
+  "discover_show_all": {
+    "message": "Mostrar todos los artículos"
+  },
+  "discover_show_today": {
+    "message": "Volver a la selección de hoy"
+  },
+  "discover_reset": {
+    "message": "Borrar lo que Descubrir ha aprendido"
+  },
+  "discover_reset_done": {
+    "message": "Listo. Descubrir volverá a aprender de lo que leas."
+  },
+  "discover_new_today": {
+    "message": "Nueva selección hoy"
+  },
+  "discover_finished_toast": {
+    "message": "Lee hasta el final. Hoy cuenta para tu racha."
+  },
+  "discover_recent": {
+    "message": "Leídos hace poco"
+  },
+  "discover_vote_up": {
+    "message": "Me gustó"
+  },
+  "discover_vote_down": {
+    "message": "No es para mí"
+  },
+  "caption_limit_guest_title": {
+    "message": "Has usado la vista previa gratuita del furigana en subtítulos."
+  },
+  "caption_limit_guest_text": {
+    "message": "Inicia sesión gratis y ten $1 minutos de furigana en subtítulos al día. El vídeo sigue reproduciéndose mientras inicias sesión."
+  },
+  "caption_limit_free_title": {
+    "message": "Has usado los $1 minutos gratis de hoy."
+  },
+  "caption_limit_free_text": {
+    "message": "El furigana y el diccionario en los subtítulos están en pausa hasta mañana. Los Supporters no tienen límite diario."
+  },
+  "caption_limit_sign_in": {
+    "message": "Iniciar sesión gratis"
+  },
+  "caption_limit_later": {
+    "message": "Ahora no"
+  },
+  "caption_sign_in_provider": {
+    "message": "Inicio de sesión seguro con WorkOS"
+  },
+  "caption_preview_left": {
+    "message": "Quedan $1 min de tu vista previa gratuita del furigana en subtítulos"
+  },
+  "caption_time_left": {
+    "message": "Quedan $1 min de furigana en subtítulos hoy"
+  },
+  "caption_connected_toast": {
+    "message": "Conectado. El furigana en subtítulos vuelve a estar activo."
+  },
+  "caption_popup_unlimited": {
+    "message": "Subtítulos de vídeo: sin límite diario"
+  },
+  "caption_popup_free": {
+    "message": "Subtítulos de vídeo: hoy quedan $1 de $2 min"
+  },
+  "caption_popup_free_done": {
+    "message": "Subtítulos de vídeo: has usado los $1 min de hoy"
+  },
+  "caption_popup_guest": {
+    "message": "Subtítulos de vídeo: quedan $1 min de vista previa gratuita"
+  },
+  "caption_popup_guest_done": {
+    "message": "Subtítulos de vídeo: vista previa gratuita agotada. Inicia sesión gratis para tener minutos cada día."
+  },
+  "supporter_view_captions": {
+    "message": "Subtítulos de vídeo"
+  },
+  "supporter_view_captions_desc": {
+    "message": "Furigana y diccionario en los subtítulos de YouTube y otros reproductores."
+  },
+  "supporter_view_captions_free": {
+    "message": "$1 min al día"
+  },
+  "supporter_view_captions_supporter": {
+    "message": "Sin límite diario"
+  },
+  "caption_styled_hint": {
+    "message": "Este reproductor dibuja los subtítulos con estilo como imágenes. Desactiva los subtítulos con estilo (ASS) en el reproductor para tener furigana."
+  },
+  "caption_tip_track_off": {
+    "message": "Este vídeo tiene subtítulos en japonés. Actívalos en el reproductor (CC) para verlos con furigana."
+  },
+  "caption_turn_on_text": {
+    "message": "Este vídeo tiene subtítulos en japonés."
+  },
+  "caption_turn_on_button": {
+    "message": "Activar subtítulos en japonés"
+  },
+  "caption_turn_on_failed": {
+    "message": "No se pudieron activar. Elige japonés en el menú de subtítulos del reproductor."
+  },
+  "caption_tools_label": {
+    "message": "Herramientas de subtítulos de Tsukeru"
+  },
+  "caption_tool_replay": {
+    "message": "Repetir esta línea (\\)"
+  },
+  "caption_tool_previous": {
+    "message": "Línea anterior ([)"
+  },
+  "caption_tool_next": {
+    "message": "Línea siguiente (])"
+  },
+  "caption_tool_explain": {
+    "message": "Explicar esta línea"
+  },
+  "caption_tool_explain_short": {
+    "message": "Explicar"
+  },
+  "caption_tool_words_short": {
+    "message": "Palabras"
+  },
+  "caption_explain_too_long": {
+    "message": "Esta línea es demasiado larga para explicarla."
+  },
+  "caption_explain_none": {
+    "message": "No hay ninguna línea en japonés en pantalla para explicar."
+  },
+  "video_words_title": {
+    "message": "Palabras de este vídeo"
+  },
+  "video_words_reading": {
+    "message": "Leyendo los subtítulos…"
+  },
+  "video_words_none": {
+    "message": "Aún no se conoce ninguna línea de subtítulos de este vídeo."
+  },
+  "video_words_other": {
+    "message": "Otras"
+  },
+  "video_words_counts": {
+    "message": "$1 palabras, $2 nuevas para ti"
+  },
+  "video_words_partial": {
+    "message": "($1 % del vídeo hasta ahora)"
+  },
+  "video_words_sort_hint": {
+    "message": "Clasifícalas en Mis palabras desde la pestaña Esta página de Tsukeru."
+  },
+  "video_words_supporter": {
+    "message": "Los Supporters ven todas las palabras nuevas del vídeo y pueden clasificarlas en Mis palabras."
+  },
+  "video_words_in_list": {
+    "message": "Están abajo, en Palabras de este texto, junto con las de la página."
+  },
+  "status_captions_only": {
+    "message": "Esta página no tiene texto en japonés. El furigana aparecerá en los subtítulos en japonés del vídeo."
+  },
+  "caption_file_problem": {
+    "message": "No se encontraron subtítulos en japonés en ese archivo."
+  },
+  "caption_study_pause": {
+    "message": "Pausar después de cada línea"
+  },
+  "caption_study_repeat": {
+    "message": "Repetir esta línea"
+  },
+  "caption_study_second": {
+    "message": "Segundo idioma"
+  },
+  "caption_file_open": {
+    "message": "Abrir archivo de subtítulos"
+  },
+  "caption_shift_later": {
+    "message": "Retrasar los subtítulos"
+  },
+  "caption_shift_earlier": {
+    "message": "Adelantar los subtítulos"
+  },
+  "caption_shift": {
+    "message": "Sincronización"
+  },
+  "caption_line_jump": {
+    "message": "Reproducir desde esta línea"
+  },
+  "caption_line_one_new": {
+    "message": "1 nueva: $1"
+  },
+  "caption_lines_title": {
+    "message": "Líneas de este vídeo"
+  },
+  "caption_lines_none": {
+    "message": "No se conoce ninguna línea de subtítulos de este vídeo. Puedes abrir tu propio archivo de subtítulos."
+  },
+  "caption_second_none": {
+    "message": "Este vídeo no tiene subtítulos en tu idioma."
+  },
+  "caption_second_hint": {
+    "message": "Pasa el cursor por aquí para leerlo"
+  },
+  "video_words_no_new": {
+    "message": "No hay palabras nuevas que añadir."
+  },
+  "anki_sent_count": {
+    "message": "$1 tarjetas enviadas a Anki."
+  },
+  "video_words_added": {
+    "message": "$1 palabras añadidas a Mis palabras."
+  },
+  "video_words_add_all": {
+    "message": "Añadir todas a Mis palabras"
+  },
+  "anki_add_all": {
+    "message": "Añadir todas a Anki"
+  },
+  "caption_tool_lines_short": {
+    "message": "Líneas"
+  },
+  "video_words_plus": {
+    "message": "Tsukeru Plus añade todas las palabras nuevas del vídeo a Mis palabras o a Anki con un solo clic."
+  },
+  "caption_limit_plus_text": {
+    "message": "El furigana y el diccionario en los subtítulos están en pausa hasta mañana. Tsukeru Plus no tiene límite diario."
+  },
+  "plus_see": {
+    "message": "Ver Tsukeru Plus"
+  },
+  "page_limit_title": {
+    "message": "Has usado los $1 caracteres gratis de hoy."
+  },
+  "page_limit_guest_text": {
+    "message": "Inicia sesión gratis y ten $1 al día, o prueba gratis durante 7 días Tsukeru Plus, sin límite diario. No necesitas tarjeta."
+  },
+  "page_limit_trial_text": {
+    "message": "Tsukeru Plus no tiene límite diario en páginas ni subtítulos. Pruébalo gratis durante 7 días, sin tarjeta."
+  },
+  "page_limit_free_text": {
+    "message": "Tsukeru Plus no tiene límite diario en páginas ni subtítulos, y la IA revisa las lecturas."
+  },
+  "page_limit_note": {
+    "message": "Has usado los caracteres gratis de hoy. El furigana vuelve mañana."
+  },
+  "plus_start_trial": {
+    "message": "Empezar prueba gratis"
+  },
+  "plus_connected_toast": {
+    "message": "Tsukeru está conectado y Tsukeru Plus está activo."
+  },
+  "anki_sent_now": {
+    "message": "Enviada a Anki."
+  },
+  "anki_added_guest": {
+    "message": "Añadida a Mis palabras. Inicia sesión gratis para enviarla a Anki."
+  },
+  "anki_added_waiting": {
+    "message": "Lista en Mis palabras: $1 tarjetas nuevas."
+  },
+  "anki_error_closed": {
+    "message": "Abre Anki en este ordenador y envía tus tarjetas nuevas desde Mis palabras."
+  },
+  "anki_error_limit": {
+    "message": "Has usado las tarjetas de Anki de este mes."
+  },
+  "anki_error_sign_in": {
+    "message": "Inicia sesión gratis para enviar palabras a Anki."
+  },
+  "anki_error_busy": {
+    "message": "Se está enviando otro mazo. Inténtalo de nuevo en un momento."
+  },
+  "anki_error_failed": {
+    "message": "No se pudo enviar a Anki. Tus palabras siguen en Mis palabras."
+  },
+  "anki_add": {
+    "message": "Añadir a Anki"
+  },
+  "anki_added": {
+    "message": "Añadida"
+  },
+  "anki_sign_in": {
+    "message": "Inicia sesión gratis para enviar tus palabras a Anki."
+  },
+  "anki_unavailable": {
+    "message": "La exportación a Anki no está disponible ahora."
+  },
+  "anki_none_new": {
+    "message": "No hay tarjetas nuevas. Las palabras que buscas se convierten aquí en tarjetas."
+  },
+  "anki_new_cards": {
+    "message": "$1 tarjetas nuevas"
+  },
+  "anki_problem_closed": {
+    "message": "Anki no respondió. Abre Anki y comprueba que el complemento AnkiConnect esté instalado."
+  },
+  "anki_problem_denied": {
+    "message": "Anki necesita tu permiso una vez. Pulsa el botón de nuevo y permítelo en Anki."
+  },
+  "anki_problem_limit": {
+    "message": "Has usado las tarjetas de Anki de este mes."
+  },
+  "anki_problem_busy": {
+    "message": "Demasiados mazos por ahora. Inténtalo más tarde."
+  },
+  "anki_problem_failed": {
+    "message": "No se completó. Tus tarjetas siguen aquí; inténtalo de nuevo."
+  },
+  "anki_left": {
+    "message": "Quedan $1 de $2 este mes"
+  },
+  "anki_send": {
+    "message": "Enviar a Anki"
+  },
+  "anki_save_file": {
+    "message": "Guardar archivo de Anki"
+  },
+  "anki_direct_off": {
+    "message": "Dejar de enviar a Anki de escritorio"
+  },
+  "anki_direct_on": {
+    "message": "Enviar directamente a Anki de escritorio"
+  },
+  "anki_building": {
+    "message": "Creando tus tarjetas…"
+  },
+  "anki_file_done": {
+    "message": "$1 tarjetas guardadas. Abre el archivo para añadirlas a Anki."
+  },
+  "anki_allow_in_anki": {
+    "message": "Permite Tsukeru en la ventana que muestra Anki."
+  },
+  "anki_direct_ready": {
+    "message": "Conectado a Anki en este ordenador."
+  },
+  "anki_progress": {
+    "message": "$1 de $2 tarjetas"
+  },
+  "plus_name": {
+    "message": "Tsukeru Plus"
+  },
+  "plus_state_on": {
+    "message": "Conectado con Tsukeru Plus"
+  },
+  "page_popup_done": {
+    "message": "Páginas: has usado los $1 caracteres de hoy"
+  },
+  "page_popup_left": {
+    "message": "Páginas: hoy quedan $1 de $2 caracteres"
+  },
+  "plus_trial_left": {
+    "message": "Prueba gratis: quedan $1 días"
+  },
+  "plus_row_ai": {
+    "message": "Lecturas revisadas por IA"
+  },
+  "plus_row_ai_text": {
+    "message": "La IA lee la frase para elegir entre lecturas, como 人気 (にんき o ひとけ)."
+  },
+  "plus_cell_ai": {
+    "message": "Todas las páginas y vídeos"
+  },
+  "plus_row_pages": {
+    "message": "Furigana en páginas"
+  },
+  "plus_cell_chars": {
+    "message": "$1 caracteres al día"
+  },
+  "plus_row_words": {
+    "message": "Las palabras nuevas de un vídeo"
+  },
+  "plus_row_words_text": {
+    "message": "Añádelas todas a Mis palabras o a Anki, cada una con su línea."
+  },
+  "plus_cell_first_words": {
+    "message": "Las $1 primeras"
+  },
+  "plus_cell_all_words": {
+    "message": "Todas"
+  },
+  "plus_row_anki": {
+    "message": "Tarjetas de Anki"
+  },
+  "plus_cell_month": {
+    "message": "$1 al mes"
+  },
+  "plus_cell_up_to_day": {
+    "message": "Hasta $1 al día"
+  },
+  "plus_cell_up_to_words": {
+    "message": "Hasta $1 palabras nuevas al día"
+  },
+  "plus_trial_started": {
+    "message": "Tu prueba gratis ha empezado. Las páginas y los subtítulos no tienen límite diario durante 7 días."
+  },
+  "plus_trial_used": {
+    "message": "Esta cuenta ya ha usado su prueba gratis."
+  },
+  "plus_trial_failed": {
+    "message": "La prueba no empezó. Inténtalo de nuevo en un momento."
+  },
+  "plus_lede_supporter": {
+    "message": "Todo esto está incluido en Supporter. ¡Gracias!"
+  },
+  "plus_lede_active": {
+    "message": "Tsukeru Plus está activo. ¡Gracias!"
+  },
+  "plus_lede": {
+    "message": "Furigana más preciso, sin límite diario en páginas ni vídeos."
+  },
+  "plus_col": {
+    "message": "Plus"
+  },
+  "plus_trial_note": {
+    "message": "No necesitas tarjeta. Las lecturas revisadas por IA empiezan con un plan de pago."
+  },
+  "ai_checked": {
+    "message": "Revisado por IA"
+  },
+  "ai_readings": {
+    "message": "Lecturas revisadas por IA"
+  },
+  "ai_improved_count": {
+    "message": "$1 lecturas mejoradas"
+  },
+  "ai_all_fine": {
+    "message": "Se revisaron las palabras con más de una lectura. No hubo que cambiar ninguna."
+  },
+  "ai_limit_reached": {
+    "message": "Has usado las revisiones por IA de hoy, así que el resto tiene lecturas normales."
+  },
+  "ai_could_check": {
+    "message": "$1 palabras de esta página tienen más de una lectura. Tsukeru Plus las revisa con IA."
+  },
+  "ai_show_in_text": {
+    "message": "Mostrar en el texto"
+  },
+  "first_run_title": {
+    "message": "Te damos la bienvenida a Tsukeru"
+  },
+  "whats_new_title": {
+    "message": "Novedades de Tsukeru 5.0"
+  },
+  "first_run_text": {
+    "message": "Abre una página en japonés y pulsa Aplicar. Haz clic en cualquier palabra para ver su significado. El idioma está en Ajustes."
+  },
+  "whats_new_text": {
+    "message": "Un panel de líneas para vídeos, tus propios archivos de subtítulos y tarjetas de Anki con un clic. Las cuentas gratuitas tienen ahora un límite diario de texto en páginas."
+  },
+  "first_run_link": {
+    "message": "Pruébalo en una página"
+  },
+  "whats_new_link": {
+    "message": "Ver Tsukeru Plus"
+  },
+  "anki_get_connect": {
+    "message": "Obtener AnkiConnect"
+  }
+}

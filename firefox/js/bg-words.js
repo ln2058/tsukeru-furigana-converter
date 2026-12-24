@@ -38,6 +38,7 @@ const META_KEY = 'wordsMeta';
 const LEGACY_VOCABULARY_KEY = 'vocabulary';
 const MAX_TEXT_LENGTH = 400;
 const BADGE_COLOR = '#1a7ffc';
+const MAX_ADDED_WORDS = 500;
 
 let storePromise = null;
 let queue = Promise.resolve();
@@ -193,7 +194,7 @@ export function isEzfuriganaSender(sender) {
 
 const WORD_ACTIONS = new Set([
   'wordsGetStates', 'wordsList', 'wordsCapture', 'wordsSetState', 'wordsSetReviewFirst', 'wordsSetDefinition', 'wordsSetExplanation',
-  'wordsRemove', 'wordsClear', 'wordsSyncStart', 'wordsSyncFinish',
+  'wordsRemove', 'wordsClear', 'wordsAddMany', 'wordsSyncStart', 'wordsSyncFinish',
 ]);
 
 export function isWordsAction(action) {
@@ -243,6 +244,26 @@ export async function handleWordsMessage(message, sender) {
       } : null;
       const record = await update((store, at) => Words.setExplanation(store, wordInput(message), explanation, at));
       return { success: Boolean(record) };
+    }
+    case 'wordsAddMany': {
+      // A video's new words: they join Learning with their line; words the reader already sorted stay as they are.
+      // Words below the reader's chosen level are left out, as on lookup.
+      const words = [];
+      for (const word of (Array.isArray(message.words) ? message.words : []).slice(0, MAX_ADDED_WORDS)) {
+        if (word && typeof word === 'object' && !(await easyForReader(word))) words.push(word);
+      }
+      const ids = await update((store, at) => {
+        const added = [];
+        for (const word of words) {
+          const input = wordInput({ ...word, readings: [] });
+          const identity = Words.identityForPair(input.word, input.reading);
+          if (!identity || store.records[identity.id]) continue;
+          const record = Words.setWordState(store, input, 'learning', at);
+          if (record) added.push(record.id);
+        }
+        return added;
+      });
+      return { success: true, added: ids.length, ids };
     }
     case 'wordsRemove': {
       const removed = await update((store, at) => Words.removeWord(store, text(message.id), at));

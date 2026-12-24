@@ -14,6 +14,7 @@ Side Effects:
 - Persists only validated cooldown metadata, the current UTC day's and ISO week's random IDs, and the website's account token answer (a free account's or a Supporter's) through extension-local storage; backend quotas remain authoritative. A token refused before its expiry marks this browser disconnected, and the website does not reconnect it until the popup's Connect.
 - Shares logical dictionary lookups and bounds completed in-memory dictionary results.
 - Reads/writes furigana fragments, successful localized dictionary entries, and sentence explanations (by language and text hash) through `bg-cache`.
+- Keeps Tsukeru Plus's plan figures (`plusPerks`) in local storage for an hour, and with the account token the plan's `tier`, its trial and the AI-reading pass.
 - Keeps the popup Supporter view's plan figures in local storage (`supporterPerks`) for 12 hours, including the video caption minutes `bg-captions` counts against.
 - Keeps the last Discover feed and its version tag in `chrome.storage.session`: used for an hour, then sent back with the tag, and kept another hour when the backend says it has not changed.
 - Posts Discover's anonymous counts (`{ id, kind }` lists) and success counters (`{ name, dims }` lists from `bg-discover`) to /api/extension/discover/events, and the usage counters from `bg-stats` to /api/extension/events.
@@ -29,6 +30,8 @@ Security Notes:
 - Sends only the per-worker session ID and the manifest version as identifying headers, plus, on furigana requests, a random day ID replaced each UTC day, a random week ID replaced each ISO week (UTC), the browser UI language's primary subtag, the connection as one of four plan buckets (`x-extension-plan`), and `x-extension-surface: captions` for video caption text; no stable install ID and no account token.
 - The usage counters carry only fixed metric names and fixed dimension values, without cookies, account token, session ID or any identifier.
 - Sends the account token only to account endpoints (the plan check, sentence audio, sentence explanations, and localized dictionary lookups that may create a new entry, which count against the account's allowance; a free account's cache-only lookups too, so its weekly count shows), never with furigana or English dictionary requests.
+- For a Tsukeru Plus or Supporter account, furigana requests carry the AI-reading pass (`x-tsukeru-pass`): the backend issued it, it names no account and changes every day. The account token itself never goes with page text.
+- Anki decks send the chosen words with their saved sentences, only when the reader sends cards; responses are bounded.
 - Sentence audio sends one plain sentence of at most 120 characters, only after the reader clicks Play sentence; responses are bounded audio/mpeg.
 - Sentence explanations send one plain sentence of at most 120 characters and the display language, only after the reader clicks Explain; responses are bounded JSON, reduced to bounded plain-text fields.
 - Keep endpoint configuration centralized to avoid host sprawl.
@@ -240,15 +243,19 @@ export async function handleFuriganaRequest(payload, { caption = false } = {}) {
 
   // Settings suffix shared by all chunks (levels excluded — filtered client-side via CSS).
   // The trailing |0 is the retired first-occurrence flag, kept so existing cache entries still match.
-  const settingsSuffix = `|${settings.furiganaType || 'hiragana'}|0`;
+  // AI-checked readings can differ, so they have their own entries.
+  const aiPass = await aiReadingsWanted() ? await aiReadingPass().catch(() => '') : '';
+  const settingsSuffix = `|${settings.furiganaType || 'hiragana'}|0${aiPass ? '|ai' : ''}`;
   let nonceRateLimit = null;
+  let ai = null;
+  let sentChars = 0;
 
   // ── Step 1: Dismantle the payload into per-node chunks ────────────────────
   const chunks = dismantlePayload(textContent);
 
   // No markers: unusual edge case — rate-check the whole payload and fetch raw.
   if (!chunks.length) {
-    return fetchFromAPI(textContent, settings, { caption });
+    return { ...await fetchFromAPI(textContent, settings, { caption, aiPass }), sentChars: textContent.length };
   }
 
   // ── Step 2: Check cache per chunk (trim for key; re-inject whitespace on hit) ─
@@ -277,8 +284,12 @@ export async function handleFuriganaRequest(payload, { caption = false } = {}) {
     const missingChars = missingChunks.reduce((sum, c) => sum + c.text.length, 0);
 
     const missingPayload = missingChunks.map(c => c.marker + c.text).join('');
-    const result = await fetchFromAPI(missingPayload, settings, { caption });
+    const result = await fetchFromAPI(missingPayload, settings, { caption, aiPass });
     if (result.nonceRateLimit) nonceRateLimit = result.nonceRateLimit;
+    ai = result.ai || null;
+    sentChars = missingChars;
+    // Past the day's AI words the readings are normal ones: do not keep them as checked.
+    const keep = !(aiPass && ai && (ai.limitReached || !ai.active));
 
     const parsedChunks = dismantlePayload(result.processedHTML);
     const parsedMap = new Map(parsedChunks.map(c => [c.marker, c.text]));
@@ -287,7 +298,7 @@ export async function handleFuriganaRequest(payload, { caption = false } = {}) {
       const rawHtml = parsedMap.get(chunk.marker) ?? chunk.text;
       chunk.processedHtml = rawHtml;
       const trimmed = chunk.text.trim();
-      if (trimmed) {
+      if (trimmed && keep) {
         await cacheSet(await sha256Hash(trimmed) + settingsSuffix, rawHtml.trim());
       }
     }
@@ -295,7 +306,7 @@ export async function handleFuriganaRequest(payload, { caption = false } = {}) {
 
   // ── Step 4: Reassemble with the exact current markers ────────────────────
   const finalHTML = chunks.map(c => c.marker + (c.processedHtml ?? c.text)).join('');
-  return { processedHTML: finalHTML, ...(nonceRateLimit && { nonceRateLimit }) };
+  return { processedHTML: finalHTML, sentChars, ...(ai && { ai }), ...(nonceRateLimit && { nonceRateLimit }) };
 }
 
 // ── Extension nonce ───────────────────────────────────────────────────────────
@@ -431,13 +442,59 @@ function _hasLiveToken(record, now) {
     && Number.isFinite(record.expiresAt) && record.expiresAt * 1000 > now;
 }
 
+// An AI-reading pass (backend: extension_ai_readings).
+const _AI_PASS_RE = /^p1\.(?:plus|supporter)\.[0-9a-f]{32}\.[0-9]{1,12}\.[0-9a-f]{64}$/;
+const _AI_PASS_MARGIN_MS = 5 * 60 * 1000;
+const _AI_PASS_RETRY_MS = 10 * 60 * 1000;
+
+/**
+ * What the backend adds to `plan`, which stays 'supporter' for Tsukeru Plus so
+ * older versions keep working: the tier, the Plus trial, and the AI pass.
+ */
+function _planDetails(body, plan) {
+  const seconds = (value) => (Number.isInteger(value) && value > 0 ? value : null);
+  const pass = body?.ai_pass;
+  return {
+    tier: plan === 'supporter' && body?.tier === 'plus' ? 'plus' : plan,
+    trialUntil: plan === 'supporter' ? seconds(body?.trial_until) : null,
+    trialAvailable: plan === 'free' && body?.trial_available === true,
+    ...(plan === 'supporter' && typeof pass?.token === 'string' && _AI_PASS_RE.test(pass.token) && seconds(pass.expires_at)
+      && { aiPass: { token: pass.token, expiresAt: pass.expires_at } }),
+  };
+}
+
+let _aiPassAskedAt = 0;
+
+/** The reader's own switch for AI-checked readings (Settings), on by default. */
+async function aiReadingsWanted() {
+  try {
+    return (await chrome.storage.sync.get({ aiReadings: true })).aiReadings !== false;
+  } catch (_) {
+    return true;
+  }
+}
+
+/** The pass that lets page text use the AI model, renewed when it runs out; '' without one. */
+export async function aiReadingPass(now = Date.now()) {
+  const live = (record) => (record?.aiPass?.expiresAt * 1000 > now + _AI_PASS_MARGIN_MS ? record.aiPass.token : '');
+  const record = await _readSupporter();
+  if (record?.plan !== 'supporter' || record.trialUntil || !_hasLiveToken(record, now)) return '';
+  if (live(record)) return live(record);
+  // Ask at most every ten minutes, so a server without the model is not asked for each batch.
+  if (now - _aiPassAskedAt < _AI_PASS_RETRY_MS) return '';
+  _aiPassAskedAt = now;
+  await getSupporterPlan(now, { fresh: true });
+  return live(await _readSupporter());
+}
+
 /**
  * The connection as a plan bucket for usage counts: `guest` (never connected),
- * `free`, `supporter`, or `lapsed` (the token expired or the account disconnected
+ * `free`, `plus`, `supporter`, or `lapsed` (the token expired or the account disconnected
  * this browser). From local storage only.
  */
 export async function extensionPlan(now = Date.now()) {
-  const { state } = await getSupporterStatus(now);
+  const { state, tier } = await getSupporterStatus(now);
+  if (state === 'supporter' && tier === 'plus') return 'plus';
   if (state === 'free' || state === 'supporter') return state;
   if (state === 'expired' || state === 'disconnected') return 'lapsed';
   return 'guest';
@@ -467,12 +524,14 @@ export async function storeSupporterHandoff(answer, now = Date.now(), { connect 
   // A disconnected browser stays so until the user's own Connect (never an automatic recheck).
   if (before === 'disconnected' && !connect) return { plan: 'disconnected', changed: false };
   if (answer?.plan === 'supporter' && _hasLiveToken(answer, now)) {
-    await storage.set({ [_SUPPORTER_KEY]: { plan: 'supporter', token: answer.token, expiresAt: answer.expiresAt, checkedAt: now } });
+    await storage.set({ [_SUPPORTER_KEY]: {
+      plan: 'supporter', token: answer.token, expiresAt: answer.expiresAt, checkedAt: now, ..._planDetails(answer.details, 'supporter'),
+    } });
     return { plan: 'supporter', changed: before !== 'supporter' };
   }
   if (answer?.plan === 'free') {
     const token = _hasLiveToken(answer, now) ? { token: answer.token, expiresAt: answer.expiresAt } : {};
-    await storage.set({ [_SUPPORTER_KEY]: { plan: 'free', ...token, checkedAt: now } });
+    await storage.set({ [_SUPPORTER_KEY]: { plan: 'free', ...token, checkedAt: now, ..._planDetails(answer.details, 'free') } });
     return { plan: 'free', changed: before !== 'free' };
   }
   throw new Error('Invalid Supporter handoff');
@@ -522,13 +581,20 @@ export async function supporterHeaders(now = Date.now()) {
 export async function getSupporterStatus(now = Date.now()) {
   const record = await _readSupporter();
   if (!record) return { state: 'none' };
+  if (record.plan === 'supporter' && record.trialUntil && record.trialUntil * 1000 <= now) {
+    // The trial ended since the last check.
+    return { state: 'free', checkedAt: record.checkedAt, trialAvailable: false, trialEnded: true };
+  }
   if (record.plan === 'supporter') {
     return _hasLiveToken(record, now)
-      ? { state: 'supporter', checkedAt: record.checkedAt, expiresAt: record.expiresAt }
+      ? {
+          state: 'supporter', checkedAt: record.checkedAt, expiresAt: record.expiresAt,
+          tier: record.tier === 'plus' ? 'plus' : 'supporter', trialUntil: record.trialUntil || null,
+        }
       : { state: 'expired' };
   }
   // A free account's token is renewed on the next website visit, so it stays connected meanwhile.
-  if (record.plan === 'free') return { state: 'free', checkedAt: record.checkedAt };
+  if (record.plan === 'free') return { state: 'free', checkedAt: record.checkedAt, trialAvailable: record.trialAvailable === true };
   if (record.plan === 'expired') return { state: 'expired' };
   if (record.plan === 'disconnected') return { state: 'disconnected' };
   return { state: 'none' };
@@ -566,12 +632,44 @@ export async function getSupporterPlan(now = Date.now(), { fresh = false } = {})
   // An upgrade or a lapse: the same token keeps working at the new plan.
   try {
     const record = await _readSupporter();
-    if (record?.token === headers['x-tsukeru-supporter'] && record.plan !== plan) {
-      await getStorageLocal().set({ [_SUPPORTER_KEY]: { ...record, plan } });
+    if (record?.token === headers['x-tsukeru-supporter']) {
+      const { token, expiresAt, checkedAt } = record;
+      const next = { plan, token, expiresAt, checkedAt, ..._planDetails(body, plan) };
+      if (JSON.stringify(next) !== JSON.stringify(record)) await getStorageLocal().set({ [_SUPPORTER_KEY]: next });
     }
   } catch (_) { /* retried next time */ }
   _supporterPlanCache = { plan, until: now + _SUPPORTER_PLAN_TTL_MS };
   return plan;
+}
+
+/**
+ * Start the connected account's 7-day Tsukeru Plus trial.
+ * Throws with `code` account_required, plus_trial_unavailable, rate_limited or trial_unavailable.
+ */
+export async function startPlusTrial(now = Date.now()) {
+  const headers = await supporterHeaders(now);
+  const fail = (code) => Object.assign(new Error('Plus trial failed'), { code });
+  if (!headers['x-tsukeru-supporter']) throw fail('account_required');
+  const response = await fetch(`${API_BASE_URL}/api/extension/trial`, {
+    method: 'POST',
+    headers: { ..._extensionHeaders(), ...headers },
+    credentials: 'omit',
+    mode: 'cors',
+    cache: 'no-store',
+    redirect: 'error',
+  });
+  const body = await response.json().catch(() => null);
+  if (response.status === 401) {
+    await _markRefused(headers['x-tsukeru-supporter'], now);
+    throw fail('account_required');
+  }
+  if (!response.ok || body?.ok !== true) {
+    throw fail(['plus_trial_unavailable', 'rate_limited'].includes(body?.error) ? body.error : 'trial_unavailable');
+  }
+  // Read the new plan the usual way, so every page and the popup follow it.
+  _supporterPlanCache = null;
+  await getSupporterPlan(now, { fresh: true });
+  return getSupporterStatus(now);
 }
 
 // ── Discover feed ────────────────────────────────────────────────────────────
@@ -800,7 +898,20 @@ async function _getExtNonceForFurigana() {
 }
 
 // Low-level API fetch — sends raw textContent and returns { processedHTML }.
-export async function fetchFromAPI(textContent, settings, { caption = false } = {}) {
+/** The AI model's counts for one request, or null (an older server, or no model). */
+export function cleanAiCounts(value) {
+  if (!value || typeof value !== 'object') return null;
+  const words = (number) => (Number.isInteger(number) && number >= 0 ? Math.min(number, 100000) : 0);
+  return {
+    active: value.active === true,
+    checked: words(value.checked),
+    eligible: words(value.eligible),
+    improved: words(value.improved),
+    limitReached: value.limit_reached === true,
+  };
+}
+
+export async function fetchFromAPI(textContent, settings, { caption = false, aiPass = '' } = {}) {
   const apiUrl = API_BASE_URL;
   const endpoints = [`${apiUrl}/api/extension/furigana`, `${apiUrl}/furigana/html`];
   let lastError = null;
@@ -818,6 +929,9 @@ export async function fetchFromAPI(textContent, settings, { caption = false } = 
     ...(_EXT_UI_LANGUAGE && { 'x-extension-ui-language': _EXT_UI_LANGUAGE }),
     ...(plan && { 'x-extension-plan': plan }),
     ...(caption && { 'x-extension-surface': 'captions' }),
+    // The backend counts the words the AI model could check; only a pass lets it check them.
+    'x-tsukeru-ai': '1',
+    ...(aiPass && { 'x-tsukeru-pass': aiPass }),
   });
   let nonceRateLimit = nonceResult.rateLimit;
   let nonceRetryUsed = false;
@@ -883,10 +997,13 @@ export async function fetchFromAPI(textContent, settings, { caption = false } = 
 
       const contentType = response.headers.get('content-type') || '';
       let processedHTML = null;
+      let ai = null;
       if (contentType.includes('application/json')) {
         const data = await response.json();
-        if (data?.html) processedHTML = data.html;
-        else {
+        if (data?.html) {
+          processedHTML = data.html;
+          ai = cleanAiCounts(data.ai);
+        } else {
           const malformed = new Error('JSON response missing html field');
           malformed.status = 502;
           throw malformed;
@@ -902,7 +1019,7 @@ export async function fetchFromAPI(textContent, settings, { caption = false } = 
         throw malformed;
       }
 
-      return { processedHTML, ...(nonceRateLimit && { nonceRateLimit }) };
+      return { processedHTML, ...(ai && { ai }), ...(nonceRateLimit && { nonceRateLimit }) };
     } catch (err) {
       lastError = err;
       console.error('Tsukeru fetch exception', endpoint, err);
@@ -1386,7 +1503,7 @@ export async function fetchSentenceAudio(text) {
 }
 
 const MAX_EXPLAIN_RESPONSE_BYTES = 32 * 1024;
-const EXPLAIN_LANGUAGES = new Set(['en', 'ja', 'ko', 'zh-CN', 'zh-TW']);
+const EXPLAIN_LANGUAGES = new Set(['en', 'ja', 'ko', 'zh-CN', 'zh-TW', 'es', 'pt-BR', 'fr', 'vi']);
 
 function explainText(value, maxLength) {
   return typeof value === 'string' ? Array.from(value.trim()).slice(0, maxLength).join('') : '';
@@ -1463,6 +1580,159 @@ export async function fetchSentenceExplanation(text, language) {
   await localizedCacheSet(cacheKey, explanation);
   const limit = Number(body.allowance?.limit);
   return { explanation, limit: Number.isInteger(limit) && limit > 0 ? limit : null };
+}
+
+// ── Tsukeru Plus figures ─────────────────────────────────────────────────────
+
+const PLUS_PERKS_KEY = 'plusPerks';
+const PLUS_PERKS_TTL_MS = 60 * 60 * 1000;
+const CAPTION_SITE_NAMES = new Set(['youtube', 'netflix', 'prime_video', 'disney_plus', 'abema', 'tver', 'hulu', 'u_next', 'other']);
+let _plusPerksRequest = null;
+
+/**
+ * The figures from `/api/extension/plus-perks`, checked; null for anything
+ * else. `pageChars` is null while there is no page limit, and `sitesOff` names
+ * the video sites whose subtitle files must not be read.
+ */
+export function cleanPlusPerks(body) {
+  if (!body || typeof body !== 'object' || body.ok !== true || body.version !== 1) return null;
+  const group = (value, keys) => {
+    const figures = Object.fromEntries(Object.entries(keys).map(([name, key]) => [name, perkCount(value?.[key])]));
+    return Object.values(figures).every(Boolean) ? figures : null;
+  };
+  const tiers = { free: 'free_weekly', plus: 'plus_daily', supporter: 'supporter_daily' };
+  const minutes = captionPerks(body.video_captions);
+  return {
+    offered: body.offered === true,
+    trialDays: perkCount(body.trial_days) || 7,
+    pageChars: group(body.page_chars_daily, { guest: 'guest', free: 'free' }),
+    aiWords: group(body.ai_words_daily, { plus: 'plus', supporter: 'supporter' }),
+    explain: group(body.sentence_explain, tiers),
+    dictionary: group(body.translated_dictionary, tiers),
+    captions: { free: minutes.free, guest: minutes.guest },
+    anki: group(body.anki_cards, { free: 'free_monthly', plus: 'plus_monthly', supporter: 'supporter_monthly' }),
+    sitesOff: (Array.isArray(body.caption_sites_off) ? body.caption_sites_off : []).filter((site) => CAPTION_SITE_NAMES.has(site)),
+  };
+}
+
+/** Tsukeru Plus's figures, kept an hour; the last ones when the request fails, else null. */
+export function getPlusPerks(now = Date.now()) {
+  if (!_plusPerksRequest) {
+    _plusPerksRequest = readPlusPerks(now).finally(() => { _plusPerksRequest = null; });
+  }
+  return _plusPerksRequest;
+}
+
+async function readPlusPerks(now) {
+  let stored = null;
+  try {
+    stored = (await chrome.storage.local.get(PLUS_PERKS_KEY))[PLUS_PERKS_KEY];
+  } catch (_) { /* Asked again below. */ }
+  const at = Number(stored?.fetchedAt);
+  const kept = cleanPlusPerks(stored?.body);
+  if (Number.isFinite(at) && now >= at && now - at < PLUS_PERKS_TTL_MS) return kept;
+  let body = stored?.body || null;
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/extension/plus-perks`, {
+      method: 'GET',
+      headers: _extensionHeaders(),
+      credentials: 'omit',
+      mode: 'cors',
+      cache: 'no-store',
+      redirect: 'error',
+    });
+    if (response.ok) {
+      const blob = await readBoundedResponseBlob(response, {
+        maxBytes: MAX_SUPPORTER_PERKS_BYTES,
+        allowedMimeTypes: ['application/json'],
+      });
+      const answer = JSON.parse(await blob.text());
+      if (cleanPlusPerks(answer)) body = answer;
+    }
+  } catch (_) { /* Keep the last figures. */ }
+  // A failed request waits its hour too, so pages do not ask for every batch.
+  try {
+    await chrome.storage.local.set({ [PLUS_PERKS_KEY]: { body, fetchedAt: now } });
+  } catch (_) { /* Asked again next time. */ }
+  return cleanPlusPerks(body);
+}
+
+// ── Anki decks ───────────────────────────────────────────────────────────────
+
+const MAX_ANKI_DECK_BYTES = 60 * 1024 * 1024;
+const MAX_ANKI_JSON_BYTES = 2 * 1024 * 1024;
+const ANKI_EXPORT_ID_RE = /^[A-Za-z0-9_-]{22}$/;
+
+async function ankiFetch(path, options = {}) {
+  const headers = await supporterHeaders();
+  const fail = (code, extra) => Object.assign(new Error('Anki export failed'), { code, ...extra });
+  if (!headers['x-tsukeru-supporter']) throw fail('account_required');
+  const response = await fetch(`${API_BASE_URL}/api/extension/anki/${path}`, {
+    ...options,
+    headers: { ..._extensionHeaders(), ...headers, ...options.headers },
+    credentials: 'omit',
+    mode: 'cors',
+    cache: 'no-store',
+    redirect: 'error',
+  });
+  if (response.ok) return response;
+  if (response.status === 401) {
+    await _markRefused(headers['x-tsukeru-supporter'], Date.now());
+    throw fail('account_required');
+  }
+  const body = await response.json().catch(() => ({}));
+  throw fail(typeof body?.error === 'string' ? body.error : 'anki_unavailable', { allowance: body?.allowance });
+}
+
+/** Cards used and left this month, and the word IDs already sent from anywhere. */
+export async function fetchAnkiAllowance() {
+  const response = await ankiFetch('allowance');
+  const blob = await readBoundedResponseBlob(response, { maxBytes: MAX_ANKI_JSON_BYTES, allowedMimeTypes: ['application/json'] });
+  const body = JSON.parse(await blob.text());
+  const used = Number(body?.allowance?.used);
+  const limit = Number(body?.allowance?.limit);
+  if (body?.ok !== true || !Number.isInteger(used) || !Number.isInteger(limit)) throw Object.assign(new Error('Anki allowance'), { code: 'anki_unavailable' });
+  return {
+    used,
+    limit,
+    maxWords: perkCount(body.max_words) || 500,
+    sent: (Array.isArray(body.exported) ? body.exported : [])
+      .filter((pair) => Array.isArray(pair) && pair.length === 2 && pair.every((part) => typeof part === 'string'))
+      .map(([word, reading]) => `${word}\u0000${reading}`),
+  };
+}
+
+/** Build a deck on EZFurigana and fetch it: `{ bytes, cards }`. */
+export async function buildAnkiDeck(body, onProgress = () => {}) {
+  const response = await ankiFetch('export', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let done = null;
+  for (;;) {
+    const { value, done: ended } = await reader.read();
+    if (value) buffer += decoder.decode(value, { stream: !ended });
+    let end = buffer.indexOf('\n\n');
+    while (end >= 0) {
+      const chunk = buffer.slice(0, end);
+      buffer = buffer.slice(end + 2);
+      if (chunk.startsWith('data: ')) {
+        const event = JSON.parse(chunk.slice(6));
+        if (event.type === 'progress') onProgress(Number(event.done) || 0, Number(event.total) || 0);
+        else if (event.type === 'done') done = event;
+      }
+      end = buffer.indexOf('\n\n');
+    }
+    if (ended) break;
+  }
+  if (!done || !ANKI_EXPORT_ID_RE.test(String(done.id))) throw Object.assign(new Error('Anki export failed'), { code: 'export_failed' });
+  const deck = await ankiFetch(`export/${done.id}`);
+  const blob = await readBoundedResponseBlob(deck, { maxBytes: MAX_ANKI_DECK_BYTES, allowedMimeTypes: ['application/octet-stream'] });
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), cards: Number(done.cards) || 0 };
 }
 
 // ── Supporter view figures ───────────────────────────────────────────────────
@@ -1683,7 +1953,7 @@ export async function handleReportReadingError(payload = {}, source) {
 }
 
 // Locale is fixed here; callers cannot select an endpoint or upstream host.
-const LOCALIZED_DICTIONARY_LOCALES = Object.freeze({ ja: 'ja', ko: 'ko', zh_CN: 'zh', 'zh-CN': 'zh', zh_TW: 'zh-Hant', 'zh-TW': 'zh-Hant' });
+const LOCALIZED_DICTIONARY_LOCALES = Object.freeze({ ja: 'ja', ko: 'ko', zh_CN: 'zh', 'zh-CN': 'zh', zh_TW: 'zh-Hant', 'zh-TW': 'zh-Hant', es: 'es', pt_BR: 'pt-BR', 'pt-BR': 'pt-BR', fr: 'fr', vi: 'vi' });
 const localizedDefinitionInFlight = new Map();
 
 export function getLocalizedDefinitionCacheKey(word, reading, locale) {

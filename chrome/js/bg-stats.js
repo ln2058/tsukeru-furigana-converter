@@ -35,6 +35,7 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const PROMPT_PLACEMENTS = new Set([
   'extension_header', 'extension_account', 'extension_captions', 'extension_video_words',
   'extension_translation', 'extension_explain', 'extension_sentence_audio', 'captions_sign_in',
+  'extension_page_limit', 'extension_ai', 'extension_anki', 'page_limit_sign_in', 'trial_offer',
 ]);
 export const CAPTION_RESULTS = new Set(['played', 'found']);
 // The player a watched video plays in (from what the page shows), and what its captions looked like.
@@ -221,6 +222,16 @@ export function notePromptViewed(placement, now = Date.now()) {
     { name: 'prompt_viewed', dims: { placement, plan } },
     localDay(now),
     `prompt:${placement}`,
+  ))), now);
+}
+
+/** The daily page characters ran out. */
+export function notePageLimit(now = Date.now()) {
+  return settle(planNow().then((plan) => update((record) => enqueueStat(
+    closeCaptionDay(record, localDay(now)),
+    { name: 'page_limit', dims: { plan } },
+    localDay(now),
+    'page_limit',
   ))), now);
 }
 

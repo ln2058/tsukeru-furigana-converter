@@ -20,6 +20,7 @@ Failure Modes:
 - Messaging failures propagate to the caller.
 - A caller-provided validity predicate can cancel stale work before a request or retry.
 - Operation-owned AbortSignals cancel retry backoff promptly.
+- A page refused for the day's characters (`page_limit`) shows content-plus's card and throws, with no other message.
 - Unknown rate-limit types surface a generic warning toast before throwing.
 
 Security Notes:
@@ -75,7 +76,8 @@ async function sendFuriganaWithRateLimitRetry(payload, maxRetries = 1, isValid =
     assertValid();
     const response = await chrome.runtime.sendMessage({
       action: 'processFurigana',
-      payload,
+      // The page's key lets a page that has started finish, whatever the day's characters.
+      payload: payload.caption === true ? payload : { ...payload, pageKey: pageTextKey() },
     });
     assertValid();
 
@@ -89,7 +91,14 @@ async function sendFuriganaWithRateLimitRetry(payload, maxRetries = 1, isValid =
     }
 
     if (response?.success && response.processedHTML) {
+      notePageAi(response.ai);
       return response;
+    }
+
+    if (response?.errorCode === 'page_limit') {
+      showPageLimit(response.allowance);
+      // `rateLimitType` tells callers the reader already has a message.
+      throw Object.assign(new Error('Daily page characters used'), { errorCode: 'page_limit', rateLimitType: 'page_limit', operation: 'furigana' });
     }
 
     if (response?.errorCode === 'service_unavailable') {

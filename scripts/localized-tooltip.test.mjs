@@ -46,6 +46,8 @@ function fixture(browser, language = 'ko') {
   const sandbox = {
     console, URL, requestAnimationFrame() {},
     noteTsukeruPrompt: (placement) => prompts.push(placement),
+    // What content-plus names while Tsukeru Plus is not on sale.
+    planOffer: (placement) => ({ href: sandbox.TsukeruI18n.websiteUrl(`/pricing?from=tsukeru&placement=${placement}`), label: 'Become a Supporter' }),
     TsukeruI18n: {
       language: () => language,
       t: (_key, _subs, fallback) => fallback,

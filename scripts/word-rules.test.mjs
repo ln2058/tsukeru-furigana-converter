@@ -238,7 +238,7 @@ for (const browserName of ['chrome', 'firefox']) {
       points: [{ japanese: '天気', explanation: '天氣' }], note: '',
     });
     assert.deepEqual(plain(record.sentences), ['今日は天気がいい。']);
-    assert.equal(Words.setExplanation(store, { word: '天気', reading: 'てんき' }, { ...explanation, locale: 'fr' }, T0 + 6), null);
+    assert.equal(Words.setExplanation(store, { word: '天気', reading: 'てんき' }, { ...explanation, locale: 'de' }, T0 + 6), null);
     const [sent] = Words.buildOutbox(store, 'store-a', T0 + 10).changes;
     assert.equal(sent.explanation.translation, '今天天氣很好。');
 

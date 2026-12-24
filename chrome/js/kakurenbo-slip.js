@@ -36,7 +36,7 @@ export const KAKURENBO_SLIP_RULES = Object.freeze({
 });
 
 // The game's page in each display language.
-const PAGE_PREFIXES = Object.freeze({ en: '', ja: '/jp', ko: '/ko', 'zh-CN': '/zh', 'zh-TW': '/zh-hant' });
+const PAGE_PREFIXES = Object.freeze({ en: '', ja: '/jp', ko: '/ko', 'zh-CN': '/zh', 'zh-TW': '/zh-hant', es: '', fr: '', 'pt-BR': '', vi: '' });
 
 const finiteTime = value => (Number.isFinite(value) && value > 0 ? value : 0);
 

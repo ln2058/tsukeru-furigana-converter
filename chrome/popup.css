@@ -918,3 +918,17 @@ body [lang="ja"] {
 .video-words-note { margin: 6px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
 .video-words-note:empty { display: none; }
 .video-words-upgrade { display: inline-block; margin-top: 8px; }
+
+/* Tsukeru Plus, AI-checked readings and Anki (popup-plus.js, popup-anki.js). */
+.supporter-view-primary[hidden],
+.anki-card-actions [hidden] { display: none; }
+button.supporter-view-primary { width: 100%; font: inherit; font-weight: 650; cursor: pointer; }
+.supporter-view-primary.is-secondary { border-color: var(--blue-border); background: transparent; color: var(--blue-readable); }
+.page-ai-words { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.5; }
+.page-ai-words[hidden] { display: none; }
+.page-ai-words s { color: var(--muted); }
+.page-ai-now { color: var(--success); font-weight: 650; }
+.page-ai-show { margin-top: 6px; }
+.anki-card { margin: 10px 12px 0; }
+.anki-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 6px; }
+.anki-card button.primary-link { border: 0; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }

@@ -151,10 +151,12 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.deepEqual(tabs.removed, [901], 'closed once');
   });
 
-  test(`${browserName} caption text is marked, refused past the limit, and other text is never limited`, () => {
+  test(`${browserName} caption text is marked and refused past its limit; page text asks for its page`, () => {
     const background = readFileSync(new URL(`../${browserName}/background.js`, import.meta.url), 'utf8');
-    assert.match(background, /const \{ caption = false, \.\.\.payload \} = message\.payload \|\| \{\};/);
+    assert.match(background, /const \{ caption = false, pageKey = '', \.\.\.payload \} = message\.payload \|\| \{\};/);
     assert.match(background, /errorCode: 'caption_limit'/);
+    // The page's own text is refused only through bg-plan, which never stops a started page.
+    assert.match(background, /: admitPage\(pageKey\);/);
     assert.match(background, /handleFuriganaRequest\(payload, \{ caption: caption === true \}\)/);
     // The request body is unchanged; caption text adds only an allowlisted header for usage counts.
     const api = readFileSync(new URL(`../${browserName}/js/bg-api.js`, import.meta.url), 'utf8');

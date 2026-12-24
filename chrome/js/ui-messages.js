@@ -38,6 +38,7 @@ Security Notes:
     const status = Number(error?.status || error?.httpStatus);
     const code = error?.errorCode;
     if (code === 'no_text') return t('content_error_no_text_found', undefined, 'No Japanese text found on this page.');
+    if (code === 'page_limit') return t('page_limit_note', undefined, "Today's free characters are used. Furigana starts again tomorrow.");
     if (code === 'page_connection') return t('status_reload_and_retry', undefined, 'Could not connect to this page. Reload it and try again.');
     if (code === 'service_unavailable' || status === 503) {
       return t('rate_limit_service_unavailable', undefined, 'The service is temporarily unavailable. Please try again later.');

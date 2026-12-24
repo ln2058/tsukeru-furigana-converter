@@ -41,6 +41,7 @@ import {
   showNotice,
   t,
 } from './popup-settings.js';
+import { planLink, plusOffered } from './popup-plus.js';
 
 // ── Shared utilities ──────────────────────────────────────────────────────────
 
@@ -243,7 +244,7 @@ const ICONS = {
 // Meanings a saved word shows when opened.
 const ENTRY_SENSES = 3;
 // The extension's display languages with dictionary translations.
-const LOCALIZED_LANGUAGES = new Set(['ja', 'ko', 'zh-CN', 'zh-TW']);
+const LOCALIZED_LANGUAGES = new Set(['ja', 'ko', 'zh-CN', 'zh-TW', 'es', 'fr', 'pt-BR', 'vi']);
 
 let wordRecords = [];
 let wordSummary = null;
@@ -1437,10 +1438,14 @@ function renderVideoWords(video, words, states) {
   const supporter = video.supporter === true;
   document.getElementById('videoWordsNote').textContent = supporter
     ? t('video_words_in_list', undefined, 'They are in Words in this text below, with the page\'s words.')
-    : t('video_words_supporter', undefined, 'Supporters see every new word from the video and can sort them into My Words.');
+    : plusOffered()
+      ? t('video_words_plus', undefined, 'Tsukeru Plus adds every new word from the video to My Words or Anki in one press.')
+      : t('video_words_supporter', undefined, 'Supporters see every new word from the video and can sort them into My Words.');
   const upgrade = document.getElementById('videoWordsUpgrade');
   upgrade.hidden = supporter;
-  upgrade.href = TsukeruI18n.websiteUrl('/pricing?from=tsukeru&placement=extension_video_words');
+  const offer = planLink('extension_video_words');
+  upgrade.href = offer.href;
+  upgrade.textContent = offer.label;
   if (!supporter && !videoWordsPromptNoted) {
     videoWordsPromptNoted = true;
     Promise.resolve(chrome.runtime.sendMessage({ action: 'promptViewed', placement: 'extension_video_words' })).catch(() => {});

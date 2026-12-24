@@ -68,7 +68,7 @@ function routerHarness(browser) {
   let listener;
   const calls = [];
   const sandbox = {
-    URL, isWordsAction: () => false, isVocabAction: () => false,
+    URL, isWordsAction: () => false, isVocabAction: () => false, isAnkiAction: () => false,
     chrome: { runtime: { onMessage: { addListener(fn) { listener = fn; } } } },
     handleFetchProxyAudio: async url => { calls.push(url); return { dataUrl: 'data:audio/mpeg;base64,YQ==' }; },
   };
@@ -81,7 +81,7 @@ function routerHarness(browser) {
 function sentenceRouter(browser) {
   let listener;
   const sandbox = {
-    URL, isWordsAction: () => false, isVocabAction: () => false,
+    URL, isWordsAction: () => false, isVocabAction: () => false, isAnkiAction: () => false,
     chrome: { runtime: { id: 'tsukeru', onMessage: { addListener(fn) { listener = fn; } } } },
     fetchSentenceAudio: async () => { const error = new Error('no token'); error.code = 'account_required'; throw error; },
     getAccountToken: async () => ({ account: false, supporter: false }),

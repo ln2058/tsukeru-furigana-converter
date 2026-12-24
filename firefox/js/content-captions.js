@@ -464,7 +464,9 @@ function buildCaptionCard(allowance) {
   root.setAttribute('aria-label', title.textContent);
   const body = captionText('p', 'tsukeru-caption-card-text', guest
     ? t('caption_limit_guest_text', [String(freeMinutes)], `Sign in free for ${freeMinutes} minutes of caption furigana a day. Your video keeps playing while you sign in.`)
-    : t('caption_limit_free_text', undefined, 'Furigana and word lookup in captions are paused until tomorrow. Supporters have no daily limit.'));
+    : plusOffered()
+      ? t('caption_limit_plus_text', undefined, 'Furigana and word lookup in captions are paused until tomorrow. Tsukeru Plus has no daily limit.')
+      : t('caption_limit_free_text', undefined, 'Furigana and word lookup in captions are paused until tomorrow. Supporters have no daily limit.'));
 
   const actions = document.createElement('div');
   actions.className = 'tsukeru-caption-card-actions';
@@ -479,10 +481,11 @@ function buildCaptionCard(allowance) {
     });
   } else {
     primary = document.createElement('a');
-    primary.href = TsukeruI18n.websiteUrl('/pricing?from=tsukeru&placement=extension_captions');
+    const offer = planOffer('extension_captions');
+    primary.href = offer.href;
     primary.target = '_blank';
     primary.rel = 'noopener noreferrer';
-    primary.textContent = t('supporter_become', undefined, 'Become a Supporter');
+    primary.textContent = offer.label;
   }
   primary.className = 'tsukeru-caption-card-primary';
   const later = document.createElement('button');
@@ -694,6 +697,7 @@ function startVideoCaptions(settings) {
   if (window.top === window) askCaptionBackground({ action: 'frameCaptionsStart' });
   bindCaptionAllowance();
   bindCaptionTools();
+  bindCaptionStudy();
   bindCaptionLayerListeners();
   startVideoCaptionsObserver(settings);
   startCaptionLayers();
@@ -791,6 +795,7 @@ function handleFrameCaptionMessage(request, sendResponse) {
 
 /** Furigana was cleared: stop counting and take the card and note away. */
 function stopCaptionAllowance() {
+  stopCaptionStudy();
   removeCaptionTools();
   stopCaptionTicks();
   stopCaptionWatch();

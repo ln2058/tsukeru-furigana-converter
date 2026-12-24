@@ -252,6 +252,8 @@ function bindVideoTextTracks(video) {
   if (!isFuriganaActive || currentSite === 'youtube' || isNetflixPage()) return;
   const tracks = Array.from(video.textTracks || []);
   const known = captionLayers.get(video);
+  // The reader's own file stays until they leave the video.
+  if (known?.kind === 'reader') return;
   const container = playerCaptionContainer(video);
   const track = known?.track && tracks.includes(known.track)
     ? known.track
@@ -297,6 +299,9 @@ function renderVideoLayer(video) {
     const cue = entry.container.isConnected || !entry.overlay ? plainCue(0, 1, captionBoxText(entry.container)) : null;
     cues = cue ? [cue] : [];
     if (cue && !captionCueTrack) findPlayerSubtitleFile(cue.text);
+    if (cue && ['vtt', 'site'].includes(captionCueTrack?.source)) alignCaptionClock(cue.text, video);
+  } else if (entry.kind === 'reader') {
+    cues = captionCueTrack?.source === 'reader' ? activeCuesAt(captionCueTrack.cues, captionCueTime(video)) : [];
   } else if (entry.kind === 'netflix') {
     // Netflix's own box is hidden only while the layer shows the same line; otherwise it shows as usual.
     cues = netflixCuesShowing(video);
@@ -551,7 +556,13 @@ function captionLayerWatchVideo(video) {
   captionOverlayScans = 0;
   captionOverlaySpots = [];
   captionVttLookedUp = false;
-  if (captionCueTrack?.source === 'vtt') clearCaptionCueTrack();
+  siteSubtitles = { group: '', cues: new Map() };
+  if (['vtt', 'site', 'reader'].includes(captionCueTrack?.source)) clearCaptionCueTrack();
+  for (const [layerVideo, entry] of captionLayers) {
+    if (entry.kind !== 'reader') continue;
+    entry.root.remove();
+    captionLayers.delete(layerVideo);
+  }
 }
 
 /** The box holding a line: its parents while they hold only Japanese text and no controls. */
@@ -626,7 +637,21 @@ function scanCaptionOverlay(video) {
 }
 
 /** Lines processed meanwhile: redraw layers waiting for them. */
+// ── The reader's own subtitle file ──────────────────────────────────────────
+
+/** Show the reader's file (content-caption-study) in Tsukeru's layer over this video. */
+function showReaderSubtitles(video) {
+  const known = captionLayers.get(video);
+  known?.observer?.disconnect();
+  known?.root.remove();
+  if (known?.overlay) known.container.removeAttribute?.(CAPTION_BOX_ATTR);
+  captionLayers.set(video, { root: createCaptionLayer('track'), track: null, kind: 'reader' });
+  startCaptionLayerTimer();
+  renderVideoLayer(video);
+}
+
 function onCaptionPiecesStored() {
+  if (typeof refreshTranscriptLines === 'function') refreshTranscriptLines();
   for (const video of captionLayers.keys()) renderVideoLayer(video);
 }
 
@@ -717,6 +742,104 @@ function pageFetchForCaptions() {
   return typeof content !== 'undefined' && typeof content?.fetch === 'function' ? content.fetch.bind(content) : fetch;
 }
 
+// Subtitle files a streaming site's own player loaded (page-captions), joined by track: many
+// players load them a few seconds at a time.
+let siteSubtitles = { group: '', cues: new Map() };
+const CAPTION_MAX_SEGMENTS = 400;
+const CAPTION_PLAYLIST_MAX_CHARS = 1024 * 1024;
+
+const CAPTION_SITE_HOSTS = {
+  prime_video: /(?:^|\.)(?:primevideo\.com|amazon\.co\.jp|amazon\.com)$/,
+  disney_plus: /(?:^|\.)disneyplus\.com$/,
+  abema: /(?:^|\.)abema\.tv$/,
+  tver: /(?:^|\.)tver\.jp$/,
+  hulu: /(?:^|\.)hulu\.jp$/,
+  u_next: /(?:^|\.)unext\.jp$/,
+};
+
+/** Whether EZFurigana switched off reading this site's subtitle files (its own captions still get furigana). */
+function captionSiteOff() {
+  const site = Object.keys(CAPTION_SITE_HOSTS).find((name) => CAPTION_SITE_HOSTS[name].test(location.hostname)) || 'other';
+  return plusPlan?.perks?.sitesOff?.includes(site) === true;
+}
+
+/** A subtitle file, or one part of it, from the page's player (untrusted page data). */
+function noteSiteSubtitles(track, body) {
+  if (currentSite === 'youtube' || isNetflixPage() || captionSiteOff()) return;
+  const group = typeof track?.group === 'string' ? track.group.slice(0, 300) : '';
+  const cues = parseSubtitleFile(body);
+  if (!cues.length || captionCueTrack?.source === 'reader') return;
+  if (siteSubtitles.group !== group) siteSubtitles = { group, cues: new Map() };
+  for (const cue of cues) siteSubtitles.cues.set(`${cue.start}|${cue.text}`, cue);
+  setCaptionCueTrack(`site:${group}`, 'site', finishCues([...siteSubtitles.cues.values()]));
+}
+
+/**
+ * The line on screen tells how far the file's times are from the video's (an
+ * advert, or a stream that does not start at zero). One clear match sets it.
+ */
+function alignCaptionClock(onScreenText, video) {
+  const target = captionPieceKey(onScreenText);
+  if (!target || captionLayers.get(video)?.alignedFor === target) return;
+  const entry = captionLayers.get(video);
+  if (entry) entry.alignedFor = target;
+  const now = captionCueTime(video);
+  const same = captionCueTrack.cues.filter((cue) => captionPieceKey(cue.text) === target);
+  // Already right, or a line said more than once: leave the clock alone.
+  if (same.length !== 1 || (now >= same[0].start - 1 && now <= same[0].end + 1)) return;
+  captionClockOffset += same[0].start - now;
+}
+
+function hlsAttributes(line) {
+  return Object.fromEntries(Array.from(line.matchAll(/([A-Z0-9-]+)=("[^"]*"|[^,]*)/g), ([, name, value]) => [name, value.replace(/^"|"$/g, '')]));
+}
+
+/** The Japanese subtitle playlist an HLS master playlist names, or ''. */
+function hlsJapaneseSubtitles(text, base) {
+  for (const line of String(text).split(/\r?\n/)) {
+    if (!line.startsWith('#EXT-X-MEDIA:')) continue;
+    const media = hlsAttributes(line);
+    if (media.TYPE !== 'SUBTITLES' || !media.URI) continue;
+    if (!CAPTION_JAPANESE_LANG_RE.test(media.LANGUAGE || '') && !CAPTION_JAPANESE_LABEL_RE.test(media.NAME || '')) continue;
+    return new URL(media.URI, base).href;
+  }
+  return '';
+}
+
+/** The files a media playlist lists, in order. */
+function hlsSegments(text, base) {
+  return String(text).split(/\r?\n/).map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'))
+    .slice(0, CAPTION_MAX_SEGMENTS)
+    .map((line) => new URL(line, base).href)
+    .filter((url) => url.startsWith('https://'));
+}
+
+async function fetchCaptionText(url, max) {
+  const response = await pageFetchForCaptions()(url, { credentials: 'omit', cache: 'force-cache', redirect: 'error' });
+  if (!response.ok) return '';
+  const text = await response.text();
+  return text.length > max ? '' : text;
+}
+
+/** Subtitles named in a stream playlist the page loaded: read the Japanese one's parts. */
+async function findPlaylistSubtitles() {
+  const playlists = [...new Set(performance.getEntriesByType('resource').map((entry) => entry.name)
+    .filter((name) => /^https:\/\/[^?#]+\.m3u8(?:[?#]|$)/i.test(name)))].slice(-CAPTION_VTT_MAX);
+  for (const url of playlists) {
+    try {
+      const list = hlsJapaneseSubtitles(await fetchCaptionText(url, CAPTION_PLAYLIST_MAX_CHARS), url);
+      if (!list || !list.startsWith('https://')) continue;
+      const cues = new Map();
+      for (const part of hlsSegments(await fetchCaptionText(list, CAPTION_PLAYLIST_MAX_CHARS), list)) {
+        for (const cue of parseSubtitleFile(await fetchCaptionText(part, CAPTION_VTT_MAX_CHARS))) cues.set(`${cue.start}|${cue.text}`, cue);
+      }
+      if (cues.size) return { url: list, cues: finishCues([...cues.values()]) };
+    } catch (_) { /* The next playlist, or live processing. */ }
+  }
+  return null;
+}
+
 /** A subtitle file's cues, read by its content: WebVTT, SRT (the same cue blocks) or TTML. */
 function parseSubtitleFile(text) {
   if (/^\uFEFF?WEBVTT/.test(text) || CAPTION_SRT_RE.test(text.replace(/\r\n?/g, '\n'))) {
@@ -732,7 +855,7 @@ function parseSubtitleFile(text) {
  * find the subtitle file the page loaded and process its lines ahead.
  */
 async function findPlayerSubtitleFile(onScreenText) {
-  if (captionVttLookedUp || captionCueTrack) return;
+  if (captionVttLookedUp || captionCueTrack || captionSiteOff()) return;
   captionVttLookedUp = true;
   const urls = [...new Set(performance.getEntriesByType('resource')
     .map((entry) => entry.name)
@@ -756,7 +879,8 @@ async function findPlayerSubtitleFile(onScreenText) {
       if (!captionVttUsed.has(url) && (!best || cues.length > best.cues.length)) best = { url, cues };
     } catch (_) { /* The next file, or live processing. */ }
   }
-  if (!best) return;
+  if (!best) best = await findPlaylistSubtitles();
+  if (!best || captionCueTrack) return;
   captionVttUsed.add(best.url);
   setCaptionCueTrack(`file:${best.url}`, 'vtt', best.cues);
 }

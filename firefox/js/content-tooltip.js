@@ -993,7 +993,7 @@ function normalizeTkgjeExamples(examples, senses, definitionLang = 'en') {
 
 function normalizeDefinitionData(data) {
   const localized = ['je_localized_cache', 'je_localized_generated'].includes(data?.source);
-  const definitionLang = localized ? ({ ja: 'ja', ko: 'ko', zh: 'zh-CN', 'zh-Hant': 'zh-TW' }[data.locale] || 'en') : 'en';
+  const definitionLang = localized ? ({ ja: 'ja', ko: 'ko', zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es', fr: 'fr', 'pt-BR': 'pt-BR', vi: 'vi' }[data.locale] || 'en') : 'en';
   const richEntry = (data?.source === 'je_dict' || localized) && data.entry && typeof data.entry === 'object'
     ? data.entry
     : null;
@@ -1386,10 +1386,7 @@ function refusalLink(code, placement) {
     return { href: TsukeruI18n.signInUrl('tsukeru_connect'), label: t('supporter_sign_in', undefined, 'Sign in') };
   }
   if (offer === 'pricing') {
-    return {
-      href: TsukeruI18n.websiteUrl(`/pricing?from=tsukeru&placement=${placement}`),
-      label: t('supporter_become', undefined, 'Become a Supporter'),
-    };
+    return planOffer(placement);
   }
   return null;
 }
@@ -1471,7 +1468,7 @@ const MAX_SHOWN_EXPLANATIONS = 30;
 // Explanations shown on this page, by language and sentence, so reopening a word does not ask again.
 const shownExplanations = new Map();
 // The display language as the tag EZFurigana keeps explanations under.
-const EXPLANATION_LOCALE_TAGS = { en: 'en', ja: 'ja', ko: 'ko', 'zh-CN': 'zh', 'zh-TW': 'zh-Hant' };
+const EXPLANATION_LOCALE_TAGS = { en: 'en', ja: 'ja', ko: 'ko', 'zh-CN': 'zh', 'zh-TW': 'zh-Hant', es: 'es', fr: 'fr', 'pt-BR': 'pt-BR', vi: 'vi' };
 
 /** Keep an explanation with the open word in My Words; the background validates it. */
 function keepExplanation(element, sentence, explanation, language) {
@@ -2271,6 +2268,43 @@ async function setCheckedWordReviewFirst(record, on, element) {
 }
 
 /**
+ * "Add to Anki": the word with this sentence. Sent at once when Anki desktop
+ * is on (with a picture for a caption word, where the site allows it), else it
+ * waits with My Words' new cards. Resolves to `{ ok, message }`.
+ */
+async function addWordToAnki(record, element) {
+  const context = element ? wordSentenceWithReadings(element, record.word) : { sentence: '', readings: [] };
+  const caption = Boolean(element?.closest?.(CAPTION_LOOKUP_SELECTOR));
+  const response = await askBackground({
+    action: 'ankiAdd',
+    word: record.word,
+    reading: record.reading,
+    sentence: context.sentence,
+    readings: context.readings,
+    ...(caption && { picture: captionPicture() }),
+  });
+  if (response?.success && response.sent) return { ok: true, message: t('anki_sent_now', undefined, 'Sent to Anki.') };
+  if (response?.success && response.connected === false) {
+    return { ok: true, message: t('anki_added_guest', undefined, 'Added to My Words. Sign in free to send it to Anki.') };
+  }
+  if (response?.success) {
+    return { ok: true, message: t('anki_added_waiting', [String(response.newCards ?? 1)], `Ready in My Words: ${response.newCards ?? 1} new cards.`) };
+  }
+  return { ok: response?.error === 'anki_closed', message: ankiErrorMessage(response?.error) };
+}
+
+/** Why a card was not sent; the word itself is in My Words either way. */
+function ankiErrorMessage(code) {
+  switch (code) {
+    case 'anki_closed': return t('anki_error_closed', undefined, 'Open Anki on this computer, then send your new cards from My Words.');
+    case 'card_limit': return t('anki_error_limit', undefined, "You've used this month's Anki cards.");
+    case 'account_required': return t('anki_error_sign_in', undefined, 'Sign in free to send words to Anki.');
+    case 'rate_limited': return t('anki_error_busy', undefined, 'Another deck is being sent. Try again in a moment.');
+    default: return t('anki_error_failed', undefined, "That didn't reach Anki. Your words are still in My Words.");
+  }
+}
+
+/**
  * The Learning / Known switch and the "Review first" button in the popup's
  * footer, the same controls as the website popup. Tapping the selected state again hides the
  * word (neither is selected then, as for an easy word that was not added).
@@ -2336,12 +2370,29 @@ function renderTooltipProgress(tooltip, record) {
     status.textContent = '';
     if (result.record) show(result.record);
   });
+  const anki = document.createElement('button');
+  anki.type = 'button';
+  anki.className = 'tooltip-review-first tooltip-add-anki';
+  anki.textContent = t('anki_add', undefined, 'Add to Anki');
+  anki.addEventListener('click', async (event) => {
+    if (!event.isTrusted) return;
+    event.stopPropagation();
+    anki.disabled = true;
+    const added = await addWordToAnki(record, tooltip._activeRuby);
+    if (added.ok) {
+      anki.textContent = `✓ ${t('anki_added', undefined, 'Added')}`;
+      show({ ...record, state: 'learning' });
+    } else {
+      anki.disabled = false;
+    }
+    status.textContent = added.message;
+  });
   group.append(...options);
   show(record);
   // The note takes its own line above the buttons while it shows.
   const foot = document.createElement('div');
   foot.className = 'tooltip-progress-foot';
-  foot.append(status, group, first);
+  foot.append(status, group, first, anki);
   tooltip.appendChild(foot);
 }
 
@@ -2540,10 +2591,11 @@ function translationNote(text, upsell) {
     noteTsukeruPrompt('extension_translation');
     const link = document.createElement('a');
     link.className = 'tsukeru-translation-upsell';
-    link.href = TsukeruI18n.websiteUrl('/pricing?from=tsukeru&placement=extension_translation');
+    const offer = planOffer('extension_translation');
+    link.href = offer.href;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = t('header_title_become_supporter', undefined, 'Become a Supporter');
+    link.textContent = offer.label;
     note.append(document.createTextNode(' '), link);
   }
   return note;
@@ -2660,7 +2712,7 @@ async function requestTooltipTranslation(state, cacheOnly) {
   state.busy = false;
   state.checking = false;
   if (result && ['je_localized_cache', 'je_localized_generated'].includes(result.source)
-      && result.locale === ({ ja: 'ja', ko: 'ko', 'zh-CN': 'zh', 'zh-TW': 'zh-Hant' }[state.locale])
+      && result.locale === ({ ja: 'ja', ko: 'ko', 'zh-CN': 'zh', 'zh-TW': 'zh-Hant', es: 'es', fr: 'fr', 'pt-BR': 'pt-BR', vi: 'vi' }[state.locale])
       && result.entry && typeof result.entry === 'object') {
     state.translated = result;
     state.showingTranslation = true;
@@ -2713,7 +2765,7 @@ function handleTranslationClick(event, state) {
  */
 function startLocalizedTooltip(tooltip, wordInfo, english, recordPromise, token, { trusted = false } = {}) {
   const locale = TsukeruI18n.language();
-  if (!['ja', 'ko', 'zh-CN', 'zh-TW'].includes(locale) || english?.source !== 'je_dict' || !english.entry) return;
+  if (!['ja', 'ko', 'zh-CN', 'zh-TW', 'es', 'fr', 'pt-BR', 'vi'].includes(locale) || english?.source !== 'je_dict' || !english.entry) return;
   const state = { tooltip, wordInfo, english, recordPromise, token, locale, trusted: trusted === true,
     translated: null, showingTranslation: false, busy: true, checking: true, reason: '',
     supporter: false, remaining: null, supporterDaily: 0 };

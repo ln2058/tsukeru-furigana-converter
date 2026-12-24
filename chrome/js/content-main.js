@@ -38,6 +38,7 @@ Security Notes:
 //   js/content-caption-cues.js (subtitle files, lines processed ahead)
 //   js/content-caption-layer.js (Tsukeru's caption layer, Netflix, player .vtt files)
 //   js/content-caption-tools.js (pause on lookup, line replay, Explain, video words)
+//   js/content-caption-study.js (transcript, own subtitle file, second language, video words)
 //   js/content-captions.js  (video caption allowance, player limit card, frame mode)
 //
 // Guard pattern: state variables and the message listener are initialized
@@ -575,6 +576,16 @@ if (!window.__TSUKERU_LOADED__) {
       return true;
     }
 
+    // The popup's AI-checked readings: the counts and words of this page, and showing them in the text.
+    if (request.action === 'getPageAi') {
+      sendResponse(pageAiAnswer());
+    }
+
+    if (request.action === 'setAiMarks') {
+      setAiMarks(request.on === true);
+      sendResponse({ ok: true });
+    }
+
     if (request.action === 'getPageWords') {
       const words = extractAllPageWords();
       sendResponse({ words });
@@ -610,6 +621,7 @@ if (!window.__TSUKERU_LOADED__) {
     }
   });
 
+  watchPlusPlan();
   listenForPageCaptions();
   if (window.top !== window) watchFrameVideo();
   autoApplyIfListed();

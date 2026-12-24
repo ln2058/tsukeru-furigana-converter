@@ -1,5 +1,29 @@
 # Changelog
 
+## 5.0.0 — unreleased
+
+### Added
+
+- **Tsukeru Plus**: a plan for people who mostly use the extension, with no daily limit on pages and video captions, AI-checked readings, a video's new words in one press, and more Anki cards, explanations and translated meanings. Supporter includes all of it. You can try Plus free for 7 days, without a card. The star in the popup compares it with a free account.
+- **AI-checked readings** (Plus and Supporter, not in the trial): EZFurigana's own AI model reads the sentence to choose between readings, such as にんき or ひとけ for 人気. This page shows which readings it changed and can mark them in the text. Turn it off in Settings.
+- **Lines in this video**: a panel in the player with every subtitle line. Click a time to play from there, pause after each line, or repeat one. Once you have marked 50 words Known, lines with just one new word are marked.
+- **Your own subtitle files**: open an SRT, VTT, ASS or TTML file from the Lines panel and shift its timing. The file stays in your browser; only its Japanese lines are sent for furigana.
+- **Second subtitle language** on YouTube and in players with subtitles in your language, blurred until you point at it.
+- **Add to Anki** in the dictionary popup, and **Send to Anki** at the top of My Words with the number of new cards. Send them straight to Anki on your computer through the AnkiConnect add-on, or save a file. A word from a video takes a picture of the scene with it, where the site allows that. Words you already sent, here or on EZFurigana, are not sent again.
+- **Add all new words** of a video to My Words or Anki (Plus and Supporter). Free accounts see the first five.
+- **Subtitle files on more sites**: TVer, ABEMA, Prime Video, Disney+, U-NEXT and Hulu Japan, and players that list their subtitles in a stream playlist, so upcoming lines get furigana before they show.
+- **Four more languages**: Spanish, French, Brazilian Portuguese and Vietnamese, for the interface, explanations and word meanings.
+
+### Changed
+
+- **Text on pages now has a daily limit without Plus**: 20,000 characters a day without an account and 50,000 with a free one. Version 4.8.0 said page text is never limited; this changes that. Most readers never reach it, a page you have started always finishes, and there is no limit for the first three days after installing or updating.
+- Links to plans open the Tsukeru Plus page once it is on sale.
+- Updates are applied as soon as Tsukeru is idle.
+
+### Permissions
+
+- One new optional permission, to reach Anki on this computer (127.0.0.1). The browser asks only when you turn on sending to Anki desktop.
+
 ## 4.8.7 — 2026-12-23
 
 ### Added

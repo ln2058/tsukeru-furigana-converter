@@ -1434,5 +1434,302 @@
   },
   "status_captions_only": {
     "message": "This page has no Japanese text of its own. Furigana will show in the video's Japanese captions."
+  },
+  "caption_file_problem": {
+    "message": "No Japanese subtitle lines were found in that file."
+  },
+  "caption_study_pause": {
+    "message": "Pause after each line"
+  },
+  "caption_study_repeat": {
+    "message": "Repeat this line"
+  },
+  "caption_study_second": {
+    "message": "Second language"
+  },
+  "caption_file_open": {
+    "message": "Open subtitle file"
+  },
+  "caption_shift_later": {
+    "message": "Show subtitles later"
+  },
+  "caption_shift_earlier": {
+    "message": "Show subtitles earlier"
+  },
+  "caption_shift": {
+    "message": "Timing"
+  },
+  "caption_line_jump": {
+    "message": "Play from this line"
+  },
+  "caption_line_one_new": {
+    "message": "1 new: $1"
+  },
+  "caption_lines_title": {
+    "message": "Lines in this video"
+  },
+  "caption_lines_none": {
+    "message": "No subtitle lines are known for this video. You can open your own subtitle file."
+  },
+  "caption_second_none": {
+    "message": "This video has no subtitles in your language."
+  },
+  "caption_second_hint": {
+    "message": "Point here to read it"
+  },
+  "video_words_no_new": {
+    "message": "No new words to add."
+  },
+  "anki_sent_count": {
+    "message": "Sent $1 cards to Anki."
+  },
+  "video_words_added": {
+    "message": "Added $1 words to My Words."
+  },
+  "video_words_add_all": {
+    "message": "Add all to My Words"
+  },
+  "anki_add_all": {
+    "message": "Add all to Anki"
+  },
+  "caption_tool_lines_short": {
+    "message": "Lines"
+  },
+  "video_words_plus": {
+    "message": "Tsukeru Plus adds every new word from the video to My Words or Anki in one press."
+  },
+  "caption_limit_plus_text": {
+    "message": "Furigana and word lookup in captions are paused until tomorrow. Tsukeru Plus has no daily limit."
+  },
+  "plus_see": {
+    "message": "See Tsukeru Plus"
+  },
+  "page_limit_title": {
+    "message": "You've used today's $1 free characters."
+  },
+  "page_limit_guest_text": {
+    "message": "Sign in free for $1 a day, or start a 7-day free trial of Tsukeru Plus with no daily limit. No card needed."
+  },
+  "page_limit_trial_text": {
+    "message": "Tsukeru Plus has no daily limit on pages or video captions. Try it free for 7 days, no card needed."
+  },
+  "page_limit_free_text": {
+    "message": "Tsukeru Plus has no daily limit on pages or video captions, and AI-checked readings."
+  },
+  "page_limit_note": {
+    "message": "Today's free characters are used. Furigana starts again tomorrow."
+  },
+  "plus_start_trial": {
+    "message": "Start free trial"
+  },
+  "plus_connected_toast": {
+    "message": "Tsukeru is connected, and Tsukeru Plus is on."
+  },
+  "anki_sent_now": {
+    "message": "Sent to Anki."
+  },
+  "anki_added_guest": {
+    "message": "Added to My Words. Sign in free to send it to Anki."
+  },
+  "anki_added_waiting": {
+    "message": "Ready in My Words: $1 new cards."
+  },
+  "anki_error_closed": {
+    "message": "Open Anki on this computer, then send your new cards from My Words."
+  },
+  "anki_error_limit": {
+    "message": "You've used this month's Anki cards."
+  },
+  "anki_error_sign_in": {
+    "message": "Sign in free to send words to Anki."
+  },
+  "anki_error_busy": {
+    "message": "Another deck is being sent. Try again in a moment."
+  },
+  "anki_error_failed": {
+    "message": "That didn't reach Anki. Your words are still in My Words."
+  },
+  "anki_add": {
+    "message": "Add to Anki"
+  },
+  "anki_added": {
+    "message": "Added"
+  },
+  "anki_sign_in": {
+    "message": "Sign in free to send your words to Anki."
+  },
+  "anki_unavailable": {
+    "message": "Anki export isn't available right now."
+  },
+  "anki_none_new": {
+    "message": "No new cards. Words you look up become cards here."
+  },
+  "anki_new_cards": {
+    "message": "$1 new cards"
+  },
+  "anki_problem_closed": {
+    "message": "Anki did not answer. Open Anki, and check that the AnkiConnect add-on is installed."
+  },
+  "anki_problem_denied": {
+    "message": "Anki needs your permission once. Press the button again and allow it in Anki."
+  },
+  "anki_problem_limit": {
+    "message": "You've used this month's Anki cards."
+  },
+  "anki_problem_busy": {
+    "message": "Too many decks for now. Please try again later."
+  },
+  "anki_problem_failed": {
+    "message": "That didn't finish. Your cards are still here; please try again."
+  },
+  "anki_left": {
+    "message": "$1 of $2 left this month"
+  },
+  "anki_send": {
+    "message": "Send to Anki"
+  },
+  "anki_save_file": {
+    "message": "Save Anki file"
+  },
+  "anki_direct_off": {
+    "message": "Stop sending to Anki desktop"
+  },
+  "anki_direct_on": {
+    "message": "Send straight to Anki desktop"
+  },
+  "anki_building": {
+    "message": "Building your cards…"
+  },
+  "anki_file_done": {
+    "message": "Saved $1 cards. Open the file to add them to Anki."
+  },
+  "anki_allow_in_anki": {
+    "message": "Allow Tsukeru in the window Anki shows."
+  },
+  "anki_direct_ready": {
+    "message": "Connected to Anki on this computer."
+  },
+  "anki_progress": {
+    "message": "$1 of $2 cards"
+  },
+  "plus_name": {
+    "message": "Tsukeru Plus"
+  },
+  "plus_state_on": {
+    "message": "Connected with Tsukeru Plus"
+  },
+  "page_popup_done": {
+    "message": "Pages: today's $1 characters are used"
+  },
+  "page_popup_left": {
+    "message": "Pages: $1 of $2 characters left today"
+  },
+  "plus_trial_left": {
+    "message": "Free trial: $1 days left"
+  },
+  "plus_row_ai": {
+    "message": "AI-checked readings"
+  },
+  "plus_row_ai_text": {
+    "message": "AI reads the sentence to choose between readings, like 人気 (にんき or ひとけ)."
+  },
+  "plus_cell_ai": {
+    "message": "Every page and video"
+  },
+  "plus_row_pages": {
+    "message": "Furigana on pages"
+  },
+  "plus_cell_chars": {
+    "message": "$1 characters a day"
+  },
+  "plus_row_words": {
+    "message": "A video's new words"
+  },
+  "plus_row_words_text": {
+    "message": "Add them all to My Words or Anki, each with its line."
+  },
+  "plus_cell_first_words": {
+    "message": "First $1 words"
+  },
+  "plus_cell_all_words": {
+    "message": "All of them"
+  },
+  "plus_row_anki": {
+    "message": "Anki cards"
+  },
+  "plus_cell_month": {
+    "message": "$1 a month"
+  },
+  "plus_cell_up_to_day": {
+    "message": "Up to $1 a day"
+  },
+  "plus_cell_up_to_words": {
+    "message": "Up to $1 new words a day"
+  },
+  "plus_trial_started": {
+    "message": "Your free trial has started. Pages and video captions have no daily limit for 7 days."
+  },
+  "plus_trial_used": {
+    "message": "This account has already had its free trial."
+  },
+  "plus_trial_failed": {
+    "message": "The trial didn't start. Please try again in a moment."
+  },
+  "plus_lede_supporter": {
+    "message": "Everything here is included with Supporter. Thank you!"
+  },
+  "plus_lede_active": {
+    "message": "Tsukeru Plus is on. Thank you!"
+  },
+  "plus_lede": {
+    "message": "More accurate furigana, and no daily limit on pages and videos."
+  },
+  "plus_col": {
+    "message": "Plus"
+  },
+  "plus_trial_note": {
+    "message": "No card needed. AI-checked readings start with a paid plan."
+  },
+  "ai_checked": {
+    "message": "AI checked"
+  },
+  "ai_readings": {
+    "message": "AI-checked readings"
+  },
+  "ai_improved_count": {
+    "message": "$1 readings improved"
+  },
+  "ai_all_fine": {
+    "message": "The readings of words with more than one were checked. None needed changing."
+  },
+  "ai_limit_reached": {
+    "message": "Today's AI checks are used, so the rest has normal readings."
+  },
+  "ai_could_check": {
+    "message": "$1 words here have more than one reading. Tsukeru Plus checks them with AI."
+  },
+  "ai_show_in_text": {
+    "message": "Show in text"
+  },
+  "first_run_title": {
+    "message": "Welcome to Tsukeru"
+  },
+  "whats_new_title": {
+    "message": "What's new in Tsukeru 5.0"
+  },
+  "first_run_text": {
+    "message": "Open a Japanese page and press Apply. Click any word for its meaning. Your language is in Settings."
+  },
+  "whats_new_text": {
+    "message": "A Lines panel for videos, your own subtitle files, and one-press Anki cards. Free accounts now have a daily limit on page text."
+  },
+  "first_run_link": {
+    "message": "Try it on a page"
+  },
+  "whats_new_link": {
+    "message": "See Tsukeru Plus"
+  },
+  "anki_get_connect": {
+    "message": "Get AnkiConnect"
   }
 }

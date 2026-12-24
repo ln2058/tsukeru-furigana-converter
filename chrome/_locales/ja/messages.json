@@ -1434,5 +1434,302 @@
   },
   "status_captions_only": {
     "message": "このページには日本語の本文がありません。動画の日本語字幕にふりがなが付きます。"
+  },
+  "caption_file_problem": {
+    "message": "このファイルには日本語の字幕が見つかりませんでした。"
+  },
+  "caption_study_pause": {
+    "message": "1行ごとに一時停止"
+  },
+  "caption_study_repeat": {
+    "message": "この行をくり返す"
+  },
+  "caption_study_second": {
+    "message": "もう一つの言語"
+  },
+  "caption_file_open": {
+    "message": "字幕ファイルを開く"
+  },
+  "caption_shift_later": {
+    "message": "字幕を遅らせる"
+  },
+  "caption_shift_earlier": {
+    "message": "字幕を早める"
+  },
+  "caption_shift": {
+    "message": "タイミング"
+  },
+  "caption_line_jump": {
+    "message": "この行から再生"
+  },
+  "caption_line_one_new": {
+    "message": "新しい単語1つ: $1"
+  },
+  "caption_lines_title": {
+    "message": "この動画の字幕一覧"
+  },
+  "caption_lines_none": {
+    "message": "この動画の字幕が見つかりません。お手持ちの字幕ファイルを開くこともできます。"
+  },
+  "caption_second_none": {
+    "message": "この動画には、あなたの言語の字幕がありません。"
+  },
+  "caption_second_hint": {
+    "message": "ポインターを合わせると読めます"
+  },
+  "video_words_no_new": {
+    "message": "追加する新しい単語はありません。"
+  },
+  "anki_sent_count": {
+    "message": "Ankiに$1枚のカードを送りました。"
+  },
+  "video_words_added": {
+    "message": "$1語をマイ単語に追加しました。"
+  },
+  "video_words_add_all": {
+    "message": "すべてマイ単語に追加"
+  },
+  "anki_add_all": {
+    "message": "すべてAnkiに追加"
+  },
+  "caption_tool_lines_short": {
+    "message": "字幕"
+  },
+  "video_words_plus": {
+    "message": "Tsukeru Plusなら、動画の新しい単語をワンクリックでマイ単語やAnkiに追加できます。"
+  },
+  "caption_limit_plus_text": {
+    "message": "字幕のふりがなと単語の検索は、明日まで停止しています。Tsukeru Plusなら1日の上限はありません。"
+  },
+  "plus_see": {
+    "message": "Tsukeru Plusを見る"
+  },
+  "page_limit_title": {
+    "message": "今日の無料分$1文字を使い切りました。"
+  },
+  "page_limit_guest_text": {
+    "message": "無料でログインすると1日$1文字まで使えます。1日の上限がないTsukeru Plusを7日間無料で試すこともできます。カード登録は不要です。"
+  },
+  "page_limit_trial_text": {
+    "message": "Tsukeru Plusなら、ページにも動画の字幕にも1日の上限がありません。7日間無料で試せます。カード登録は不要です。"
+  },
+  "page_limit_free_text": {
+    "message": "Tsukeru Plusなら、ページにも動画の字幕にも1日の上限がなく、読みをAIがチェックします。"
+  },
+  "page_limit_note": {
+    "message": "今日の無料分の文字数を使い切りました。ふりがなは明日また使えます。"
+  },
+  "plus_start_trial": {
+    "message": "無料で試す"
+  },
+  "plus_connected_toast": {
+    "message": "Tsukeruを接続しました。Tsukeru Plusが有効です。"
+  },
+  "anki_sent_now": {
+    "message": "Ankiに送りました。"
+  },
+  "anki_added_guest": {
+    "message": "マイ単語に追加しました。無料でログインするとAnkiに送れます。"
+  },
+  "anki_added_waiting": {
+    "message": "マイ単語で準備できました。新しいカード: $1枚"
+  },
+  "anki_error_closed": {
+    "message": "このパソコンでAnkiを開いてから、マイ単語で新しいカードを送ってください。"
+  },
+  "anki_error_limit": {
+    "message": "今月のAnkiカードを使い切りました。"
+  },
+  "anki_error_sign_in": {
+    "message": "無料でログインすると、単語をAnkiに送れます。"
+  },
+  "anki_error_busy": {
+    "message": "別のデッキを送信中です。少し待ってからお試しください。"
+  },
+  "anki_error_failed": {
+    "message": "Ankiに送れませんでした。単語はマイ単語に残っています。"
+  },
+  "anki_add": {
+    "message": "Ankiに追加"
+  },
+  "anki_added": {
+    "message": "追加済み"
+  },
+  "anki_sign_in": {
+    "message": "無料でログインすると、単語をAnkiに送れます。"
+  },
+  "anki_unavailable": {
+    "message": "現在、Ankiへの書き出しを利用できません。"
+  },
+  "anki_none_new": {
+    "message": "新しいカードはありません。調べた単語がここでカードになります。"
+  },
+  "anki_new_cards": {
+    "message": "新しいカード$1枚"
+  },
+  "anki_problem_closed": {
+    "message": "Ankiから応答がありません。Ankiを開き、AnkiConnectアドオンが入っているか確認してください。"
+  },
+  "anki_problem_denied": {
+    "message": "Ankiでの許可が一度だけ必要です。もう一度ボタンを押して、Ankiで許可してください。"
+  },
+  "anki_problem_limit": {
+    "message": "今月のAnkiカードを使い切りました。"
+  },
+  "anki_problem_busy": {
+    "message": "デッキの作成が続いています。しばらくしてからお試しください。"
+  },
+  "anki_problem_failed": {
+    "message": "完了しませんでした。カードは残っていますので、もう一度お試しください。"
+  },
+  "anki_left": {
+    "message": "今月は残り$1枚（$2枚中）"
+  },
+  "anki_send": {
+    "message": "Ankiに送る"
+  },
+  "anki_save_file": {
+    "message": "Ankiファイルを保存"
+  },
+  "anki_direct_off": {
+    "message": "デスクトップ版Ankiへの送信をやめる"
+  },
+  "anki_direct_on": {
+    "message": "デスクトップ版Ankiに直接送る"
+  },
+  "anki_building": {
+    "message": "カードを作成中…"
+  },
+  "anki_file_done": {
+    "message": "$1枚のカードを保存しました。ファイルを開くとAnkiに追加されます。"
+  },
+  "anki_allow_in_anki": {
+    "message": "Ankiに表示されるウィンドウでTsukeruを許可してください。"
+  },
+  "anki_direct_ready": {
+    "message": "このパソコンのAnkiに接続しました。"
+  },
+  "anki_progress": {
+    "message": "$2枚中$1枚"
+  },
+  "plus_name": {
+    "message": "Tsukeru Plus"
+  },
+  "plus_state_on": {
+    "message": "Tsukeru Plusで接続中"
+  },
+  "page_popup_done": {
+    "message": "ページ: 今日の$1文字を使い切りました"
+  },
+  "page_popup_left": {
+    "message": "ページ: 今日は残り$1文字（$2文字中）"
+  },
+  "plus_trial_left": {
+    "message": "無料お試し: 残り$1日"
+  },
+  "plus_row_ai": {
+    "message": "読みのAIチェック"
+  },
+  "plus_row_ai_text": {
+    "message": "「人気」（にんき／ひとけ）のような読み分けを、AIが文を読んで判断します。"
+  },
+  "plus_cell_ai": {
+    "message": "すべてのページと動画"
+  },
+  "plus_row_pages": {
+    "message": "ページのふりがな"
+  },
+  "plus_cell_chars": {
+    "message": "1日$1文字"
+  },
+  "plus_row_words": {
+    "message": "動画の新しい単語"
+  },
+  "plus_row_words_text": {
+    "message": "その字幕といっしょに、まとめてマイ単語やAnkiに追加できます。"
+  },
+  "plus_cell_first_words": {
+    "message": "最初の$1語"
+  },
+  "plus_cell_all_words": {
+    "message": "すべて"
+  },
+  "plus_row_anki": {
+    "message": "Ankiカード"
+  },
+  "plus_cell_month": {
+    "message": "月$1枚"
+  },
+  "plus_cell_up_to_day": {
+    "message": "1日$1回まで"
+  },
+  "plus_cell_up_to_words": {
+    "message": "1日$1語まで"
+  },
+  "plus_trial_started": {
+    "message": "無料お試しを開始しました。7日間、ページと動画の字幕に1日の上限はありません。"
+  },
+  "plus_trial_used": {
+    "message": "このアカウントでは、無料お試しをすでに利用しています。"
+  },
+  "plus_trial_failed": {
+    "message": "お試しを開始できませんでした。少し待ってからもう一度お試しください。"
+  },
+  "plus_lede_supporter": {
+    "message": "ここにある機能はすべてサポーターに含まれています。ありがとうございます！"
+  },
+  "plus_lede_active": {
+    "message": "Tsukeru Plusが有効です。ありがとうございます！"
+  },
+  "plus_lede": {
+    "message": "より正確なふりがなを、ページでも動画でも1日の上限なしで。"
+  },
+  "plus_col": {
+    "message": "Plus"
+  },
+  "plus_trial_note": {
+    "message": "カード登録は不要です。読みのAIチェックは有料プランから使えます。"
+  },
+  "ai_checked": {
+    "message": "AIチェック済み"
+  },
+  "ai_readings": {
+    "message": "読みのAIチェック"
+  },
+  "ai_improved_count": {
+    "message": "$1か所の読みを修正しました"
+  },
+  "ai_all_fine": {
+    "message": "読み方が複数ある単語をチェックしました。修正はありませんでした。"
+  },
+  "ai_limit_reached": {
+    "message": "今日のAIチェックを使い切ったため、残りは通常の読みです。"
+  },
+  "ai_could_check": {
+    "message": "読み方が複数ある単語が$1か所あります。Tsukeru PlusならAIがチェックします。"
+  },
+  "ai_show_in_text": {
+    "message": "本文で表示"
+  },
+  "first_run_title": {
+    "message": "Tsukeruへようこそ"
+  },
+  "whats_new_title": {
+    "message": "Tsukeru 5.0の新機能"
+  },
+  "first_run_text": {
+    "message": "日本語のページを開いて「ふりがなを付ける」を押してください。単語をクリックすると意味がわかります。表示言語は設定で変えられます。"
+  },
+  "whats_new_text": {
+    "message": "動画の字幕一覧、お手持ちの字幕ファイル、ワンクリックのAnkiカードが加わりました。無料アカウントでは、ページの文字数に1日の上限ができました。"
+  },
+  "first_run_link": {
+    "message": "ページで試す"
+  },
+  "whats_new_link": {
+    "message": "Tsukeru Plusを見る"
+  },
+  "anki_get_connect": {
+    "message": "AnkiConnectを入手"
   }
 }

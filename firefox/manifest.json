@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_manifest_name__",
-  "version": "4.8.7",
+  "version": "5.0.0",
   "description": "__MSG_manifest_description__",
   "default_locale": "en",
   "permissions": [
@@ -12,6 +12,9 @@
   ],
   "host_permissions": [
     "https://www.ezfurigana.com/*"
+  ],
+  "optional_host_permissions": [
+    "http://127.0.0.1/*"
   ],
   "action": {
     "default_popup": "popup.html",
@@ -41,6 +44,7 @@
         "js/i18n.js",
         "js/ui-messages.js",
         "js/content-ui.js",
+        "js/content-plus.js",
         "js/content-rate-limit.js",
         "js/content-dom.js",
         "js/content-shadow.js",
@@ -53,6 +57,7 @@
         "js/content-caption-cues.js",
         "js/content-caption-layer.js",
         "js/content-caption-tools.js",
+        "js/content-caption-study.js",
         "js/content-captions.js",
         "js/content-main.js",
         "js/discover-reading.js",
@@ -66,7 +71,16 @@
     {
       "matches": [
         "https://www.youtube.com/*",
-        "https://www.netflix.com/*"
+        "https://www.netflix.com/*",
+        "https://tver.jp/*",
+        "https://*.tver.jp/*",
+        "https://abema.tv/*",
+        "https://*.primevideo.com/*",
+        "https://www.amazon.co.jp/gp/video/*",
+        "https://www.amazon.com/gp/video/*",
+        "https://www.disneyplus.com/*",
+        "https://*.unext.jp/*",
+        "https://*.hulu.jp/*"
       ],
       "js": [
         "js/page-captions.js"

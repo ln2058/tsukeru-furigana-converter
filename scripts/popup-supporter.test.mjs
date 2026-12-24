@@ -42,6 +42,8 @@ async function renderView(browserName, { state, entry, language = 'en', perks })
     'supporterViewPlans', 'supporterViewSolo', 'supporterViewAction',
   ].map((id) => [id, fakeNode()]));
   const sandbox = {
+    // Plus is not on sale here; popup-plus.test.mjs covers its own view.
+    plusOffered: () => false,
     setTimeout,
     clearTimeout,
     TsukeruI18n: {

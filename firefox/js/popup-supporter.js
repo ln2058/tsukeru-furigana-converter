@@ -21,9 +21,10 @@ Security Notes:
 - Links go only to fixed EZFurigana pages; the pricing link names where the view was opened (`placement=extension_header` or `extension_account`) and nothing else.
 */
 import { t } from './popup-settings.js';
+import { loadPlusPlan, plusOffered, renderPlusView } from './popup-plus.js';
 
 // The dictionary row is for display languages with translated meanings.
-const TRANSLATED_DICTIONARY_LANGUAGES = new Set(['ja', 'ko', 'zh-CN', 'zh-TW']);
+const TRANSLATED_DICTIONARY_LANGUAGES = new Set(['ja', 'ko', 'zh-CN', 'zh-TW', 'es', 'fr', 'pt-BR', 'vi']);
 const SUPPORTER_VIEW_ENTRIES = new Set(['header', 'account']);
 
 // Each row's text; `free` and `supporter` take the figure as a formatted number.
@@ -214,6 +215,15 @@ function noteViewShown({ state, entry }) {
  * account card. Renders at once, then again when the figures arrive.
  */
 export function showSupporterView(state, entry) {
+  // Once Tsukeru Plus is on sale, the extension's own plan takes this view.
+  if (plusOffered()) {
+    shown = { state, entry: SUPPORTER_VIEW_ENTRIES.has(entry) ? entry : 'header' };
+    noteViewShown(shown);
+    renderPlusView(shown.entry);
+    // The connection may have changed since the popup opened.
+    void loadPlusPlan({ fresh: true }).then(() => renderPlusView(shown.entry));
+    return;
+  }
   shown = {
     state: typeof state === 'string' ? state : 'none',
     entry: SUPPORTER_VIEW_ENTRIES.has(entry) ? entry : 'header',

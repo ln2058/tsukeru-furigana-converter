@@ -29,11 +29,19 @@ const LOCALE_FILES = [
   path.join('chrome', '_locales', 'ko', 'messages.json'),
   path.join('chrome', '_locales', 'zh_CN', 'messages.json'),
   path.join('chrome', '_locales', 'zh_TW', 'messages.json'),
+  path.join('chrome', '_locales', 'es', 'messages.json'),
+  path.join('chrome', '_locales', 'fr', 'messages.json'),
+  path.join('chrome', '_locales', 'pt_BR', 'messages.json'),
+  path.join('chrome', '_locales', 'vi', 'messages.json'),
   path.join('firefox', '_locales', 'en', 'messages.json'),
   path.join('firefox', '_locales', 'ja', 'messages.json'),
   path.join('firefox', '_locales', 'ko', 'messages.json'),
   path.join('firefox', '_locales', 'zh_CN', 'messages.json'),
-  path.join('firefox', '_locales', 'zh_TW', 'messages.json')
+  path.join('firefox', '_locales', 'zh_TW', 'messages.json'),
+  path.join('firefox', '_locales', 'es', 'messages.json'),
+  path.join('firefox', '_locales', 'fr', 'messages.json'),
+  path.join('firefox', '_locales', 'pt_BR', 'messages.json'),
+  path.join('firefox', '_locales', 'vi', 'messages.json')
 ];
 // File-access instructions differ because browser runtime permissions differ.
 const BROWSER_SPECIFIC_KEYS = new Set(['status_enable_file_access', 'status_local_files_not_supported']);
@@ -288,7 +296,7 @@ function main() {
   for (const [filePath, { json }] of localeData) {
     if (!filePath.startsWith(`chrome${path.sep}`)) continue;
     // Enforce shared wording for new catalogs; leave the existing en/ja copy untouched.
-    if (!['ko', 'zh_CN', 'zh_TW'].includes(path.basename(path.dirname(filePath)))) continue;
+    if (!['ko', 'zh_CN', 'zh_TW', 'es', 'fr', 'pt_BR', 'vi'].includes(path.basename(path.dirname(filePath)))) continue;
     const firefoxPath = filePath.replace(/^chrome/, 'firefox');
     const firefox = localeData.get(firefoxPath);
     if (!firefox) continue;

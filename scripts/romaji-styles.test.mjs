@@ -98,7 +98,7 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.deepEqual([...html.matchAll(/data-romaji-style="([^"]+)"/g)].map((match) => match[1]), STYLES);
     assert.deepEqual([...html.matchAll(/class="romaji-example" lang="ja-Latn">([^<]+)</g)].map((match) => match[1]), ['Tōkyō', 'Tokyo', 'Toukyou', 'Tôkyô']);
     const api = read(browserName, 'js/bg-api.js');
-    assert.match(api, /const settingsSuffix = `\|\$\{settings\.furiganaType \|\| 'hiragana'\}\|0`;/);
+    assert.match(api, /const settingsSuffix = `\|\$\{settings\.furiganaType \|\| 'hiragana'\}\|0\$\{aiPass \? '\|ai' : ''\}`;/);
     assert.match(api, /fd\.append\('furigana_type', settings\.furiganaType \|\| DEFAULT_SETTINGS\.furiganaType\);/);
     assert.match(read(browserName, 'js/popup-settings.js'), /furiganaType,\n\s+romajiStyle,/, 'both are saved');
   });

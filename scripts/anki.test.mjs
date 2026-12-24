@@ -1,0 +1,85 @@
+// Sending cards to Anki (bg-anki): which words are new, one deck for both ways
+// of sending, and a deck Anki did not take being kept.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+
+const plain = (value) => JSON.parse(JSON.stringify(value));
+const word = (text, reading, day, state = 'learning') => ({
+  id: `${text}\u0000${reading}`, word: text, reading, state, level: 3, sentences: [`${text}です。`], firstSeenAt: `2026-12-${day}T00:00:00Z`,
+});
+const RECORDS = [word('傘', 'かさ', '02'), word('本', 'ほん', '01'), word('空', 'そら', '03'), word('山', 'やま', '01', 'known')];
+
+function load(browser, { sent = [], used = 0, limit = 30, direct = true, permission = true, anki = {} } = {}) {
+  const calls = { decks: [], anki: [] };
+  const local = new Map([['ankiDirect', direct]]);
+  const sandbox = {
+    Promise, Date, Map, Set, Number, String, Object, Uint8Array, TextEncoder, crypto, AbortSignal, btoa, console,
+    TsukeruI18n: { ready: async () => {}, language: () => 'zh-TW' },
+    handleWordsMessage: async (message) => (message.action === 'wordsList' ? { records: RECORDS } : { success: true, record: { id: '傘\u0000かさ' } }),
+    fetchAnkiAllowance: async () => ({ used, limit, maxWords: 500, sent }),
+    buildAnkiDeck: async (body) => { calls.decks.push(plain(body)); return { bytes: new Uint8Array([1, 2]), cards: body.words.length }; },
+    fetch: async (url, options) => {
+      const { action, params } = JSON.parse(options.body);
+      assert.equal(url, 'http://127.0.0.1:8765');
+      if (anki.closed) throw new TypeError('refused');
+      calls.anki.push([action, params]);
+      const result = action in anki ? anki[action] : action === 'importPackage' ? true : 6;
+      return { ok: true, json: async () => ({ result, error: null }) };
+    },
+    chrome: {
+      runtime: { id: 'self', sendMessage: async () => {} },
+      permissions: { contains: async () => permission },
+      storage: { local: { get: async (key) => ({ [key]: local.get(key) }), set: async (items) => { for (const [key, value] of Object.entries(items)) local.set(key, value); } } },
+    },
+  };
+  const source = readFileSync(new URL(`../${browser}/js/bg-anki.js`, import.meta.url), 'utf8')
+    .replace(/^import[\s\S]*?;\s*$/gm, '').replace(/^export\s+/gm, '');
+  vm.runInNewContext(`${source}\nglobalThis.api = { handleAnkiMessage, sendAddedWords };`, sandbox);
+  const ask = (action, extra = {}, sender = { id: 'self' }) => sandbox.api.handleAnkiMessage({ action, ...extra }, sender).then(plain);
+  return { ask, calls, anki, local };
+}
+
+for (const browser of ['chrome', 'firefox']) {
+  test(`${browser} new cards are learning words not sent from anywhere, oldest first, within the month`, async () => {
+    const { ask, calls } = load(browser, { sent: ['空\u0000そら'], used: 29 });
+    assert.equal((await ask('ankiStatus')).newCards, 2);
+    assert.deepEqual(await ask('ankiSend'), { success: true, cards: 1, left: 1 });
+    assert.deepEqual(calls.decks[0].words.map((item) => item.word), ['本'], 'one card was left');
+    assert.equal(calls.decks[0].locale, 'zh-Hant');
+    assert.deepEqual(calls.anki.map(([action]) => action), ['version', 'storeMediaFile', 'importPackage', 'deleteMediaFile']);
+  });
+
+  test(`${browser} no card is counted while Anki is closed, and a deck it did not take is sent again without a new one`, async () => {
+    const closed = load(browser, { anki: { closed: true } });
+    assert.deepEqual(await closed.ask('ankiSend'), { success: false, error: 'anki_closed' });
+    assert.equal(closed.calls.decks.length, 0);
+
+    const refused = load(browser, { anki: { importPackage: false } });
+    assert.equal((await refused.ask('ankiSend')).error, 'anki_failed');
+    refused.anki.importPackage = true;
+    assert.equal((await refused.ask('ankiSend')).success, true);
+    assert.equal(refused.calls.decks.length, 1);
+  });
+
+  test(`${browser} a word added from a video takes its picture to Anki, never to EZFurigana`, async () => {
+    const { ask, calls } = load(browser);
+    const added = await ask('ankiAdd', { word: '傘', reading: 'かさ', picture: 'AAAA' }, { id: 'self', tab: { id: 1 } });
+    assert.equal(added.sent, true);
+    const [sentWord] = calls.decks[0].words;
+    assert.match(sentWord.image, /^ezf_i_[0-9a-f]{20}\.jpg$/);
+    assert.ok(!JSON.stringify(calls.decks[0]).includes('AAAA'));
+    assert.deepEqual(calls.anki[1], ['storeMediaFile', { filename: sentWord.image, data: 'AAAA' }]);
+  });
+
+  test(`${browser} a page may only add a word, and without the permission nothing reaches Anki`, async () => {
+    const page = { id: 'self', tab: { id: 1 } };
+    const { ask } = load(browser);
+    for (const action of ['ankiSend', 'ankiFile', 'ankiStatus', 'ankiDirect']) assert.equal((await ask(action, {}, page)).error, 'not_allowed');
+    const without = load(browser, { permission: false });
+    assert.equal((await without.ask('ankiAdd', { word: '傘', reading: 'かさ' }, page)).sent, false);
+    assert.equal((await without.ask('ankiDirect', { on: true })).error, 'anki_denied');
+    assert.deepEqual(without.calls.anki, []);
+  });
+}

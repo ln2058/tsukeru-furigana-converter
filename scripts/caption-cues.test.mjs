@@ -193,7 +193,7 @@ English only`;
     assert.equal(api.track.cues.length, 4);
   });
 
-  test(`${browserName} the page script passes on only Japanese subtitle files and changes no request`, () => {
+  test(`${browserName} the page script passes on only subtitle files and changes no request`, () => {
     const page = readFileSync(new URL(`../${browserName}/js/page-captions.js`, import.meta.url), 'utf8');
     assert.match(page, /url\.pathname === '\/api\/timedtext' && url\.searchParams\.get\('fmt'\) === 'json3'/);
     assert.match(page, /if \(!\/\^ja\\b\/i\.test\(lang\)\) return null;/);
@@ -202,7 +202,10 @@ English only`;
     const manifest = JSON.parse(readFileSync(new URL(`../${browserName}/manifest.json`, import.meta.url), 'utf8'));
     const entry = manifest.content_scripts.find((item) => item.js.includes('js/page-captions.js'));
     assert.equal(entry.world, 'MAIN');
-    assert.deepEqual(entry.matches, ['https://www.youtube.com/*', 'https://www.netflix.com/*']);
+    assert.deepEqual(entry.matches.slice(0, 2), ['https://www.youtube.com/*', 'https://www.netflix.com/*']);
+    // Only video sites: never every site, and only the video part of a shop.
+    assert.ok(entry.matches.every((match) => /^https:\/\/[^/]*(youtube|netflix|tver|abema|primevideo|disneyplus|unext|hulu)\.|^https:\/\/www\.amazon\.(co\.jp|com)\/gp\/video\//.test(match)));
+    assert.match(page, /match\.kind === 'site-subtitles' && !KANA_RE\.test\(body\)/, 'other sites: only Japanese files');
     // Content scripts run in embedded frames too (captions only there); nothing is injected into frames.
     assert.equal(manifest.content_scripts[0].all_frames, true);
     const background = readFileSync(new URL(`../${browserName}/background.js`, import.meta.url), 'utf8');

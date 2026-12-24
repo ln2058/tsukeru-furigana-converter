@@ -59,6 +59,7 @@
             <p id="supporterCardText" class="supporter-card-text"></p>
             <p id="supporterCardMeta" class="supporter-card-meta" hidden></p>
             <p id="supporterCardCaptions" class="supporter-card-meta" hidden></p>
+            <p id="supporterCardPages" class="supporter-card-meta" hidden></p>
           </div>
           <a id="supporterCardAction" class="supporter-card-action" target="_blank" rel="noopener noreferrer" hidden></a>
         </div>
@@ -78,6 +79,10 @@
               <option value="ko" lang="ko">한국어</option>
               <option value="zh_CN" lang="zh-CN">简体中文</option>
               <option value="zh_TW" lang="zh-TW">繁體中文</option>
+              <option value="es" lang="es">Español</option>
+              <option value="fr" lang="fr">Français</option>
+              <option value="pt_BR" lang="pt-BR">Português (Brasil)</option>
+              <option value="vi" lang="vi">Tiếng Việt</option>
             </select>
             <svg class="select-chevron" viewBox="0 0 5 3" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z"/></svg>
           </div>
@@ -142,6 +147,11 @@
         <label class="setting-switch" for="hideKnownFurigana">
           <span class="setting-switch-text"><span class="setting-switch-label" data-i18n="settings_hide_known_furigana">Hide furigana on words you know</span></span>
           <input type="checkbox" id="hideKnownFurigana" role="switch">
+          <span class="study-switch-track" aria-hidden="true"></span>
+        </label>
+        <label id="aiReadingsRow" class="setting-switch" for="aiReadings" hidden>
+          <span class="setting-switch-text"><span class="setting-switch-label" data-i18n="ai_readings">AI-checked readings</span></span>
+          <input type="checkbox" id="aiReadings" role="switch" checked>
           <span class="study-switch-track" aria-hidden="true"></span>
         </label>
       </section>
@@ -230,6 +240,14 @@
     </section>
 
     <section class="tab-content active" id="page-tab">
+      <aside id="plusNote" class="kakurenbo-slip" aria-labelledby="plusNoteTitle" hidden>
+        <h2 id="plusNoteTitle" class="kakurenbo-slip-title"></h2>
+        <p id="plusNoteText" class="kakurenbo-slip-text"></p>
+        <div class="kakurenbo-slip-actions">
+          <a id="plusNoteLink" class="primary-link" target="_blank" rel="noopener noreferrer"></a>
+          <button type="button" id="plusNoteClose" class="text-action kakurenbo-slip-later" data-i18n="content_close">Close</button>
+        </div>
+      </aside>
       <div class="page-study">
         <label class="study-switch" for="studyModeToggle">
           <input type="checkbox" id="studyModeToggle" role="switch">
@@ -259,6 +277,13 @@
         <p id="pageProfileSummary" class="result-profile-summary" aria-live="polite"></p>
         <span id="pageProfileCoverage" class="result-profile-coverage" hidden></span>
       </div>
+      <section id="pageAi" class="video-words page-ai" aria-labelledby="pageAiTitle" hidden>
+        <h2 id="pageAiTitle" class="section-title"></h2>
+        <p id="pageAiText" class="video-words-note" aria-live="polite"></p>
+        <ul id="pageAiWords" class="page-ai-words" hidden></ul>
+        <button type="button" id="pageAiShow" class="text-action page-ai-show" aria-pressed="false" hidden></button>
+        <a id="pageAiLink" class="primary-link" target="_blank" rel="noopener noreferrer" hidden></a>
+      </section>
       <section id="videoWordsSlip" class="video-words" aria-labelledby="videoWordsTitle" hidden>
         <h2 id="videoWordsTitle" class="section-title" data-i18n="video_words_title">Words in this video</h2>
         <p id="videoWordsSummary" class="video-words-summary" aria-live="polite"></p>
@@ -303,16 +328,18 @@
       <div class="supporter-view">
         <h2 id="supporterViewTitle" class="supporter-view-title">
           <svg aria-hidden="true" viewBox="0 0 5 5" fill="currentColor" shape-rendering="crispEdges"><path d="M0 0h1v1H0zM4 0h1v1H4zM1 1h1v1H1zM3 1h1v1H3zM0 2h5v1H0zM1 3h1v1H1zM3 3h1v1H3zM0 4h1v1H0zM4 4h1v1H4z"/></svg>
-          <span data-i18n="supporter_view_title">Supporter</span>
+          <span id="supporterViewTitleText" data-i18n="supporter_view_title">Supporter</span>
         </h2>
         <p id="supporterViewLede" class="supporter-view-lede"></p>
+        <button type="button" id="plusViewTrial" class="supporter-view-primary" hidden></button>
+        <p id="plusViewTrialNote" class="supporter-view-note" hidden></p>
         <div id="supporterViewSignIn" class="supporter-view-signin" hidden>
           <p id="supporterViewSignInText" class="supporter-view-signin-text"></p>
           <a id="supporterViewSignInLink" class="supporter-view-secondary" target="_blank" rel="noopener noreferrer" data-i18n="supporter_sign_in">Sign in</a>
         </div>
         <div id="supporterViewPlans" class="supporter-view-plans"></div>
         <p class="supporter-view-note"><strong data-i18n="supporter_view_always_free_label">Always free:</strong> <span data-i18n="supporter_view_always_free">furigana, the dictionary, word audio, My Words and review.</span></p>
-        <p class="supporter-view-note"><strong data-i18n="supporter_view_website_label">On EZFurigana too:</strong> <span data-i18n="supporter_view_website">bigger files, more PDF, OCR and ebook downloads, and AI-improved readings for longer texts.</span></p>
+        <p class="supporter-view-note supporter-view-website-note"><strong data-i18n="supporter_view_website_label">On EZFurigana too:</strong> <span data-i18n="supporter_view_website">bigger files, more PDF, OCR and ebook downloads, and AI-improved readings for longer texts.</span></p>
         <p id="supporterViewSolo" class="supporter-view-solo">
           <svg aria-hidden="true" viewBox="0 0 5 5" fill="currentColor" shape-rendering="crispEdges"><path d="M0 0h1v1H0zM4 0h1v1H4zM1 1h1v1H1zM3 1h1v1H3zM0 2h5v1H0zM1 3h1v1H1zM3 3h1v1H3zM0 4h1v1H0zM4 4h1v1H4z"/></svg>
           <span data-i18n="supporter_view_solo">Support a solo developer</span>
@@ -328,6 +355,19 @@
           <p id="wordReviewStripMeta" class="word-review-strip-meta"></p>
         </div>
         <a id="startReviewLink" class="primary-link word-review-strip-action" href="https://www.ezfurigana.com/#review" target="_blank" rel="noopener noreferrer" data-i18n="review_now" hidden>Review now</a>
+      </section>
+      <section id="ankiCard" class="video-words anki-card" aria-labelledby="ankiCardTitle" hidden>
+        <h2 id="ankiCardTitle" class="section-title"></h2>
+        <p id="ankiCardText" class="video-words-note" role="status"></p>
+        <div class="anki-card-actions">
+          <button type="button" id="ankiCardSend" class="primary-link"></button>
+          <button type="button" id="ankiCardFile" class="text-action" data-i18n="anki_save_file" hidden>Save Anki file</button>
+          <a id="ankiCardOffer" class="text-action" target="_blank" rel="noopener noreferrer" hidden></a>
+        </div>
+        <div class="anki-card-actions">
+          <button type="button" id="ankiCardDirect" class="text-action" hidden></button>
+          <a id="ankiCardHelp" class="text-action" target="_blank" rel="noopener noreferrer" data-i18n="anki_get_connect" hidden>Get AnkiConnect</a>
+        </div>
       </section>
       <aside id="kakurenboSlip" class="kakurenbo-slip" aria-labelledby="kakurenboSlipTitle" hidden>
         <span class="kakurenbo-slip-tiles" aria-hidden="true"><i data-tile="correct"></i><i data-tile="present"></i><i></i><i data-tile="correct"></i></span>

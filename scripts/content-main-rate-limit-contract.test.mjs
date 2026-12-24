@@ -13,6 +13,7 @@ function loadSerializer(browserName) {
     document: {},
     detectSite: () => 'default',
     listenForPageCaptions: () => {},
+    watchPlusPlan: () => {},
     watchFrameVideo: () => {},
     chrome: {
       i18n: { getMessage: () => '' },

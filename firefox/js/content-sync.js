@@ -237,6 +237,7 @@ Security Notes:
       plan: body?.plan,
       token: body?.token,
       expiresAt: body?.expires_at,
+      details: { tier: body?.tier, trial_until: body?.trial_until, trial_available: body?.trial_available },
       connect: explicit,
     });
     if (fingerprint) writeFingerprint(fingerprint);
@@ -253,7 +254,9 @@ Security Notes:
     const audio = await Promise.resolve(chrome.runtime.sendMessage({ action: 'sentenceAudioAvailable' })).catch(() => null);
     const withAudio = audio?.available === true;
     let message;
-    if (stored.plan === 'supporter') {
+    if (stored.plan === 'supporter' && stored.tier === 'plus') {
+      message = TsukeruI18n.t('plus_connected_toast', undefined, 'Tsukeru is connected, and Tsukeru Plus is on.');
+    } else if (stored.plan === 'supporter') {
       message = withAudio
         ? TsukeruI18n.t('supporter_connected_toast', undefined, 'Tsukeru is connected to your Supporter account. Sentence audio is on.')
         : TsukeruI18n.t('supporter_connected_plain_toast', undefined, 'Tsukeru is connected to your Supporter account.');

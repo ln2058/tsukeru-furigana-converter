@@ -29,6 +29,11 @@ Security Notes:
     ko: Object.freeze({ lang: 'ko', name: '한국어', home: '/ko' }),
     zh_CN: Object.freeze({ lang: 'zh-CN', name: '简体中文', home: '/zh' }),
     zh_TW: Object.freeze({ lang: 'zh-TW', name: '繁體中文', home: '/zh-hant' }),
+    // The website has no pages in these languages, so its links open in English.
+    es: Object.freeze({ lang: 'es', name: 'Español', home: '' }),
+    fr: Object.freeze({ lang: 'fr', name: 'Français', home: '' }),
+    pt_BR: Object.freeze({ lang: 'pt-BR', name: 'Português (Brasil)', home: '' }),
+    vi: Object.freeze({ lang: 'vi', name: 'Tiếng Việt', home: '' }),
   });
   const api = globalThis.chrome || globalThis.browser;
   const subscribers = new Set();

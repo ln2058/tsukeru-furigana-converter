@@ -1434,5 +1434,302 @@
   },
   "status_captions_only": {
     "message": "此頁面本身沒有日語文字。注音將顯示在影片的日語字幕中。"
+  },
+  "caption_file_problem": {
+    "message": "在此檔案中找不到日文字幕。"
+  },
+  "caption_study_pause": {
+    "message": "每行後暫停"
+  },
+  "caption_study_repeat": {
+    "message": "重複這一行"
+  },
+  "caption_study_second": {
+    "message": "第二語言"
+  },
+  "caption_file_open": {
+    "message": "開啟字幕檔"
+  },
+  "caption_shift_later": {
+    "message": "延後字幕"
+  },
+  "caption_shift_earlier": {
+    "message": "提前字幕"
+  },
+  "caption_shift": {
+    "message": "時間"
+  },
+  "caption_line_jump": {
+    "message": "從這一行播放"
+  },
+  "caption_line_one_new": {
+    "message": "1 個生字：$1"
+  },
+  "caption_lines_title": {
+    "message": "本影片的字幕列表"
+  },
+  "caption_lines_none": {
+    "message": "找不到本影片的字幕。你可以開啟自己的字幕檔。"
+  },
+  "caption_second_none": {
+    "message": "本影片沒有你所用語言的字幕。"
+  },
+  "caption_second_hint": {
+    "message": "將游標移到這裡即可閱讀"
+  },
+  "video_words_no_new": {
+    "message": "沒有可加入的生字。"
+  },
+  "anki_sent_count": {
+    "message": "已將 $1 張卡片傳送到 Anki。"
+  },
+  "video_words_added": {
+    "message": "已將 $1 個單字加入我的單字。"
+  },
+  "video_words_add_all": {
+    "message": "全部加入我的單字"
+  },
+  "anki_add_all": {
+    "message": "全部加入 Anki"
+  },
+  "caption_tool_lines_short": {
+    "message": "字幕"
+  },
+  "video_words_plus": {
+    "message": "Tsukeru Plus 可一鍵將影片中的所有生字加入我的單字或 Anki。"
+  },
+  "caption_limit_plus_text": {
+    "message": "字幕的振假名和查詢單字將暫停到明天。Tsukeru Plus 沒有每日限制。"
+  },
+  "plus_see": {
+    "message": "了解 Tsukeru Plus"
+  },
+  "page_limit_title": {
+    "message": "今天的 $1 個免費字元已用完。"
+  },
+  "page_limit_guest_text": {
+    "message": "免費登入後每天可用 $1 個字元，也可以免費試用 7 天沒有每日限制的 Tsukeru Plus。不需要信用卡。"
+  },
+  "page_limit_trial_text": {
+    "message": "Tsukeru Plus 對網頁和影片字幕沒有每日限制。可免費試用 7 天，不需要信用卡。"
+  },
+  "page_limit_free_text": {
+    "message": "Tsukeru Plus 對網頁和影片字幕沒有每日限制，並由 AI 檢查讀音。"
+  },
+  "page_limit_note": {
+    "message": "今天的免費字元已用完。明天可繼續使用振假名。"
+  },
+  "plus_start_trial": {
+    "message": "開始免費試用"
+  },
+  "plus_connected_toast": {
+    "message": "Tsukeru 已連接，Tsukeru Plus 已開啟。"
+  },
+  "anki_sent_now": {
+    "message": "已傳送到 Anki。"
+  },
+  "anki_added_guest": {
+    "message": "已加入我的單字。免費登入後即可傳送到 Anki。"
+  },
+  "anki_added_waiting": {
+    "message": "已在我的單字中準備好：$1 張新卡片。"
+  },
+  "anki_error_closed": {
+    "message": "請在這台電腦上開啟 Anki，然後從我的單字傳送新卡片。"
+  },
+  "anki_error_limit": {
+    "message": "本月的 Anki 卡片已用完。"
+  },
+  "anki_error_sign_in": {
+    "message": "免費登入後即可將單字傳送到 Anki。"
+  },
+  "anki_error_busy": {
+    "message": "正在傳送另一個牌組。請稍後再試。"
+  },
+  "anki_error_failed": {
+    "message": "無法傳送到 Anki。單字仍保留在我的單字中。"
+  },
+  "anki_add": {
+    "message": "加入 Anki"
+  },
+  "anki_added": {
+    "message": "已加入"
+  },
+  "anki_sign_in": {
+    "message": "免費登入後即可將單字傳送到 Anki。"
+  },
+  "anki_unavailable": {
+    "message": "目前無法匯出到 Anki。"
+  },
+  "anki_none_new": {
+    "message": "沒有新卡片。你查過的單字會在這裡變成卡片。"
+  },
+  "anki_new_cards": {
+    "message": "$1 張新卡片"
+  },
+  "anki_problem_closed": {
+    "message": "Anki 沒有回應。請開啟 Anki，並確認已安裝 AnkiConnect 附加元件。"
+  },
+  "anki_problem_denied": {
+    "message": "需要在 Anki 中允許一次。請再按一次按鈕，並在 Anki 中允許。"
+  },
+  "anki_problem_limit": {
+    "message": "本月的 Anki 卡片已用完。"
+  },
+  "anki_problem_busy": {
+    "message": "製作的牌組過多，請稍後再試。"
+  },
+  "anki_problem_failed": {
+    "message": "沒有完成。卡片仍然保留，請再試一次。"
+  },
+  "anki_left": {
+    "message": "本月還剩 $1 張（共 $2 張）"
+  },
+  "anki_send": {
+    "message": "傳送到 Anki"
+  },
+  "anki_save_file": {
+    "message": "儲存 Anki 檔案"
+  },
+  "anki_direct_off": {
+    "message": "停止傳送到電腦版 Anki"
+  },
+  "anki_direct_on": {
+    "message": "直接傳送到電腦版 Anki"
+  },
+  "anki_building": {
+    "message": "正在製作卡片…"
+  },
+  "anki_file_done": {
+    "message": "已儲存 $1 張卡片。開啟該檔案即可加入 Anki。"
+  },
+  "anki_allow_in_anki": {
+    "message": "請在 Anki 顯示的視窗中允許 Tsukeru。"
+  },
+  "anki_direct_ready": {
+    "message": "已連接到這台電腦上的 Anki。"
+  },
+  "anki_progress": {
+    "message": "第 $1 張，共 $2 張"
+  },
+  "plus_name": {
+    "message": "Tsukeru Plus"
+  },
+  "plus_state_on": {
+    "message": "已連接，Tsukeru Plus"
+  },
+  "page_popup_done": {
+    "message": "網頁：今天的 $1 個字元已用完"
+  },
+  "page_popup_left": {
+    "message": "網頁：今天還剩 $1 個字元（共 $2 個）"
+  },
+  "plus_trial_left": {
+    "message": "免費試用：還剩 $1 天"
+  },
+  "plus_row_ai": {
+    "message": "AI 檢查讀音"
+  },
+  "plus_row_ai_text": {
+    "message": "AI 會閱讀句子來選擇讀音，例如 人気（にんき 或 ひとけ）。"
+  },
+  "plus_cell_ai": {
+    "message": "所有網頁和影片"
+  },
+  "plus_row_pages": {
+    "message": "網頁振假名"
+  },
+  "plus_cell_chars": {
+    "message": "每天 $1 個字元"
+  },
+  "plus_row_words": {
+    "message": "影片中的生字"
+  },
+  "plus_row_words_text": {
+    "message": "連同字幕一起全部加入我的單字或 Anki。"
+  },
+  "plus_cell_first_words": {
+    "message": "前 $1 個單字"
+  },
+  "plus_cell_all_words": {
+    "message": "全部"
+  },
+  "plus_row_anki": {
+    "message": "Anki 卡片"
+  },
+  "plus_cell_month": {
+    "message": "每月 $1 張"
+  },
+  "plus_cell_up_to_day": {
+    "message": "每天最多 $1 次"
+  },
+  "plus_cell_up_to_words": {
+    "message": "每天最多 $1 個新單字"
+  },
+  "plus_trial_started": {
+    "message": "免費試用已開始。7 天內網頁和影片字幕沒有每日限制。"
+  },
+  "plus_trial_used": {
+    "message": "此帳號已使用過免費試用。"
+  },
+  "plus_trial_failed": {
+    "message": "無法開始試用。請稍後再試。"
+  },
+  "plus_lede_supporter": {
+    "message": "這裡的所有功能都包含在支持者方案中。謝謝！"
+  },
+  "plus_lede_active": {
+    "message": "Tsukeru Plus 已開啟。謝謝！"
+  },
+  "plus_lede": {
+    "message": "更準確的振假名，網頁和影片都沒有每日限制。"
+  },
+  "plus_col": {
+    "message": "Plus"
+  },
+  "plus_trial_note": {
+    "message": "不需要信用卡。AI 檢查讀音從付費方案開始提供。"
+  },
+  "ai_checked": {
+    "message": "AI 已檢查"
+  },
+  "ai_readings": {
+    "message": "AI 檢查讀音"
+  },
+  "ai_improved_count": {
+    "message": "改進了 $1 處讀音"
+  },
+  "ai_all_fine": {
+    "message": "已檢查有多種讀音的單字，無需更改。"
+  },
+  "ai_limit_reached": {
+    "message": "今天的 AI 檢查次數已用完，其餘部分為一般讀音。"
+  },
+  "ai_could_check": {
+    "message": "本頁有 $1 個單字有多種讀音。Tsukeru Plus 會用 AI 檢查。"
+  },
+  "ai_show_in_text": {
+    "message": "在正文中顯示"
+  },
+  "first_run_title": {
+    "message": "歡迎使用 Tsukeru"
+  },
+  "whats_new_title": {
+    "message": "Tsukeru 5.0 新功能"
+  },
+  "first_run_text": {
+    "message": "開啟日文網頁並按下「套用」。點按任何單字即可查看意思。可在設定中變更語言。"
+  },
+  "whats_new_text": {
+    "message": "新增影片字幕列表、開啟自己的字幕檔，以及一鍵製作 Anki 卡片。免費帳號的網頁文字現在有每日限制。"
+  },
+  "first_run_link": {
+    "message": "在網頁上試試"
+  },
+  "whats_new_link": {
+    "message": "了解 Tsukeru Plus"
+  },
+  "anki_get_connect": {
+    "message": "取得 AnkiConnect"
   }
 }
