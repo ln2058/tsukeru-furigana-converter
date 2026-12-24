@@ -6,7 +6,8 @@ Inputs:
 - The current cue list, video and player surfaces (content-caption-cues, -tools, content-captions).
 - A subtitle file the reader chooses (SRT, VTT, ASS/SSA or TTML), read in this page.
 - `youtube-second` messages from page-captions: the second language's track, asked for by the reader.
-- Clicks and key presses on Tsukeru's own controls.
+- Clicks, drags and key presses on Tsukeru's own controls.
+- `captionLinesPanel` in local storage: where the reader left the Lines panel; `captionSecondLanguage`: the second language they chose, and whether its line stays clear.
 
 Outputs:
 - The Lines panel, a one-line second-language strip, and the words panel's buttons.
@@ -15,11 +16,15 @@ Outputs:
 
 Side Effects:
 - Seeks, pauses and plays the video as the reader asks; never on Netflix, whose player stops when it is seeked.
+- Keeps the Lines panel's place and size, for normal viewing and for fullscreen, in local storage once it is moved or resized.
 - Adds a Tsukeru caption layer to the video for the reader's own file (content-caption-layer).
 - Sends chosen words to the background (`wordsAddMany`), which keeps My Words and Anki.
 
 Failure Modes:
-- Without a cue list the panel offers the reader's own file. A file that does not parse, or has no Japanese, says so.
+- Once the daily caption allowance is used the panel closes, pausing and repeating stop, and opening it shows the limit card.
+- When the video changes, an open panel shows the new video's lines, or says none are known until they arrive.
+- Without a cue list the panel asks for YouTube's lines again, offers to turn Japanese captions on when they are off, and offers the reader's own file. A file that does not parse, or has no Japanese, says so.
+- A stored place that is damaged, or no longer fits the window, is ignored or moved back inside.
 - A second language the player does not load leaves the strip hidden.
 
 Security Notes:
@@ -35,14 +40,28 @@ const CAPTION_SHIFT_MAX_S = 600;
 const CAPTION_PICTURE_WIDTH = 640;
 const CAPTION_FREE_WORDS = 5;
 const CAPTION_LINE_END_S = 0.12;
+const CAPTION_PANEL_KEY = 'captionLinesPanel';
+const CAPTION_SECOND_KEY = 'captionSecondLanguage';
+// The line shows clearly this long after it is turned on, so the reader sees where it is.
+const CAPTION_SECOND_REVEAL_MS = 6000;
+// Offered on YouTube, which translates into them when the video has no track of its own.
+const CAPTION_SECOND_LANGUAGES = ['en', 'es', 'fr', 'de', 'it', 'pt-BR', 'nl', 'pl', 'ru', 'uk', 'tr', 'ar', 'hi', 'id', 'th', 'vi', 'ko', 'zh-Hans', 'zh-Hant'];
+const CAPTION_PANEL_MIN_WIDTH = 260;
+const CAPTION_PANEL_MIN_HEIGHT = 200;
+const CAPTION_PANEL_MARGIN = 8;
+const CAPTION_PANEL_DRAG_THRESHOLD = 4;
 
 let captionStudy = { autoPause: false, repeat: false, line: -1, pausedAt: -1 };
 let captionTranscript = null;
-let captionSecond = { key: '', cues: [], root: null, wanted: false };
+let captionSecond = { key: '', cues: [], root: null, wanted: false, revealUntil: 0 };
+let captionSecondChoice = { language: '', clear: false };
 // The second language's own track, and the mode it had before Tsukeru showed it instead.
 let captionSecondTrack = null;
 let captionStudyBound = false;
 let captionFileInput = null;
+// Where the reader left the Lines panel (null: its usual place), and whether its extra controls are open.
+let captionPanelPlaces = { window: null, fullscreen: null };
+let captionStudyMore = false;
 
 // ── Reading subtitle files ───────────────────────────────────────────────────
 
@@ -159,6 +178,8 @@ function seekToCue(cue) {
   captionStudy.pausedAt = -1;
   video.currentTime = Math.max(0, cue.start - captionClockOffset + 0.01);
   if (video.paused) video.play()?.catch?.(() => {});
+  // Playing from a line picks the video up again at once.
+  followTranscript(true);
 }
 
 /** The words of a processed line that are not yet known, by My Words identity. */
@@ -260,6 +281,7 @@ function updateTranscriptShift() {
   if (shift) shift.textContent = `${captionClockOffset > 0 ? '+' : ''}${captionClockOffset.toFixed(1)}s`;
 }
 
+/** The panel's controls: the everyday ones in one row, the rest behind More. */
 function buildTranscriptControls(hasCues) {
   const controls = document.createElement('div');
   controls.className = 'tsukeru-caption-study-controls';
@@ -269,16 +291,31 @@ function buildTranscriptControls(hasCues) {
       studyButton(t('caption_study_pause', undefined, 'Pause after each line'), () => setCaptionStudy('autoPause', !captionStudy.autoPause), { option: 'autoPause' }),
       studyButton(t('caption_study_repeat', undefined, 'Repeat this line'), () => setCaptionStudy('repeat', !captionStudy.repeat), { option: 'repeat' }),
     );
+    buttons.forEach((button) => { button.title = button.textContent; });
     controls.append(...buttons);
   }
-  if (hasCues && canOfferSecondLanguage()) {
-    controls.append(studyButton(t('caption_study_second', undefined, 'Second language'), (button) => {
-      captionSecond.wanted ? stopSecondLanguage() : startSecondLanguage();
-      button.setAttribute('aria-pressed', String(captionSecond.wanted));
-    }, { option: 'second' }));
-    controls.lastChild.setAttribute('aria-pressed', String(captionSecond.wanted));
+  // Without the everyday controls there is room for the others.
+  const extra = buttons.length ? document.createElement('div') : controls;
+  if (extra !== controls) {
+    extra.className = 'tsukeru-caption-study-controls tsukeru-caption-study-extra';
+    extra.hidden = !captionStudyMore;
+    const more = studyButton(t('caption_study_more', undefined, 'More'), () => {
+      captionStudyMore = !captionStudyMore;
+      extra.hidden = !captionStudyMore;
+      more.setAttribute('aria-expanded', String(captionStudyMore));
+    }, { className: 'tsukeru-caption-study-more' });
+    more.setAttribute('aria-expanded', String(captionStudyMore));
+    controls.append(more);
   }
-  controls.append(studyButton(t('caption_file_open', undefined, 'Open subtitle file'), chooseSubtitleFile));
+  if (hasCues && canOfferSecondLanguage()) {
+    const second = studyButton(t('caption_study_second', undefined, 'Second language'), () => {
+      captionSecond.wanted ? stopSecondLanguage() : startSecondLanguage();
+      second.setAttribute('aria-pressed', String(captionSecond.wanted));
+    }, { option: 'second' });
+    second.setAttribute('aria-pressed', String(captionSecond.wanted));
+    extra.append(second, secondLanguageSelect(second));
+  }
+  extra.append(studyButton(t('caption_file_open', undefined, 'Open subtitle file'), chooseSubtitleFile));
   let shift = null;
   if (hasCues && !isNetflixPage()) {
     const timing = document.createElement('span');
@@ -289,9 +326,9 @@ function buildTranscriptControls(hasCues) {
     later.setAttribute('aria-label', t('caption_shift_later', undefined, 'Show subtitles later'));
     earlier.setAttribute('aria-label', t('caption_shift_earlier', undefined, 'Show subtitles earlier'));
     timing.append(captionText('span', '', t('caption_shift', undefined, 'Timing')), later, shift, earlier);
-    controls.append(timing);
+    extra.append(timing);
   }
-  return { controls, buttons, shift };
+  return { rows: extra === controls ? [controls] : [controls, extra], buttons, shift };
 }
 
 function transcriptRow(cue, index) {
@@ -348,37 +385,130 @@ function refreshTranscriptLines() {
     const badge = captionText('span', 'tsukeru-transcript-line-new', t('caption_line_one_new', [word.word], `1 new: ${word.word}`));
     row.append(badge);
   }
+  // Furigana makes lines taller: keep the current one in place.
+  placeTranscriptLine();
 }
 
 function closeTranscript() {
   captionTranscript = null;
 }
 
+/** The caption allowance ran out: close the panel and stop what only the panel can turn off. Returns whether it was open. */
+function stopCaptionStudyAtLimit() {
+  const open = captionPanel?.dataset.kind === 'lines';
+  if (open) removeCaptionPanel();
+  stopCaptionStudy();
+  return open;
+}
+
+/** The panel was asked for past the allowance: check again (a new day, a new plan), then open it or say why not. */
+async function openTranscriptPastLimit() {
+  await refreshCaptionAllowance();
+  if (captionGateOpen()) showCaptionTranscript();
+  else showCaptionLimitCard({ asked: true });
+}
+
+/** The empty panel on YouTube: the video has Japanese captions, but they are off, so the player never loaded their lines. */
+async function offerCaptionsForLines(body) {
+  const id = currentSite === 'youtube' ? currentYoutubeVideoId() : '';
+  if (!id) return;
+  const tracks = await freshYoutubeCaptionTracks();
+  if (!tracks?.japanese || tracks.showing || !body.isConnected || captionCueTrack || currentYoutubeVideoId() !== id) return;
+  const actions = document.createElement('div');
+  actions.className = 'tsukeru-caption-card-actions';
+  const turnOn = document.createElement('button');
+  turnOn.type = 'button';
+  turnOn.className = 'tsukeru-caption-card-primary';
+  turnOn.textContent = t('caption_turn_on_button', undefined, 'Turn on Japanese captions');
+  // The panel fills in when the lines arrive.
+  turnOn.addEventListener('click', (event) => { if (event.isTrusted) turnOnJapaneseCaptions(id); });
+  actions.append(turnOn);
+  body.append(actions);
+}
+
 /** The video's lines with their times; opens beside the video and follows it. */
 function showCaptionTranscript() {
+  if (!captionGateOpen()) {
+    openTranscriptPastLimit();
+    return;
+  }
+  closeTranscript();
   const cues = (captionCueTrack?.cues || []).slice(0, CAPTION_TRANSCRIPT_MAX);
   const body = openCaptionPanel('lines');
-  body.append(captionText('p', 'tsukeru-caption-card-title', t('caption_lines_title', undefined, 'Lines in this video')));
-  const { controls, buttons, shift } = buildTranscriptControls(cues.length > 0);
-  body.append(controls);
+  const title = captionText('p', 'tsukeru-caption-card-title', t('caption_lines_title', undefined, 'Lines in this video'));
+  bindPanelMoving(captionPanel, title);
+  const { rows, buttons, shift } = buildTranscriptControls(cues.length > 0);
+  body.append(title, ...rows);
   if (!cues.length) {
     body.append(captionText('p', 'tsukeru-caption-card-text', t('caption_lines_none', undefined, 'No subtitle lines are known for this video. You can open your own subtitle file.')));
     // A player that shows its captions as page text may have loaded a file Tsukeru has not looked for yet.
     findPlayerSubtitleFile('').then(() => {
       if (body.isConnected && captionCueTrack?.cues?.length) showCaptionTranscript();
     }).catch(() => {});
+    requestYoutubeLines();
+    offerCaptionsForLines(body);
     return;
   }
   const list = document.createElement('ol');
   list.className = 'tsukeru-transcript-lines';
   list.append(...cues.map(transcriptRow));
   body.append(list);
-  captionTranscript = { body, list, cues, buttons, shift, current: -1, touchedAt: 0 };
-  for (const type of ['wheel', 'touchmove', 'pointerdown']) list.addEventListener(type, () => { if (captionTranscript) captionTranscript.touchedAt = Date.now(); }, { passive: true });
+  captionTranscript = { key: captionCueTrack.key, body, list, cues, buttons, shift, current: -1, touchedAt: 0, following: true };
+  for (const type of ['wheel', 'touchmove', 'pointerdown']) {
+    list.addEventListener(type, (event) => {
+      if (!captionTranscript) return;
+      captionTranscript.touchedAt = Date.now();
+      // A press on a line looks a word up; one on the list itself is its scrollbar.
+      if (type !== 'pointerdown' || event.target === list) setTranscriptFollowing(false);
+    }, { passive: true });
+  }
+  // A player that changes size (theatre mode, fullscreen) changes the list's height.
+  new ResizeObserver(() => placeTranscriptLine()).observe(list);
+  setTranscriptFollowing(true);
   updateTranscriptShift();
   refreshTranscriptLines();
   followTranscript(true);
   processWholeCaptionTrack();
+}
+
+/** The cue list was replaced, grew or was cleared (another video, a stream's next part): bring an open panel up to date. */
+function refreshTranscriptTrack() {
+  if (captionPanel?.dataset.kind !== 'lines') return;
+  const cues = (captionCueTrack?.cues || []).slice(0, CAPTION_TRANSCRIPT_MAX);
+  const shown = captionTranscript;
+  if (!shown && !cues.length) return;
+  // Players use the same key for the next video's track, so the lines themselves decide.
+  const kept = shown && shown.key === captionCueTrack?.key && shown.cues.length <= cues.length
+    && shown.cues.every((cue, index) => cue.start === cues[index].start && cue.text === cues[index].text);
+  if (!kept) {
+    if (captionSecond.wanted && captionSecond.key !== captionCueTrack?.key) stopSecondLanguage();
+    showCaptionTranscript();
+    return;
+  }
+  const added = cues.slice(shown.cues.length);
+  if (!added.length) return;
+  // More lines of the same video: the reader's place in the list stays.
+  shown.list.append(...added.map((cue, index) => transcriptRow(cue, shown.cues.length + index)));
+  shown.cues = cues;
+  refreshTranscriptLines();
+  followTranscript();
+  processWholeCaptionTrack();
+}
+
+/** Follow the video, with the lines still to come blurred, or let the reader look around. */
+function setTranscriptFollowing(on) {
+  if (!captionTranscript) return;
+  captionTranscript.following = on;
+  captionTranscript.list.dataset.following = String(on);
+}
+
+/** Put the current line at the bottom of the list, so the next ones stay out of sight; a line taller than the list starts at its top. */
+function placeTranscriptLine() {
+  const list = captionTranscript?.list;
+  const row = list?.children[captionTranscript.current];
+  if (!row || !captionTranscript.following) return;
+  const line = row.getBoundingClientRect();
+  list.scrollTop += line.top - list.getBoundingClientRect().top - Math.max(0, list.clientHeight - line.height);
 }
 
 /** Mark the line on screen and keep it in view, unless the reader scrolled a moment ago. */
@@ -389,37 +519,246 @@ function followTranscript(force = false) {
   if (!force && index === captionTranscript.current) return undefined;
   captionTranscript.list.children[captionTranscript.current]?.removeAttribute('aria-current');
   captionTranscript.current = index;
+  captionTranscript.list.dataset.started = String(index >= 0);
   const row = captionTranscript.list.children[index];
   if (!row) return undefined;
   row.setAttribute('aria-current', 'true');
+  // Read here instead of in the player: counts as captions on screen, for the daily allowance too.
+  noteCaptionText();
   if (force || Date.now() - captionTranscript.touchedAt > 5000) {
-    const list = captionTranscript.list;
-    list.scrollTop = row.offsetTop - list.offsetTop - list.clientHeight / 2 + row.clientHeight / 2;
+    setTranscriptFollowing(true);
+    placeTranscriptLine();
+    // Lines that were out of view get their real height only once drawn.
+    requestAnimationFrame(() => requestAnimationFrame(placeTranscriptLine));
   }
   return undefined;
 }
 
+// ── Moving and resizing the Lines panel ──────────────────────────────────────
+// Untouched, the panel sits in the player's corner. Once moved or resized it is fixed to the window
+// (outside the player too), with one place for normal viewing and one for fullscreen.
+
+function captionPanelMode() {
+  return document.fullscreenElement ? 'fullscreen' : 'window';
+}
+
+/** A stored place, or null when it is not four usable numbers. */
+function cleanPanelPlace(value) {
+  const { left, top, width, height } = value && typeof value === 'object' ? value : {};
+  return [left, top, width, height].every(Number.isFinite) && width > 0 && height > 0 ? { left, top, width, height } : null;
+}
+
+/** The place within the window: no smaller than usable, no larger than the window, never past its edges. */
+function fitPanelPlace(place, viewport) {
+  const between = (value, min, max) => Math.round(Math.min(Math.max(value, min), Math.max(min, max)));
+  const room = { width: viewport.width - CAPTION_PANEL_MARGIN * 2, height: viewport.height - CAPTION_PANEL_MARGIN * 2 };
+  const width = between(place.width, Math.min(CAPTION_PANEL_MIN_WIDTH, room.width), room.width);
+  const height = between(place.height, Math.min(CAPTION_PANEL_MIN_HEIGHT, room.height), room.height);
+  return {
+    left: between(place.left, CAPTION_PANEL_MARGIN, viewport.width - CAPTION_PANEL_MARGIN - width),
+    top: between(place.top, CAPTION_PANEL_MARGIN, viewport.height - CAPTION_PANEL_MARGIN - height),
+    width,
+    height,
+  };
+}
+
+/** The place after dragging a bottom corner: the opposite top corner stays where it is. */
+function resizePanelPlace(place, side, dx, dy, viewport) {
+  const right = place.left + place.width;
+  const height = Math.max(CAPTION_PANEL_MIN_HEIGHT, Math.min(place.height + dy, viewport.height - CAPTION_PANEL_MARGIN - place.top));
+  if (side === 'left') {
+    const left = Math.min(Math.max(place.left + dx, CAPTION_PANEL_MARGIN), right - CAPTION_PANEL_MIN_WIDTH);
+    return { ...place, left, width: right - left, height };
+  }
+  return { ...place, width: Math.max(CAPTION_PANEL_MIN_WIDTH, Math.min(place.width + dx, viewport.width - CAPTION_PANEL_MARGIN - place.left)), height };
+}
+
+async function loadPanelPlaces() {
+  try {
+    const stored = (await chrome.storage.local.get(CAPTION_PANEL_KEY))[CAPTION_PANEL_KEY] || {};
+    captionPanelPlaces = { window: cleanPanelPlace(stored.window), fullscreen: cleanPanelPlace(stored.fullscreen) };
+    if (captionPanel?.dataset.kind === 'lines') mountCaptionPanel(captionPanel);
+  } catch (_) { /* The usual place. */ }
+}
+
+async function savePanelPlace(mode) {
+  try {
+    const stored = (await chrome.storage.local.get(CAPTION_PANEL_KEY))[CAPTION_PANEL_KEY] || {};
+    await chrome.storage.local.set({ [CAPTION_PANEL_KEY]: { ...stored, [mode]: captionPanelPlaces[mode] } });
+  } catch (_) { /* Extension reloaded under the page: the place lasts until it closes. */ }
+}
+
+/** Put a panel where it belongs: the Lines panel where the reader left it, else in the player. */
+function mountCaptionPanel(root) {
+  const place = root.dataset.kind === 'lines' ? captionPanelPlaces[captionPanelMode()] : null;
+  const list = root.querySelector('.tsukeru-transcript-lines');
+  const scrolled = list?.scrollTop || 0;
+  if (place) {
+    const fit = fitPanelPlace(place, { width: window.innerWidth, height: window.innerHeight });
+    root.dataset.placement = 'moved';
+    for (const side of ['left', 'top', 'width', 'height']) root.style.setProperty(`--tsukeru-panel-${side}`, `${fit[side]}px`);
+    const parent = tsukeruSurfaceParent('html');
+    if (root.parentNode !== parent) parent.append(root);
+  } else {
+    mountCaptionSurface(root);
+  }
+  // Moving an element within the page resets its scrolling.
+  if (list && list.scrollTop !== scrolled) list.scrollTop = scrolled;
+  placeTranscriptLine();
+}
+
+/** Drag a handle of the panel; `change(place, dx, dy)` gives the new place. */
+function bindPanelHandle(root, handle, change) {
+  let drag = null;
+  const capture = (event) => {
+    try {
+      handle.setPointerCapture(event.pointerId);
+    } catch (_) { /* The pointer is already gone; the drag simply ends. */ }
+  };
+  handle.addEventListener('pointerdown', (event) => {
+    if (!event.isTrusted || event.button !== 0) return;
+    const { left, top, width, height } = root.getBoundingClientRect();
+    drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, place: { left, top, width, height }, moving: false };
+    capture(event);
+    event.preventDefault();
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    const starting = !drag.moving;
+    if (starting && Math.hypot(dx, dy) < CAPTION_PANEL_DRAG_THRESHOLD) return;
+    drag.moving = true;
+    captionPanelPlaces[captionPanelMode()] = change(drag.place, dx, dy);
+    mountCaptionPanel(root);
+    // Leaving the player for the page drops the capture.
+    if (starting) capture(event);
+  });
+  const end = (event) => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const moved = drag.moving;
+    drag = null;
+    if (!moved) return;
+    const mode = captionPanelMode();
+    captionPanelPlaces[mode] = fitPanelPlace(captionPanelPlaces[mode], { width: window.innerWidth, height: window.innerHeight });
+    savePanelPlace(mode);
+  };
+  handle.addEventListener('pointerup', end);
+  handle.addEventListener('pointercancel', end);
+}
+
+/** The title moves the panel (double-click: back to its usual place), the bottom corners resize it. */
+function bindPanelMoving(root, title) {
+  title.title = t('caption_panel_move', undefined, 'Drag to move. Double-click to put it back.');
+  bindPanelHandle(root, title, (place, dx, dy) => ({ ...place, left: place.left + dx, top: place.top + dy }));
+  title.addEventListener('dblclick', (event) => {
+    if (!event.isTrusted) return;
+    const mode = captionPanelMode();
+    captionPanelPlaces[mode] = null;
+    mountCaptionPanel(root);
+    savePanelPlace(mode);
+  });
+  for (const side of ['left', 'right']) {
+    const corner = document.createElement('div');
+    corner.className = 'tsukeru-caption-panel-corner';
+    corner.dataset.side = side;
+    corner.title = t('caption_panel_resize', undefined, 'Drag to resize');
+    bindPanelHandle(root, corner, (place, dx, dy) => resizePanelPlace(place, side, dx, dy, { width: window.innerWidth, height: window.innerHeight }));
+    root.append(corner);
+  }
+}
+
+/** Fullscreen started or ended, or the window changed size. */
+function refreshCaptionPanelPlace() {
+  if (captionPanel?.isConnected) mountCaptionPanel(captionPanel);
+}
+
 // ── A second subtitle language ───────────────────────────────────────────────
 
-/** The second language is the reader's display language, or English for Japanese readers. */
+/** A language without its region, and Chinese by its script: en-US is en, zh-TW is zh-Hant. */
+function captionLanguageKey(tag) {
+  const value = String(tag || '').toLowerCase();
+  if (value.split('-')[0] === 'zh') return /hant|tw|hk|mo/.test(value) ? 'zh-Hant' : 'zh-Hans';
+  return value.split('-')[0];
+}
+
+function secondTextTracks() {
+  return Array.from(captionToolsVideo()?.textTracks || [])
+    .filter((track) => ['subtitles', 'captions'].includes(track.kind) && track.language && captionLanguageKey(track.language) !== 'ja');
+}
+
+/** The languages to choose from: YouTube's, or those of the player's own tracks. */
+function secondLanguageChoices() {
+  if (currentSite === 'youtube') return CAPTION_SECOND_LANGUAGES;
+  return [...new Map(secondTextTracks().map((track) => [captionLanguageKey(track.language), track.language])).values()];
+}
+
+/** The language the reader chose, else their display language (English for Japanese readers), else one the player has. */
 function secondLanguage() {
-  const language = TsukeruI18n.language();
-  return language === 'ja' ? 'en' : language;
+  const display = TsukeruI18n.language();
+  const choices = secondLanguageChoices();
+  const has = (tag) => tag && choices.find((choice) => captionLanguageKey(choice) === captionLanguageKey(tag));
+  return has(captionSecondChoice.language) || has(display === 'ja' ? 'en' : display) || choices[0] || 'en';
 }
 
 function secondLanguageMatches(tag) {
-  const wanted = secondLanguage().toLowerCase();
-  const value = String(tag || '').toLowerCase();
-  return value === wanted || value.split('-')[0] === wanted.split('-')[0];
+  return captionLanguageKey(tag) === captionLanguageKey(secondLanguage());
 }
 
 function secondTextTrack() {
-  return Array.from(captionToolsVideo()?.textTracks || [])
-    .find((track) => ['subtitles', 'captions'].includes(track.kind) && secondLanguageMatches(track.language)) || null;
+  return secondTextTracks().find((track) => secondLanguageMatches(track.language)) || null;
 }
 
 function canOfferSecondLanguage() {
-  return currentSite === 'youtube' || Boolean(secondTextTrack());
+  return secondLanguageChoices().length > 0;
+}
+
+/** A language's name in that language. */
+function captionLanguageName(tag) {
+  try {
+    const name = new Intl.DisplayNames([tag], { type: 'language' }).of(tag);
+    return name.charAt(0).toLocaleUpperCase(tag) + name.slice(1);
+  } catch (_) {
+    return tag;
+  }
+}
+
+/** The language menu beside the button; choosing a language also turns the second line on. */
+function secondLanguageSelect(button) {
+  const select = document.createElement('select');
+  select.className = 'tsukeru-caption-study-button tsukeru-caption-study-select';
+  select.setAttribute('aria-label', button.textContent);
+  const current = secondLanguage();
+  for (const language of secondLanguageChoices()) {
+    const option = document.createElement('option');
+    option.value = language;
+    option.textContent = captionLanguageName(language);
+    option.selected = language === current;
+    select.append(option);
+  }
+  select.addEventListener('change', (event) => {
+    if (!event.isTrusted) return;
+    captionSecondChoice.language = select.value;
+    saveSecondChoice();
+    stopSecondLanguage();
+    startSecondLanguage();
+    button.setAttribute('aria-pressed', 'true');
+    returnFocusToPlayer(select);
+  });
+  return select;
+}
+
+async function loadSecondChoice() {
+  try {
+    const stored = (await chrome.storage.local.get(CAPTION_SECOND_KEY))[CAPTION_SECOND_KEY];
+    captionSecondChoice = { language: typeof stored?.language === 'string' ? stored.language.slice(0, 16) : '', clear: stored?.clear === true };
+  } catch (_) { /* The display language, blurred. */ }
+}
+
+function saveSecondChoice() {
+  try {
+    chrome.storage.local.set({ [CAPTION_SECOND_KEY]: captionSecondChoice })?.catch?.(() => {});
+  } catch (_) { /* Extension reloaded under the page. */ }
 }
 
 function secondCues(track) {
@@ -434,9 +773,9 @@ function secondLineAt(cues, time) {
 }
 
 function startSecondLanguage() {
-  captionSecond = { key: captionCueTrack?.key || '', cues: [], root: captionSecond.root, wanted: true };
+  captionSecond = { key: captionCueTrack?.key || '', cues: [], root: captionSecond.root, wanted: true, revealUntil: 0 };
   if (currentSite === 'youtube') {
-    // YouTube's own player loads the track; page-captions passes it on.
+    // page-captions loads the track in the page and passes it on.
     window.postMessage({ source: 'tsukeru-content-captions', kind: 'youtube-second-request', video: currentYoutubeVideoId(), lang: secondLanguage() }, location.origin);
     return;
   }
@@ -454,12 +793,13 @@ function stopSecondLanguage() {
   if (captionSecondTrack) captionSecondTrack.track.mode = captionSecondTrack.mode;
   captionSecondTrack = null;
   captionSecond.root?.remove();
-  captionSecond = { key: '', cues: [], root: null, wanted: false };
+  captionSecond = { key: '', cues: [], root: null, wanted: false, revealUntil: 0 };
 }
 
 /** The second language's track from YouTube's player (untrusted page data). */
-function noteSecondYoutubeTrack(body) {
-  if (!captionSecond.wanted) return;
+function noteSecondYoutubeTrack(body, language) {
+  // An answer for a language the reader has changed since is dropped.
+  if (!captionSecond.wanted || !secondLanguageMatches(language)) return;
   try {
     const events = JSON.parse(body)?.events;
     captionSecond.cues = (Array.isArray(events) ? events : []).slice(0, CAPTION_MAX_CUES)
@@ -473,20 +813,34 @@ function noteSecondYoutubeTrack(body) {
   } catch (_) {
     captionSecond.cues = [];
   }
-  if (!captionSecond.cues.length) showToast(t('caption_second_none', undefined, 'This video has no subtitles in your language.'), { type: 'info' });
+  if (!captionSecond.cues.length) showToast(t('caption_second_none', undefined, 'No subtitles were found in that language.'), { type: 'info' });
 }
 
-/** The strip under the player's top edge: blurred until the reader points at it. */
+/** The strip under the player's top edge: blurred until the reader points at it, or clicks to keep it clear. */
 function showSecondLine(time) {
   if (!captionSecond.wanted) return;
   if (captionSecond.key !== captionCueTrack?.key) return stopSecondLanguage();
   const line = secondLineAt(captionSecond.cues, time);
   if (!captionSecond.root) {
-    captionSecond.root = captionSurface('tsukeru-caption-second');
-    captionSecond.root.tabIndex = 0;
-    captionSecond.root.title = t('caption_second_hint', undefined, 'Point here to read it');
+    const root = captionSurface('tsukeru-caption-second');
+    root.tabIndex = 0;
+    root.title = t('caption_second_hint', undefined, 'Point here to read it. Click to keep it clear.');
+    const toggle = (event) => {
+      if (!event.isTrusted || (event.type === 'keydown' && event.key !== 'Enter')) return;
+      captionSecondChoice.clear = !captionSecondChoice.clear;
+      captionSecond.revealUntil = 0;
+      root.dataset.clear = String(captionSecondChoice.clear);
+      saveSecondChoice();
+    };
+    root.addEventListener('click', toggle);
+    root.addEventListener('keydown', toggle);
+    captionSecond.root = root;
   }
   mountCaptionSurface(captionSecond.root);
+  // Counted from the first line that shows.
+  if (line && !captionSecond.revealUntil && !captionSecond.shown) captionSecond.revealUntil = Date.now() + CAPTION_SECOND_REVEAL_MS;
+  if (line) captionSecond.shown = true;
+  captionSecond.root.dataset.clear = String(captionSecondChoice.clear || Date.now() < captionSecond.revealUntil);
   if (captionSecond.root.textContent !== line) captionSecond.root.textContent = line;
   captionSecond.root.hidden = !line;
   return undefined;
@@ -574,6 +928,13 @@ function bindCaptionStudy() {
   if (captionStudyBound) return;
   captionStudyBound = true;
   document.addEventListener('timeupdate', onCaptionStudyTime, true);
+  window.addEventListener('resize', refreshCaptionPanelPlace, { passive: true });
+  // A moved panel is outside the player, so it does not go away with it: close it on pages without a video.
+  document.addEventListener('yt-navigate-finish', () => {
+    if (captionPanel?.dataset.kind === 'lines' && !currentYoutubeVideoId()) removeCaptionPanel();
+  });
+  loadPanelPlaces();
+  loadSecondChoice();
 }
 
 function stopCaptionStudy() {

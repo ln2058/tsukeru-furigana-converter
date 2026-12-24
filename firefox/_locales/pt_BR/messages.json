@@ -1092,7 +1092,7 @@
     "message": "Também no EZFurigana:"
   },
   "supporter_view_website": {
-    "message": "arquivos maiores, mais downloads de PDF, OCR e e-books, e leituras melhoradas por IA em textos mais longos."
+    "message": "arquivos maiores, mais downloads de PDF, OCR e e-books, e leituras verificadas por IA em textos mais longos."
   },
   "supporter_view_solo": {
     "message": "Apoie um desenvolvedor independente"
@@ -1430,6 +1430,15 @@
   "caption_study_second": {
     "message": "Segundo idioma"
   },
+  "caption_study_more": {
+    "message": "Mais"
+  },
+  "caption_panel_move": {
+    "message": "Arraste para mover. Clique duas vezes para voltar ao lugar."
+  },
+  "caption_panel_resize": {
+    "message": "Arraste para redimensionar"
+  },
   "caption_file_open": {
     "message": "Abrir arquivo de legendas"
   },
@@ -1455,10 +1464,10 @@
     "message": "Nenhuma linha de legenda deste vídeo é conhecida. Você pode abrir seu próprio arquivo de legendas."
   },
   "caption_second_none": {
-    "message": "Este vídeo não tem legendas no seu idioma."
+    "message": "Nenhuma legenda foi encontrada nesse idioma."
   },
   "caption_second_hint": {
-    "message": "Passe o cursor aqui para ler"
+    "message": "Passe o cursor aqui para ler. Clique para manter visível."
   },
   "video_words_no_new": {
     "message": "Nenhuma palavra nova para adicionar."
@@ -1614,7 +1623,7 @@
     "message": "Leituras verificadas por IA"
   },
   "plus_row_ai_text": {
-    "message": "A IA lê a frase para escolher entre leituras, como 人気 (にんき ou ひとけ)."
+    "message": "Nosso próprio modelo de IA lê a frase para escolher a leitura certa, como em 人気 (にんき ou ひとけ)."
   },
   "plus_cell_ai": {
     "message": "Todas as páginas e vídeos"

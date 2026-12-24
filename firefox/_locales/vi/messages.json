@@ -1092,7 +1092,7 @@
     "message": "Cả trên EZFurigana:"
   },
   "supporter_view_website": {
-    "message": "tệp lớn hơn, nhiều lượt tải PDF, OCR và sách điện tử hơn, cùng cách đọc được AI cải thiện cho văn bản dài hơn."
+    "message": "tệp lớn hơn, nhiều lượt tải PDF, OCR và sách điện tử hơn, cùng cách đọc được AI kiểm tra cho văn bản dài hơn."
   },
   "supporter_view_solo": {
     "message": "Ủng hộ một nhà phát triển độc lập"
@@ -1430,6 +1430,15 @@
   "caption_study_second": {
     "message": "Ngôn ngữ thứ hai"
   },
+  "caption_study_more": {
+    "message": "Thêm"
+  },
+  "caption_panel_move": {
+    "message": "Kéo để di chuyển. Nhấp đúp để đưa về chỗ cũ."
+  },
+  "caption_panel_resize": {
+    "message": "Kéo để đổi kích thước"
+  },
   "caption_file_open": {
     "message": "Mở tệp phụ đề"
   },
@@ -1455,10 +1464,10 @@
     "message": "Chưa có dòng phụ đề nào của video này. Bạn có thể mở tệp phụ đề của mình."
   },
   "caption_second_none": {
-    "message": "Video này không có phụ đề bằng ngôn ngữ của bạn."
+    "message": "Không tìm thấy phụ đề bằng ngôn ngữ đó."
   },
   "caption_second_hint": {
-    "message": "Đưa con trỏ vào đây để đọc"
+    "message": "Đưa con trỏ vào đây để đọc. Nhấp để luôn hiện rõ."
   },
   "video_words_no_new": {
     "message": "Không có từ mới để thêm."
@@ -1614,7 +1623,7 @@
     "message": "Cách đọc được AI kiểm tra"
   },
   "plus_row_ai_text": {
-    "message": "AI đọc cả câu để chọn cách đọc, như 人気 (にんき hoặc ひとけ)."
+    "message": "Mô hình AI của riêng chúng tôi đọc cả câu để chọn cách đọc đúng, ví dụ như 人気 (にんき hoặc ひとけ)."
   },
   "plus_cell_ai": {
     "message": "Mọi trang và video"

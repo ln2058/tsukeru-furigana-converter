@@ -1092,7 +1092,7 @@
     "message": "También en EZFurigana:"
   },
   "supporter_view_website": {
-    "message": "archivos más grandes, más descargas de PDF, OCR y libros electrónicos, y lecturas mejoradas por IA en textos más largos."
+    "message": "archivos más grandes, más descargas de PDF, OCR y libros electrónicos, y lecturas revisadas por IA en textos más largos."
   },
   "supporter_view_solo": {
     "message": "Apoya a un desarrollador independiente"
@@ -1430,6 +1430,15 @@
   "caption_study_second": {
     "message": "Segundo idioma"
   },
+  "caption_study_more": {
+    "message": "Más"
+  },
+  "caption_panel_move": {
+    "message": "Arrastra para mover. Haz doble clic para devolverlo a su sitio."
+  },
+  "caption_panel_resize": {
+    "message": "Arrastra para cambiar el tamaño"
+  },
   "caption_file_open": {
     "message": "Abrir archivo de subtítulos"
   },
@@ -1455,10 +1464,10 @@
     "message": "No se conoce ninguna línea de subtítulos de este vídeo. Puedes abrir tu propio archivo de subtítulos."
   },
   "caption_second_none": {
-    "message": "Este vídeo no tiene subtítulos en tu idioma."
+    "message": "No se encontraron subtítulos en ese idioma."
   },
   "caption_second_hint": {
-    "message": "Pasa el cursor por aquí para leerlo"
+    "message": "Pasa el cursor por aquí para leerlo. Haz clic para que se vea siempre."
   },
   "video_words_no_new": {
     "message": "No hay palabras nuevas que añadir."
@@ -1614,7 +1623,7 @@
     "message": "Lecturas revisadas por IA"
   },
   "plus_row_ai_text": {
-    "message": "La IA lee la frase para elegir entre lecturas, como 人気 (にんき o ひとけ)."
+    "message": "Nuestro propio modelo de IA lee la frase para elegir la lectura correcta, como en 人気 (にんき o ひとけ)."
   },
   "plus_cell_ai": {
     "message": "Todas las páginas y vídeos"

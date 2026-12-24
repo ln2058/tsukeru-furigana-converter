@@ -1109,7 +1109,7 @@
     "message": "EZFuriganaでも："
   },
   "supporter_view_website": {
-    "message": "より大きなファイル、PDF・OCR・電子書籍のダウンロード回数の追加、長い文章でのAIによる読みの改善。"
+    "message": "より大きなファイル、PDF・OCR・電子書籍のダウンロード回数の追加、長い文章での読みのAIチェック。"
   },
   "supporter_view_solo": {
     "message": "個人開発者を応援できます"
@@ -1447,6 +1447,15 @@
   "caption_study_second": {
     "message": "もう一つの言語"
   },
+  "caption_study_more": {
+    "message": "その他"
+  },
+  "caption_panel_move": {
+    "message": "ドラッグで移動、ダブルクリックで元の位置に戻ります。"
+  },
+  "caption_panel_resize": {
+    "message": "ドラッグでサイズを変更"
+  },
   "caption_file_open": {
     "message": "字幕ファイルを開く"
   },
@@ -1472,10 +1481,10 @@
     "message": "この動画の字幕が見つかりません。お手持ちの字幕ファイルを開くこともできます。"
   },
   "caption_second_none": {
-    "message": "この動画には、あなたの言語の字幕がありません。"
+    "message": "その言語の字幕は見つかりませんでした。"
   },
   "caption_second_hint": {
-    "message": "ポインターを合わせると読めます"
+    "message": "ポインターを合わせると読めます。クリックすると、ぼかさずに表示します。"
   },
   "video_words_no_new": {
     "message": "追加する新しい単語はありません。"
@@ -1631,7 +1640,7 @@
     "message": "読みのAIチェック"
   },
   "plus_row_ai_text": {
-    "message": "「人気」（にんき／ひとけ）のような読み分けを、AIが文を読んで判断します。"
+    "message": "「人気」（にんき／ひとけ）のような読み分けを、独自のAIモデルが文脈から判断します。"
   },
   "plus_cell_ai": {
     "message": "すべてのページと動画"

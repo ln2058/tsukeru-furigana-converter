@@ -652,6 +652,8 @@ function showReaderSubtitles(video) {
 
 function onCaptionPiecesStored() {
   if (typeof refreshTranscriptLines === 'function') refreshTranscriptLines();
+  // YouTube's own caption box: the line on screen may have been waiting for this.
+  captionResumeProcessing();
   for (const video of captionLayers.keys()) renderVideoLayer(video);
 }
 

@@ -6,9 +6,9 @@
 
 - **Tsukeru Plus**: a plan for people who mostly use the extension, with no daily limit on pages and video captions, AI-checked readings, a video's new words in one press, and more Anki cards, explanations and translated meanings. Supporter includes all of it. You can try Plus free for 7 days, without a card. The star in the popup compares it with a free account.
 - **AI-checked readings** (Plus and Supporter, not in the trial): EZFurigana's own AI model reads the sentence to choose between readings, such as にんき or ひとけ for 人気. This page shows which readings it changed and can mark them in the text. Turn it off in Settings.
-- **Lines in this video**: a panel in the player with every subtitle line. Click a time to play from there, pause after each line, or repeat one. Once you have marked 50 words Known, lines with just one new word are marked.
+- **Lines in this video**: a panel in the player with every subtitle line. Click a time to play from there, pause after each line, or repeat one. Drag its title to move it, also outside the video, and a bottom corner to resize it. Once you have marked 50 words Known, lines with just one new word are marked.
 - **Your own subtitle files**: open an SRT, VTT, ASS or TTML file from the Lines panel and shift its timing. The file stays in your browser; only its Japanese lines are sent for furigana.
-- **Second subtitle language** on YouTube and in players with subtitles in your language, blurred until you point at it.
+- **Second subtitle language** on YouTube and in players with other subtitles: choose the language in the Lines panel under More. The line is blurred until you point at it; click it to keep it clear.
 - **Add to Anki** in the dictionary popup, and **Send to Anki** at the top of My Words with the number of new cards. Send them straight to Anki on your computer through the AnkiConnect add-on, or save a file. A word from a video takes a picture of the scene with it, where the site allows that. Words you already sent, here or on EZFurigana, are not sent again.
 - **Add all new words** of a video to My Words or Anki (Plus and Supporter). Free accounts see the first five.
 - **Subtitle files on more sites**: TVer, ABEMA, Prime Video, Disney+, U-NEXT and Hulu Japan, and players that list their subtitles in a stream playlist, so upcoming lines get furigana before they show.

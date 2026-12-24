@@ -283,6 +283,7 @@ function setCaptionCueTrack(key, source, cues) {
   bindCaptionCueListeners();
   captionPrefetchCheck(true);
   if (typeof refreshVideoWords === 'function') refreshVideoWords();
+  if (typeof refreshTranscriptTrack === 'function') refreshTranscriptTrack();
 }
 
 function clearCaptionCueTrack() {
@@ -291,6 +292,7 @@ function clearCaptionCueTrack() {
   captionClockOffset = 0;
   captionPiecesInFlight.clear();
   captionPrefetchPausedUntil = 0;
+  if (typeof refreshTranscriptTrack === 'function') refreshTranscriptTrack();
 }
 
 /** Stored processed HTML for a line, for the current settings. */
@@ -457,7 +459,7 @@ function onPageCaptionsMessage(event) {
     if (video && video !== currentYoutubeVideoId()) return;
     setCaptionCueTrack(`youtube:${video}:${lang}:${data.track.auto === true ? 'auto' : 'manual'}`, 'youtube', parseYoutubeJson3(data.body));
   } else if (data.kind === 'youtube-second' && currentSite === 'youtube') {
-    if (video === currentYoutubeVideoId()) noteSecondYoutubeTrack(data.body);
+    if (video === currentYoutubeVideoId()) noteSecondYoutubeTrack(data.body, lang);
   } else if (data.kind === 'site-subtitles') {
     noteSiteSubtitles(data.track, data.body);
   } else if (data.kind === 'netflix-ttml' && /(^|\.)netflix\.com$/.test(location.hostname)) {
@@ -482,6 +484,12 @@ function noteYoutubeCaptionTracks(video, body, showing = '') {
 function youtubeCaptionTracks() {
   if (currentSite !== 'youtube' || !captionYoutubeTracks) return null;
   return captionYoutubeTracks.video === currentYoutubeVideoId() ? captionYoutubeTracks : null;
+}
+
+/** Ask page-captions for the video's Japanese lines while none are known: the player may have loaded them before this script listened. */
+function requestYoutubeLines() {
+  const video = currentSite === 'youtube' && !captionCueTrack ? currentYoutubeVideoId() : '';
+  if (video) window.postMessage({ source: 'tsukeru-content-captions', kind: 'youtube-lines-request', video }, location.origin);
 }
 
 /** Ask page-captions for the YouTube video's track list (it may have played before this script listened). */
@@ -521,4 +529,5 @@ function listenForPageCaptions() {
   if (window.__tsukeruPageCaptionsListening) return;
   window.__tsukeruPageCaptionsListening = true;
   window.addEventListener('message', onPageCaptionsMessage);
+  requestYoutubeLines();
 }

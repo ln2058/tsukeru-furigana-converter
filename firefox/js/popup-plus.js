@@ -95,7 +95,7 @@ export function plusRows(perks) {
     perks.aiWords && {
       id: 'ai',
       title: t('plus_row_ai', undefined, 'AI-checked readings'),
-      text: t('plus_row_ai_text', undefined, 'AI reads the sentence to choose between readings, like 人気 (にんき or ひとけ).'),
+      text: t('plus_row_ai_text', undefined, 'Our own AI model reads the sentence to choose between readings, like 人気 (にんき or ひとけ).'),
       free: none,
       plus: t('plus_cell_ai', undefined, 'Every page and video'),
     },

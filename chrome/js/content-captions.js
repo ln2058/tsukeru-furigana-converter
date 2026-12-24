@@ -20,6 +20,7 @@ Outputs:
 - `captionHintSoon()`: `track_off` when a started video has a Japanese track that is turned off, for the popup's tip.
 
 Side Effects:
+- Moves the keyboard focus to the player after a mouse click on a caption card, panel or tool.
 - Adds capture listeners for media play/pause/ended on the document, one five-second timer only while a video plays with Japanese captions, and one one-second watch timer while a video plays with furigana on, until its captions' outcome is known (it also drives content-caption-layer's bounded search for an unknown player's caption box).
 - Writes `captionNotices` (the local day the limit card was closed and the note shown, whether the turn-on card was closed for good, and how often it was left alone today) to local storage.
 
@@ -129,8 +130,9 @@ function setCaptionAllowance(allowance) {
   if (open && !wasOpen) {
     removeCaptionCard();
     captionResumeProcessing();
-  } else if (!open && captionRecentlyShown()) {
-    showCaptionLimitCard();
+  } else if (!open) {
+    const studying = stopCaptionStudyAtLimit();
+    if (studying || captionRecentlyShown()) showCaptionLimitCard();
   }
   if (open) maybeShowCaptionTimeNote(allowance);
 }
@@ -418,6 +420,13 @@ function mountCaptionSurface(surface) {
   if (parent && surface.parentNode !== parent) parent.appendChild(surface);
 }
 
+/** Give the keyboard back to the player, so its shortcuts (space, K, arrows) work after a click on Tsukeru's controls. */
+function returnFocusToPlayer(surface) {
+  if (surface.contains(document.activeElement)) document.activeElement.blur();
+  const player = captionPlayingVideo()?.closest(CAPTION_PLAYER_SELECTORS.join(', ')) || document.querySelector(CAPTION_PLAYER_SELECTORS.join(', '));
+  if (player?.hasAttribute('tabindex')) player.focus({ preventScroll: true });
+}
+
 function captionSurface(className) {
   const root = document.createElement('div');
   root.className = className;
@@ -427,6 +436,10 @@ function captionSurface(className) {
   for (const type of ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'dblclick', 'keydown', 'keyup', 'wheel']) {
     root.addEventListener(type, (event) => event.stopPropagation());
   }
+  // Mouse only: a reader who moves through the controls with the keyboard keeps their place. A menu needs the keyboard until it is used.
+  root.addEventListener('mouseup', (event) => {
+    if (event.isTrusted && !event.target.closest?.('select, input, textarea, a')) returnFocusToPlayer(root);
+  });
   applyTsukeruUiTheme(root);
   return root;
 }
@@ -525,11 +538,12 @@ function saveCaptionNotices(update) {
   } catch (_) { /* Extension reloaded under the page. */ }
 }
 
-async function showCaptionLimitCard() {
+/** The limit card, unless it was closed today; `asked` when the reader pressed something the limit stops. */
+async function showCaptionLimitCard({ asked = false } = {}) {
   const allowance = captionAllowanceKnown;
   if (captionAllowanceOpen(allowance) || !isFuriganaActive) return;
   const notices = await loadCaptionNotices();
-  if (notices.dismissed === `${allowance.state}|${captionToday()}`) return;
+  if (!asked && notices.dismissed === `${allowance.state}|${captionToday()}`) return;
   if (captionCard?.isConnected && captionCard.dataset.state === allowance.state) {
     mountCaptionSurface(captionCard);
     return;
@@ -674,7 +688,7 @@ function onCaptionFullscreenChange() {
   if (captionNote) mountCaptionSurface(captionNote);
   if (captionOffer) mountCaptionSurface(captionOffer);
   if (captionTools?.root?.isConnected) mountCaptionSurface(captionTools.root);
-  if (captionPanel?.isConnected) mountCaptionSurface(captionPanel);
+  refreshCaptionPanelPlace();
 }
 
 /** The sign-in tab opened from the card connected Tsukeru and closed. */
@@ -700,6 +714,8 @@ function startVideoCaptions(settings) {
   bindCaptionStudy();
   bindCaptionLayerListeners();
   startVideoCaptionsObserver(settings);
+  // Turning furigana off forgot the lines.
+  requestYoutubeLines();
   startCaptionLayers();
   attachNetflixLayer();
   if (captionPlayingVideo()) startCaptionWatch();

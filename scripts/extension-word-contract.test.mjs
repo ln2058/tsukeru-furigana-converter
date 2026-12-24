@@ -385,6 +385,21 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.equal(sandbox.extractAllPageWords().length, 0);
   });
 
+  test(`${browserName} words in the Lines panel open the dictionary, but are not the page's words`, () => {
+    const { sandbox, root, document } = loadBrowser(browserName);
+    const word = new FakeElement('span', { class: 'srt-word', 'data-surface': '猫', 'data-dict-form': '猫', 'data-reading': 'ねこ', 'data-jlpt': '5' }, [new FakeText('猫')]);
+    const text = new FakeElement('span', { class: 'tsukeru-transcript-line-text' }, [word, new FakeText('がいる。')]);
+    const time = new FakeElement('span', { class: 'tsukeru-transcript-line-time', 'data-surface': '0:05', 'data-jlpt': '5' }, [new FakeText('0:05')]);
+    root.appendChild(new FakeElement('div', { 'data-tsukeru-extension-ui': 'true' }, [new FakeElement('li', {}, [time, text])]));
+
+    assert.equal(sandbox.resolveAnalysisWordElement(word), word);
+    assert.equal(sandbox.extractWordInfo(word).word, '猫');
+    assert.equal(sandbox.resolveAnalysisWordElement(time), null, 'the rest of the panel stays inert');
+    assert.equal(sandbox.getAnalysisWordElements(document).length, 0);
+    assert.equal(sandbox.extractAllPageWords().length, 0);
+    assert.equal(sandbox.blockTextAround(word).text, '猫がいる。', 'the time is not part of the sentence');
+  });
+
   test(`${browserName} builds long-page metadata with nearest-block ownership`, () => {
     const { sandbox, root } = loadBrowser(browserName);
     const nested = new FakeElement('li', {}, [

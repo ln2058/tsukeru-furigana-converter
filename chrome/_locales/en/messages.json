@@ -1109,7 +1109,7 @@
     "message": "On EZFurigana too:"
   },
   "supporter_view_website": {
-    "message": "bigger files, more PDF, OCR and ebook downloads, and AI-improved readings for longer texts."
+    "message": "bigger files, more PDF, OCR and ebook downloads, and AI-checked readings for longer texts."
   },
   "supporter_view_solo": {
     "message": "Support a solo developer"
@@ -1447,6 +1447,15 @@
   "caption_study_second": {
     "message": "Second language"
   },
+  "caption_study_more": {
+    "message": "More"
+  },
+  "caption_panel_move": {
+    "message": "Drag to move. Double-click to put it back."
+  },
+  "caption_panel_resize": {
+    "message": "Drag to resize"
+  },
   "caption_file_open": {
     "message": "Open subtitle file"
   },
@@ -1472,10 +1481,10 @@
     "message": "No subtitle lines are known for this video. You can open your own subtitle file."
   },
   "caption_second_none": {
-    "message": "This video has no subtitles in your language."
+    "message": "No subtitles were found in that language."
   },
   "caption_second_hint": {
-    "message": "Point here to read it"
+    "message": "Point here to read it. Click to keep it clear."
   },
   "video_words_no_new": {
     "message": "No new words to add."
@@ -1631,7 +1640,7 @@
     "message": "AI-checked readings"
   },
   "plus_row_ai_text": {
-    "message": "AI reads the sentence to choose between readings, like 人気 (にんき or ひとけ)."
+    "message": "Our own AI model reads the sentence to choose between readings, like 人気 (にんき or ひとけ)."
   },
   "plus_cell_ai": {
     "message": "Every page and video"

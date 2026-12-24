@@ -1092,7 +1092,7 @@
     "message": "Sur EZFurigana aussi :"
   },
   "supporter_view_website": {
-    "message": "fichiers plus gros, plus de téléchargements PDF, OCR et livres numériques, et lectures améliorées par IA pour les textes plus longs."
+    "message": "fichiers plus gros, plus de téléchargements PDF, OCR et livres numériques, et lectures vérifiées par IA pour les textes plus longs."
   },
   "supporter_view_solo": {
     "message": "Soutenez un développeur indépendant"
@@ -1430,6 +1430,15 @@
   "caption_study_second": {
     "message": "Deuxième langue"
   },
+  "caption_study_more": {
+    "message": "Autres"
+  },
+  "caption_panel_move": {
+    "message": "Faites glisser pour déplacer. Double-cliquez pour remettre en place."
+  },
+  "caption_panel_resize": {
+    "message": "Faites glisser pour redimensionner"
+  },
   "caption_file_open": {
     "message": "Ouvrir un fichier de sous-titres"
   },
@@ -1455,10 +1464,10 @@
     "message": "Aucune ligne de sous-titres n'est connue pour cette vidéo. Vous pouvez ouvrir votre propre fichier."
   },
   "caption_second_none": {
-    "message": "Cette vidéo n'a pas de sous-titres dans votre langue."
+    "message": "Aucun sous-titre n'a été trouvé dans cette langue."
   },
   "caption_second_hint": {
-    "message": "Passez le curseur ici pour le lire"
+    "message": "Passez le curseur ici pour le lire. Cliquez pour le garder lisible."
   },
   "video_words_no_new": {
     "message": "Aucun nouveau mot à ajouter."
@@ -1614,7 +1623,7 @@
     "message": "Lectures vérifiées par IA"
   },
   "plus_row_ai_text": {
-    "message": "L'IA lit la phrase pour choisir entre plusieurs lectures, comme 人気 (にんき ou ひとけ)."
+    "message": "Notre propre modèle d'IA lit la phrase pour choisir la bonne lecture, par exemple pour 人気 (にんき ou ひとけ)."
   },
   "plus_cell_ai": {
     "message": "Toutes les pages et vidéos"

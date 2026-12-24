@@ -121,6 +121,13 @@ function isExtensionOwnedElement(element) {
   return false;
 }
 
+// The Lines panel's subtitle text (content-caption-study): Tsukeru's own panel, but its words open the dictionary.
+const TRANSCRIPT_TEXT_SELECTOR = '.tsukeru-transcript-line-text';
+
+function isTranscriptText(element) {
+  return Boolean(element?.closest?.(TRANSCRIPT_TEXT_SELECTOR));
+}
+
 function hasAnalysisMetadata(element) {
   return ANALYSIS_METADATA_ATTRIBUTES.some((name) => (
     hasDataAttribute(element, name) || Boolean(getDataAttribute(element, name).trim())
@@ -128,7 +135,7 @@ function hasAnalysisMetadata(element) {
 }
 
 function isAnalysisWordElement(element) {
-  if (!element || element.nodeType !== 1 || isExtensionOwnedElement(element)) return false;
+  if (!element || element.nodeType !== 1 || (isExtensionOwnedElement(element) && !isTranscriptText(element))) return false;
   const tagName = getElementTagNameLower(element);
   const className = String(element.className || '').split(/\s+/);
   const isKnownWrapper = className.includes('analysis-word') || className.includes('srt-word');
@@ -150,7 +157,8 @@ function resolveAnalysisWordElement(target) {
   let preferredWrapper = null;
   let outerLegacyWrapper = null;
   while (current) {
-    if (isExtensionOwnedElement(current)) return null;
+    if (current.matches?.(TRANSCRIPT_TEXT_SELECTOR)) break;
+    if (isExtensionOwnedElement(current) && !isTranscriptText(current)) return null;
     if (isAnalysisWordElement(current)) {
       fallback ||= current;
       if (String(current.className || '').split(/\s+/).some((name) => (
@@ -188,6 +196,8 @@ function getAnalysisWordElements(root = document) {
   return candidates.filter((candidate) => {
     if (seen.has(candidate) || !isAnalysisWordElement(candidate)) return false;
     seen.add(candidate);
+    // The Lines panel holds the whole video: its words are not the page's.
+    if (isTranscriptText(candidate) && !isTranscriptText(rootElement)) return false;
     return resolveAnalysisWordElement(candidate) === candidate;
   });
 }
@@ -1200,7 +1210,8 @@ function collectCaptionTextNodes(rootNode) {
         if (!parent) return NodeFilter.FILTER_REJECT;
         if (!isNodeVisible(node)) return NodeFilter.FILTER_REJECT;
         if (parent.closest('ruby')) return NodeFilter.FILTER_REJECT;
-        if (parent.closest('[data-tsukeru-caption-processed]')) return NodeFilter.FILTER_REJECT;
+        // Only text that is Tsukeru's own: after a jump YouTube writes the new line into the element that held the old one.
+        if (parent.closest('[data-tsukeru-wrapper]')) return NodeFilter.FILTER_REJECT;
 
         const text = node.textContent || '';
         if (!text.trim()) return NodeFilter.FILTER_SKIP;
@@ -2873,11 +2884,21 @@ async function processVideoCaptions(settings, generation) {
   if (!container || !videoCaptionObserver || lifecycleGeneration !== generation) return;
   if (videoCaptionProcessingOperation) {
     videoCaptionPending = true;
-    return;
+    // An earlier line still waits for its answer: this one shows at once when its furigana is ready.
+    const shown = collectCaptionTextNodes(container);
+    if (shown.length) {
+      noteCaptionText();
+      if (!captionGateOpen() || !applyPrefetchedCaptionNodes(shown).length) return;
+    }
+    // A line that has left the screen does not hold up the next one, except while the server asks us to wait.
+    if (videoCaptionProcessingOperation.nodes.some((node) => node.isConnected) || Date.now() < captionRetryAt) return;
+    videoCaptionProcessingOperation.controller.abort();
+    videoCaptionProcessingOperation = null;
   }
   videoCaptionPending = false;
   const operation = {
     token: Symbol('captions'),
+    nodes: [],
     generation,
     container,
     controller: new AbortController(),
@@ -2892,6 +2913,7 @@ async function processVideoCaptions(settings, generation) {
     // Lines processed ahead of time (content-caption-cues) show at once; the rest are sent now.
     const remaining = applyPrefetchedCaptionNodes(nodes);
     if (!remaining.length) return;
+    operation.nodes = remaining;
     const batches = buildBatches(remaining);
     for (let i = 0; i < batches.length; i++) {
       if (!isVideoCaptionOperationCurrent(operation)) return;

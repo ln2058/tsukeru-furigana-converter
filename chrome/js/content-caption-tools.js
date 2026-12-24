@@ -28,7 +28,7 @@ Security Notes:
 - The Supporter word list is gated on this device only (like the other caption limits); nothing extra is sent.
 */
 
-const CAPTION_LOOKUP_SELECTOR = `${VIDEO_CAPTION_TEXT_SELECTOR}, .ytp-caption-window-container, .caption-window`;
+const CAPTION_LOOKUP_SELECTOR = `${VIDEO_CAPTION_TEXT_SELECTOR}, .ytp-caption-window-container, .caption-window, ${TRANSCRIPT_TEXT_SELECTOR}`;
 const CAPTION_TOOLS_IDLE_MS = 2500;
 const CAPTION_WORDS_MAX_BATCHES = 10;
 const CAPTION_WORDS_BATCH_GAP_MS = 1500;
@@ -245,7 +245,8 @@ function updateCaptionTools({ pointer = false } = {}) {
   captionTools.words.hidden = !captionCueTrack?.cues?.length;
   mountCaptionSurface(captionTools.root);
   const player = followCaptionToolsPlayer();
-  const busy = captionTools.root.matches(':hover, :focus-within') || Boolean(captionPanel?.isConnected);
+  // The Lines panel stays open while watching: the bar must not stay with it, over the captions.
+  const busy = captionTools.root.matches(':hover, :focus-within') || Boolean(captionPanel?.isConnected && captionPanel.dataset.kind !== 'lines');
   clearTimeout(captionToolsTimer);
   if (pointer) captionPointerAt = Date.now();
   const pointerRecent = Date.now() - captionPointerAt < CAPTION_TOOLS_IDLE_MS;
@@ -329,7 +330,7 @@ function openCaptionPanel(kind, { pause = false } = {}) {
   body.className = 'tsukeru-caption-panel-body';
   root.append(close, body);
   captionPanel = root;
-  mountCaptionSurface(root);
+  mountCaptionPanel(root);
   if (pause) {
     const video = captionToolsVideo();
     if (video && !video.paused) {

@@ -194,8 +194,7 @@ function handleDictionaryClick(event) {
   }
 
   // A click that ends a text selection is for the page dock, not the popup.
-  const selection = document.getSelection?.();
-  if (selection && !selection.isCollapsed && selection.toString().trim()) return;
+  if (clickEndsSelection(origin)) return;
 
   const targetEl = resolveAnalysisWordElement(origin);
   if (!targetEl) {
@@ -227,6 +226,18 @@ function handleDictionaryClick(event) {
     return;
   }
   showDefinitionTooltip(targetEl, wordInfo, { x: event.clientX, y: event.clientY }, { trusted: event.isTrusted });
+}
+
+/**
+ * Whether a click belongs to selected text. Text left selected somewhere else does not count: a
+ * video player keeps presses from clearing it, and caption words must still open the popup.
+ */
+function clickEndsSelection(origin) {
+  const selection = document.getSelection?.();
+  if (!selection || selection.isCollapsed || !selection.toString().trim()) return false;
+  // A selection cannot be compared with a word inside a shadow root.
+  if (typeof selection.containsNode !== 'function' || origin.getRootNode?.() !== document) return true;
+  return selection.containsNode(origin, true);
 }
 
 /** The element a click started on, also inside an open shadow root (where event.target is the root's host). */
@@ -523,9 +534,17 @@ function placeMovedTooltip(tooltip, left, top) {
 // Per script context, so a reloaded extension binds its own listeners.
 const dragBoundTooltips = new WeakSet();
 
+/** After a mouse click in a popup opened from a video's captions, the player's shortcuts work again. Menus and fields keep the keyboard. */
+function returnTooltipFocus(tooltip, event) {
+  if (!event.isTrusted || typeof returnFocusToPlayer !== 'function') return;
+  if (!tooltip._activeRuby?.closest?.(CAPTION_LOOKUP_SELECTOR) || event.target.closest?.('select, input, textarea, a')) return;
+  returnFocusToPlayer(tooltip);
+}
+
 function bindTooltipDrag(tooltip) {
   if (!tooltip || dragBoundTooltips.has(tooltip)) return;
   dragBoundTooltips.add(tooltip);
+  tooltip.addEventListener('mouseup', (event) => returnTooltipFocus(tooltip, event));
   let drag = null;
   tooltip.addEventListener('pointerdown', (event) => {
     if (!event.isTrusted || !isTooltipDragHandle(tooltip, event)) return;
@@ -2001,7 +2020,7 @@ function ensureContentReportModal() {
 
 function extractSentenceContext(element) {
   // A caption word's sentence is its caption line.
-  const captionLine = element.closest('.tsukeru-caption-cue, .caption-window, .jw-text-track-cue, .vjs-text-track-cue, .plyr__caption, .art-subtitle, .dplayer-subtitle');
+  const captionLine = element.closest('.tsukeru-caption-cue, .tsukeru-transcript-line-text, .caption-window, .jw-text-track-cue, .vjs-text-track-cue, .plyr__caption, .art-subtitle, .dplayer-subtitle');
   let container = captionLine || element.closest('p, article, section, blockquote');
   if (!captionLine && (!container || container.textContent.trim().length < 20)) {
     // The complete analysis wrapper may itself be a span. Start from its
@@ -2133,7 +2152,8 @@ const SENTENCE_SCAN_LIMIT = 20000;
 function blockTextAround(element) {
   if (!element?.parentElement) return null;
   let container = element.parentElement;
-  while (container && !SENTENCE_BLOCK_TAGS.has(container.tagName)) container = container.parentElement;
+  // A line in the Lines panel ends at its text: the time beside it is not part of the sentence.
+  while (container && !SENTENCE_BLOCK_TAGS.has(container.tagName) && !container.matches?.(TRANSCRIPT_TEXT_SELECTOR)) container = container.parentElement;
   container = container || element.parentElement;
   let text = '';
   let start = -1;
@@ -2274,7 +2294,8 @@ async function setCheckedWordReviewFirst(record, on, element) {
  */
 async function addWordToAnki(record, element) {
   const context = element ? wordSentenceWithReadings(element, record.word) : { sentence: '', readings: [] };
-  const caption = Boolean(element?.closest?.(CAPTION_LOOKUP_SELECTOR));
+  // The picture shows the line on screen, so another line from the Lines panel goes without one.
+  const caption = Boolean(element?.closest?.(CAPTION_LOOKUP_SELECTOR)) && !element.closest('.tsukeru-transcript-line:not([aria-current="true"])');
   const response = await askBackground({
     action: 'ankiAdd',
     word: record.word,

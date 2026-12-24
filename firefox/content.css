@@ -1570,8 +1570,9 @@ html.watch-video-root .tsukeru-page-dock,
    and the Explain and words panels, which reuse the caption card. */
 .tsukeru-caption-tools {
   position: absolute !important;
+  /* Below a player's title and the second-language strip, and away from the captions at the bottom. */
+  top: 60px !important;
   left: 12px !important;
-  bottom: 64px !important;
   z-index: 2147483645 !important;
   display: flex !important;
   align-items: stretch !important;
@@ -1682,24 +1683,55 @@ html.watch-video-root .tsukeru-page-dock,
 .tsukeru-plan-card button:focus-visible { outline: 2px solid var(--tsukeru-blue) !important; outline-offset: 1px !important; }
 
 /* The Lines panel and study controls (content-caption-study.js). */
-.tsukeru-caption-card[data-kind="lines"] { width: min(380px, calc(100% - 32px)) !important; }
+/* Only the list scrolls: in a small player it shrinks, so the current line is never below the card's edge. */
+.tsukeru-caption-card[data-kind="lines"] { display: flex !important; flex-direction: column !important; width: min(400px, calc(100% - 32px)) !important; }
+.tsukeru-caption-card[data-kind="lines"] .tsukeru-caption-panel-body { display: flex !important; flex: 0 1 auto !important; flex-direction: column !important; min-height: 0 !important; }
+.tsukeru-caption-card[data-kind="lines"] .tsukeru-caption-panel-body > * { flex: none !important; }
+.tsukeru-caption-card[data-kind="lines"] .tsukeru-transcript-lines { flex: 0 1 auto !important; min-height: 48px !important; }
+.tsukeru-caption-card[data-kind="lines"] { box-sizing: border-box !important; padding: 12px 12px 14px 14px !important; }
+.tsukeru-caption-card[data-kind="lines"] .tsukeru-caption-card-title { margin-right: 24px !important; cursor: move !important; touch-action: none !important; user-select: none !important; -webkit-user-select: none !important; }
+/* Moved or resized by the reader: fixed to the window, and the list fills the panel. */
+.tsukeru-caption-card[data-kind="lines"][data-placement="moved"] { position: fixed !important; inset: var(--tsukeru-panel-top) auto auto var(--tsukeru-panel-left) !important; width: var(--tsukeru-panel-width) !important; height: var(--tsukeru-panel-height) !important; max-height: none !important; overflow: hidden !important; }
+/* A small panel grows while More is open, so a whole line still fits. */
+.tsukeru-caption-card[data-kind="lines"][data-placement="moved"]:has(.tsukeru-caption-study-extra:not([hidden])) { height: max(var(--tsukeru-panel-height), 270px) !important; }
+.tsukeru-caption-card[data-kind="lines"][data-placement="moved"] .tsukeru-caption-panel-body { flex: 1 1 auto !important; }
+.tsukeru-caption-card[data-kind="lines"][data-placement="moved"] .tsukeru-transcript-lines { flex: 1 1 auto !important; max-height: none !important; }
+.tsukeru-caption-panel-corner { position: absolute !important; bottom: 0 !important; width: 16px !important; height: 16px !important; margin: 0 !important; touch-action: none !important; }
+.tsukeru-caption-panel-corner[data-side="left"] { left: 0 !important; cursor: nesw-resize !important; }
+.tsukeru-caption-panel-corner[data-side="right"] { right: 0 !important; cursor: nwse-resize !important; }
+.tsukeru-caption-panel-corner::after { content: "" !important; position: absolute !important; bottom: 3px !important; width: 7px !important; height: 7px !important; border-bottom: 2px solid var(--tsukeru-border-strong) !important; }
+.tsukeru-caption-panel-corner[data-side="left"]::after { left: 3px !important; border-left: 2px solid var(--tsukeru-border-strong) !important; }
+.tsukeru-caption-panel-corner[data-side="right"]::after { right: 3px !important; border-right: 2px solid var(--tsukeru-border-strong) !important; }
 .tsukeru-caption-study-controls { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px !important; margin: 6px 0 8px !important; }
 .tsukeru-caption-study-button { box-sizing: border-box !important; min-height: 26px !important; padding: 3px 8px !important; border: 1px solid var(--tsukeru-paper-edge) !important; border-radius: 3px !important; background: transparent !important; color: var(--tsukeru-text) !important; cursor: pointer !important; font: inherit !important; font-size: 11.5px !important; }
 .tsukeru-caption-study-button:hover { background: var(--tsukeru-surface-hover) !important; }
 .tsukeru-caption-study-button[aria-pressed="true"] { border-color: var(--tsukeru-blue) !important; background: var(--tsukeru-blue-soft) !important; color: var(--tsukeru-ink) !important; }
+/* The everyday controls stay in one row: long labels are cut, with the full text on hover. */
+.tsukeru-caption-study-controls:has(> .tsukeru-caption-study-more) { flex-wrap: nowrap !important; }
+.tsukeru-caption-study-controls:has(> .tsukeru-caption-study-more) > .tsukeru-caption-study-button { flex: 0 1 auto !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+.tsukeru-caption-study-controls > .tsukeru-caption-study-more { flex: none !important; margin-left: auto !important; }
+.tsukeru-caption-study-select { max-width: 150px !important; background: var(--tsukeru-paper) !important; }
+.tsukeru-caption-study-more[aria-expanded="true"] { background: var(--tsukeru-surface-hover) !important; }
+.tsukeru-caption-study-extra { margin-top: 0 !important; }
+.tsukeru-caption-study-extra[hidden] { display: none !important; }
 .tsukeru-caption-study-shift { display: inline-flex !important; align-items: center !important; gap: 4px !important; color: var(--tsukeru-secondary) !important; font-size: 11.5px !important; }
 .tsukeru-caption-study-shift-value { min-width: 42px !important; text-align: center !important; font-variant-numeric: tabular-nums !important; }
 .tsukeru-transcript-lines { position: relative !important; max-height: min(320px, 45vh) !important; margin: 0 !important; padding: 0 !important; overflow-y: auto !important; list-style: none !important; overscroll-behavior: contain !important; }
 .tsukeru-transcript-line { display: grid !important; grid-template-columns: 46px minmax(0, 1fr) !important; gap: 2px 8px !important; margin: 0 !important; padding: 6px 6px 6px 4px !important; border-left: 2px solid transparent !important; list-style: none !important; content-visibility: auto !important; contain-intrinsic-size: auto 34px !important; }
-.tsukeru-transcript-line[aria-current="true"] { border-left-color: var(--tsukeru-blue) !important; background: var(--tsukeru-blue-soft) !important; }
+.tsukeru-transcript-line[aria-current="true"] { content-visibility: visible !important; border-left-color: var(--tsukeru-blue) !important; background: var(--tsukeru-blue-soft) !important; }
+/* Lines still to come, seen only near the start of a video: blurred until the reader points at one or scrolls. */
+.tsukeru-transcript-lines[data-following="true"] :is([aria-current="true"] ~ .tsukeru-transcript-line, .tsukeru-transcript-lines[data-started="false"] > .tsukeru-transcript-line):not(:hover, :focus-within) :is(.tsukeru-transcript-line-text, .tsukeru-transcript-line-new) { filter: blur(5px) !important; }
 .tsukeru-transcript-line-time { padding: 2px 0 !important; border: 0 !important; background: transparent !important; color: var(--tsukeru-blue-readable, var(--tsukeru-blue)) !important; font: inherit !important; font-size: 11px !important; font-variant-numeric: tabular-nums !important; text-align: left !important; }
 button.tsukeru-transcript-line-time { cursor: pointer !important; }
 button.tsukeru-transcript-line-time:hover { text-decoration: underline !important; }
 .tsukeru-transcript-line-text { color: var(--tsukeru-text) !important; font-size: 14px !important; line-height: 1.9 !important; white-space: pre-line !important; }
 .tsukeru-transcript-line-new { grid-column: 2 !important; justify-self: start !important; padding: 0 6px !important; border-radius: 3px !important; background: rgba(52, 122, 92, .16) !important; color: var(--tsukeru-ink) !important; font-size: 11px !important; line-height: 1.6 !important; }
-.tsukeru-caption-second { position: absolute !important; z-index: 2147483000 !important; top: 12px !important; left: 50% !important; box-sizing: border-box !important; max-width: min(80%, 720px) !important; padding: 4px 12px !important; transform: translateX(-50%) !important; border-radius: 4px !important; background: rgba(0, 0, 0, .7) !important; color: #fff !important; font-family: var(--tsukeru-sans) !important; font-size: 15px !important; line-height: 1.45 !important; text-align: center !important; filter: blur(6px) !important; pointer-events: auto !important; }
+.tsukeru-caption-second { position: absolute !important; z-index: 2147483000 !important; top: 12px !important; left: 50% !important; box-sizing: border-box !important; max-width: min(80%, 720px) !important; padding: 4px 12px !important; transform: translateX(-50%) !important; border-radius: 4px !important; background: rgba(0, 0, 0, .7) !important; cursor: pointer !important; color: #fff !important; font-family: var(--tsukeru-sans) !important; font-size: 15px !important; line-height: 1.45 !important; text-align: center !important; filter: blur(6px) !important; pointer-events: auto !important; }
 .tsukeru-caption-second[data-placement="window"] { position: fixed !important; }
 .tsukeru-caption-second[hidden] { display: none !important; }
+/* Browsers show their own fullscreen notice or button at the top centre: the line sits below it. */
+:fullscreen .tsukeru-caption-second { top: 110px !important; }
+.tsukeru-caption-second[data-clear="true"],
 .tsukeru-caption-second:hover,
-.tsukeru-caption-second:focus { filter: none !important; outline: none !important; }
+.tsukeru-caption-second:focus-visible { filter: none !important; outline: none !important; }
 @media (prefers-reduced-motion: no-preference) { .tsukeru-caption-second { transition: filter 120ms ease-out !important; } }

@@ -87,6 +87,32 @@ for (const tooltipUrl of tooltipFiles) {
     assert.equal(shown.length, 1);
   });
 
+  test(`${browserName}: text left selected elsewhere does not stop a word, a selection of the word does`, () => {
+    const { sandbox, shown } = load(tooltipUrl);
+    const word = element(element(null));
+    let selected = null;
+    sandbox.document.getSelection = () => ({ isCollapsed: false, toString: () => '今日', containsNode: (node) => node === selected });
+    word.getRootNode = () => sandbox.document;
+    click(sandbox, word);
+    assert.deepEqual(shown, [word]);
+    selected = word;
+    click(sandbox, word);
+    assert.equal(shown.length, 1);
+  });
+
+  test(`${browserName}: a click in the popup gives the keyboard back to the player only for caption words`, () => {
+    const { sandbox } = load(tooltipUrl);
+    const given = [];
+    sandbox.CAPTION_LOOKUP_SELECTOR = '.captions';
+    sandbox.returnFocusToPlayer = (surface) => given.push(surface);
+    const press = (inCaptions, inField = false, isTrusted = true) => {
+      const tooltip = { _activeRuby: { closest: (selector) => (inCaptions && selector === '.captions' ? {} : null) } };
+      sandbox.returnTooltipFocus(tooltip, { isTrusted, target: { closest: () => (inField ? {} : null) } });
+      return given.splice(0).length;
+    };
+    assert.deepEqual([press(true), press(false), press(true, true), press(true, false, false)], [1, 0, 0, 0]);
+  });
+
   test(`${browserName}: modifier clicks and Enter on a link go to the link`, () => {
     const { sandbox, shown } = load(tooltipUrl);
     const word = element(element(element(null), true));

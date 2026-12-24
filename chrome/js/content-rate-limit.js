@@ -59,6 +59,9 @@ function delayWithAbort(ms, signal) {
   });
 }
 
+// While caption text waits out a rate limit: when it may be sent again (content-dom reads this).
+let captionRetryAt = 0;
+
 async function sendFuriganaWithRateLimitRetry(payload, maxRetries = 1, isValid = () => true, signal = null) {
   if (typeof maxRetries === 'function') {
     isValid = maxRetries;
@@ -113,6 +116,7 @@ async function sendFuriganaWithRateLimitRetry(payload, maxRetries = 1, isValid =
       const retryAt = Number(response.retryAt) > Date.now()
         ? Number(response.retryAt)
         : Date.now() + retryAfter * 1000;
+      if (payload.caption === true) captionRetryAt = retryAt;
       const toastId = showRateLimitToast(response.rateLimitType, retryAfter, retryAt, 'furigana');
       try {
         await delayWithAbort(Math.max(0, retryAt - Date.now()), signal);

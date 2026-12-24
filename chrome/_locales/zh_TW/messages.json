@@ -1109,7 +1109,7 @@
     "message": "在 EZFurigana 上還能："
   },
   "supporter_view_website": {
-    "message": "處理更大的檔案，下載更多 PDF、OCR 和電子書，長篇文字也能用 AI 改善讀音。"
+    "message": "處理更大的檔案，下載更多 PDF、OCR 和電子書，長篇文字也能用 AI 檢查讀音。"
   },
   "supporter_view_solo": {
     "message": "支持獨立開發者"
@@ -1447,6 +1447,15 @@
   "caption_study_second": {
     "message": "第二語言"
   },
+  "caption_study_more": {
+    "message": "更多"
+  },
+  "caption_panel_move": {
+    "message": "拖曳可移動，按兩下可恢復原位。"
+  },
+  "caption_panel_resize": {
+    "message": "拖曳可調整大小"
+  },
   "caption_file_open": {
     "message": "開啟字幕檔"
   },
@@ -1472,10 +1481,10 @@
     "message": "找不到本影片的字幕。你可以開啟自己的字幕檔。"
   },
   "caption_second_none": {
-    "message": "本影片沒有你所用語言的字幕。"
+    "message": "找不到該語言的字幕。"
   },
   "caption_second_hint": {
-    "message": "將游標移到這裡即可閱讀"
+    "message": "將游標移到這裡即可閱讀。按一下可保持清晰顯示。"
   },
   "video_words_no_new": {
     "message": "沒有可加入的生字。"
@@ -1631,7 +1640,7 @@
     "message": "AI 檢查讀音"
   },
   "plus_row_ai_text": {
-    "message": "AI 會閱讀句子來選擇讀音，例如 人気（にんき 或 ひとけ）。"
+    "message": "我們自己的 AI 模型會根據整句話判斷讀音，例如 人気（にんき 或 ひとけ）。"
   },
   "plus_cell_ai": {
     "message": "所有網頁和影片"
