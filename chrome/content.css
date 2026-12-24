@@ -592,32 +592,35 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 .tsukeru-word-tooltip::-webkit-scrollbar-thumb { border: 2px solid var(--tsukeru-paper); border-radius: 2px; background: var(--tsukeru-border); }
 
 .tsukeru-word-tooltip .tsukeru-header-row,
-.tsukeru-word-tooltip .tooltip-word-header { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; justify-content: flex-start !important; gap: 7px !important; margin-bottom: 7px !important; padding-bottom: 7px !important; border-bottom: 2px solid var(--tsukeru-blue) !important; }
+.tsukeru-word-tooltip .tooltip-word-header { display: flex !important; align-items: flex-start !important; justify-content: space-between !important; gap: 8px !important; margin-bottom: 10px !important; padding-bottom: 8px !important; border-bottom: 2px solid var(--tsukeru-blue) !important; }
+/* The word, its reading and its badges on one line; the badges move under them together when it is full. */
+.tsukeru-word-tooltip .tsukeru-header-main { display: flex !important; flex: 1 1 auto !important; flex-wrap: wrap !important; align-items: baseline !important; gap: 3px 9px !important; min-width: 0 !important; }
+.tsukeru-word-tooltip .tsukeru-header-badges { display: inline-flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px !important; }
 .tsukeru-word-tooltip .tooltip-word-label,
 .tsukeru-word-tooltip .tooltip-word { color: var(--tsukeru-ink) !important; font-size: 19px !important; font-weight: 700 !important; line-height: 1.3 !important; overflow-wrap: anywhere !important; }
-/* The header moves the tooltip (content-tooltip.js); the headword stays selectable. */
+/* The header moves the tooltip (content-tooltip.js); the word and its reading stay selectable. */
 .tsukeru-word-tooltip:not(.tsukeru-sheet) .tsukeru-header-row { cursor: move !important; touch-action: none !important; user-select: none !important; -webkit-user-select: none !important; }
-.tsukeru-word-tooltip:not(.tsukeru-sheet) .tsukeru-header-row .tooltip-word-label { cursor: text !important; user-select: text !important; -webkit-user-select: text !important; }
+.tsukeru-word-tooltip:not(.tsukeru-sheet) .tsukeru-header-row :is(.tooltip-word-label, .tsukeru-reading-text) { cursor: text !important; user-select: text !important; -webkit-user-select: text !important; }
 .tsukeru-word-tooltip.tsukeru-dragging, .tsukeru-word-tooltip.tsukeru-dragging * { cursor: move !important; user-select: none !important; -webkit-user-select: none !important; }
-/* The close button keeps the top right corner, so long badges wrap under the word without pushing it down. */
-.tsukeru-word-tooltip .tsukeru-header-row { position: relative !important; padding-right: 32px !important; }
-.tsukeru-word-tooltip .tsukeru-header-right { position: absolute !important; top: 0 !important; right: 0 !important; }
+/* The close button keeps the top right corner, whatever wraps beside it. */
+.tsukeru-word-tooltip .tsukeru-header-row { position: relative !important; padding-right: 23px !important; }
+.tsukeru-word-tooltip .tsukeru-header-right { position: absolute !important; top: 0 !important; right: -7px !important; }
 .tsukeru-word-tooltip .tooltip-badge,
 .tsukeru-word-tooltip .tsukeru-badge-jlpt,
 .tsukeru-word-tooltip .tsukeru-badge-pos,
 .tsukeru-word-tooltip .tsukeru-badge-inline {
   display: inline-flex !important;
   align-items: center !important;
-  min-height: 18px !important;
-  padding: 2px 5px !important;
-  border: 1px solid var(--tsukeru-border) !important;
-  border-radius: 2px !important;
+  min-height: 17px !important;
+  padding: 1px 6px !important;
+  border: 1px solid transparent !important;
+  border-radius: 3px !important;
   background: var(--tsukeru-surface-muted) !important;
   color: var(--tsukeru-secondary) !important;
-  font-family: var(--tsukeru-mono) !important;
-  font-size: 9px !important;
+  font-family: var(--tsukeru-sans) !important;
+  font-size: 10px !important;
   font-weight: 600 !important;
-  letter-spacing: .03em !important;
+  letter-spacing: normal !important;
   line-height: 1.2 !important;
   white-space: nowrap !important;
 }
@@ -630,17 +633,17 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 .tsukeru-word-tooltip .tooltip-pos-noun,
 .tsukeru-word-tooltip .tooltip-pos-particle,
 .tsukeru-word-tooltip .tooltip-pos-adverb,
-.tsukeru-word-tooltip .tooltip-pos-other { border-color: var(--tsukeru-border) !important; }
+.tsukeru-word-tooltip .tooltip-pos-other { border-color: transparent !important; }
 .tsukeru-word-tooltip .tsukeru-bg-jlpt-1 { background: var(--tsukeru-group-n1) !important; color: var(--tsukeru-group-ink) !important; }
 .tsukeru-word-tooltip .tsukeru-bg-jlpt-2 { background: var(--tsukeru-group-n2) !important; color: var(--tsukeru-group-ink) !important; }
 .tsukeru-word-tooltip .tsukeru-bg-jlpt-3 { background: var(--tsukeru-group-n3) !important; color: var(--tsukeru-group-ink) !important; }
 .tsukeru-word-tooltip .tsukeru-bg-jlpt-4 { background: var(--tsukeru-group-n4) !important; color: var(--tsukeru-group-ink) !important; }
 .tsukeru-word-tooltip .tsukeru-bg-jlpt-5 { background: var(--tsukeru-group-n5) !important; color: var(--tsukeru-group-ink) !important; }
-.tsukeru-word-tooltip .tooltip-jlpt-badge[data-jlpt="1"] { background: var(--tsukeru-group-n1) !important; border-color: var(--tsukeru-border) !important; color: var(--tsukeru-group-ink) !important; }
-.tsukeru-word-tooltip .tooltip-jlpt-badge[data-jlpt="2"] { background: var(--tsukeru-group-n2) !important; border-color: var(--tsukeru-border) !important; color: var(--tsukeru-group-ink) !important; }
-.tsukeru-word-tooltip .tooltip-jlpt-badge[data-jlpt="3"] { background: var(--tsukeru-group-n3) !important; border-color: var(--tsukeru-border) !important; color: var(--tsukeru-group-ink) !important; }
-.tsukeru-word-tooltip .tooltip-jlpt-badge[data-jlpt="4"] { background: var(--tsukeru-group-n4) !important; border-color: var(--tsukeru-border) !important; color: var(--tsukeru-group-ink) !important; }
-.tsukeru-word-tooltip .tooltip-jlpt-badge[data-jlpt="5"] { background: var(--tsukeru-group-n5) !important; border-color: var(--tsukeru-border) !important; color: var(--tsukeru-group-ink) !important; }
+.tsukeru-word-tooltip .tooltip-jlpt-badge[data-jlpt="1"] { background: var(--tsukeru-group-n1) !important; border-color: transparent !important; color: var(--tsukeru-group-ink) !important; }
+.tsukeru-word-tooltip .tooltip-jlpt-badge[data-jlpt="2"] { background: var(--tsukeru-group-n2) !important; border-color: transparent !important; color: var(--tsukeru-group-ink) !important; }
+.tsukeru-word-tooltip .tooltip-jlpt-badge[data-jlpt="3"] { background: var(--tsukeru-group-n3) !important; border-color: transparent !important; color: var(--tsukeru-group-ink) !important; }
+.tsukeru-word-tooltip .tooltip-jlpt-badge[data-jlpt="4"] { background: var(--tsukeru-group-n4) !important; border-color: transparent !important; color: var(--tsukeru-group-ink) !important; }
+.tsukeru-word-tooltip .tooltip-jlpt-badge[data-jlpt="5"] { background: var(--tsukeru-group-n5) !important; border-color: transparent !important; color: var(--tsukeru-group-ink) !important; }
 .tsukeru-word-tooltip .tooltip-pos-verb { background: var(--tsukeru-pos-verb) !important; color: var(--tsukeru-group-ink) !important; }
 .tsukeru-word-tooltip .tooltip-pos-adjective { background: var(--tsukeru-pos-adjective) !important; color: var(--tsukeru-group-ink) !important; }
 .tsukeru-word-tooltip .tooltip-pos-noun { background: var(--tsukeru-pos-noun) !important; color: var(--tsukeru-group-ink) !important; }
@@ -648,12 +651,8 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 .tsukeru-word-tooltip .tooltip-pos-adverb { background: var(--tsukeru-pos-adverb) !important; color: var(--tsukeru-group-ink) !important; }
 .tsukeru-word-tooltip .tooltip-pos-other { background: var(--tsukeru-group-neutral) !important; color: var(--tsukeru-group-ink) !important; }
 
-.tsukeru-word-tooltip .tsukeru-reading-row,
-.tsukeru-word-tooltip .tooltip-reading-row { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 4px 8px !important; margin-bottom: 10px !important; padding: 8px 0 10px !important; }
 .tsukeru-word-tooltip .tsukeru-reading-text,
 .tsukeru-word-tooltip .tooltip-reading { color: var(--tsukeru-blue-readable) !important; font-size: 15px !important; font-weight: 400 !important; line-height: 1.4 !important; overflow-wrap: anywhere !important; min-width: 0 !important; }
-/* Too narrow for both: the buttons move under the reading, still on the right. */
-.tsukeru-word-tooltip .tsukeru-reading-actions { margin-left: auto !important; }
 .tsukeru-word-tooltip .tsukeru-header-right,
 .tsukeru-word-tooltip .tsukeru-reading-actions { display: flex !important; align-items: center !important; gap: 2px !important; flex-shrink: 0 !important; }
 .tsukeru-word-tooltip .tsukeru-tooltip-close,
@@ -662,16 +661,20 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 27px !important;
-  height: 27px !important;
-  padding: 4px !important;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
   border: 1px solid transparent !important;
   border-radius: 2px !important;
   background: transparent !important;
   color: var(--tsukeru-secondary) !important;
   cursor: pointer !important;
 }
-.tsukeru-word-tooltip .tsukeru-tooltip-close { font-size: 20px !important; line-height: 1 !important; }
+/* The × is drawn, not a character, so it lines up with the icons beside it in every font. */
+.tsukeru-word-tooltip .tsukeru-tooltip-close { position: relative !important; font-size: 0 !important; }
+.tsukeru-word-tooltip .tsukeru-tooltip-close::before,
+.tsukeru-word-tooltip .tsukeru-tooltip-close::after { content: "" !important; position: absolute !important; top: calc(50% - .625px) !important; left: calc(50% - 7px) !important; width: 14px !important; height: 1.25px !important; border-radius: 1px !important; background: currentColor !important; transform: rotate(45deg) !important; }
+.tsukeru-word-tooltip .tsukeru-tooltip-close::after { transform: rotate(-45deg) !important; }
 .tsukeru-word-tooltip .tsukeru-tooltip-close:hover,
 .tsukeru-word-tooltip .tsukeru-tooltip-speaker:hover,
 .tsukeru-word-tooltip .tsukeru-tooltip-report-btn:hover,
@@ -682,7 +685,7 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 /* The example's play button follows its last character, centred on the
    Japanese glyphs (middle alone centres on the Latin x-height, slightly low). */
 .tsukeru-word-tooltip .tsukeru-example-audio { position: relative !important; top: -0.08em !important; width: 24px !important; height: 24px !important; margin-left: 2px !important; vertical-align: middle !important; }
-.tsukeru-word-tooltip .tsukeru-tooltip-report-btn { color: var(--tsukeru-attention) !important; }
+.tsukeru-word-tooltip .tsukeru-tooltip-report-btn { color: var(--tsukeru-attention) !important; opacity: .75 !important; }
 
 /* Learning / Known switch: the same two-state control as EZFurigana's dictionary popup, on the left of the footer. */
 .tsukeru-word-tooltip .tooltip-progress {
@@ -766,11 +769,11 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
   color: var(--tsukeru-blue-readable) !important;
 }
 
-.tsukeru-word-tooltip .tsukeru-sense-row { margin: 0 0 8px !important; padding: 0 0 8px !important; border-bottom: 1px solid var(--tsukeru-border) !important; }
-.tsukeru-word-tooltip .tsukeru-sense-row:last-of-type { border-bottom: 0 !important; }
+.tsukeru-word-tooltip .tsukeru-sense-row { margin: 0 0 10px !important; padding: 0 !important; }
+.tsukeru-word-tooltip .tsukeru-sense-row + .tsukeru-sense-row { padding-top: 10px !important; border-top: 1px solid var(--tsukeru-border) !important; }
 .tsukeru-word-tooltip .tsukeru-sense-pos { margin-bottom: 3px !important; color: var(--tsukeru-secondary) !important; font-family: var(--tsukeru-mono) !important; font-size: 10px !important; font-weight: 500 !important; letter-spacing: .04em !important; text-transform: uppercase !important; }
-.tsukeru-word-tooltip .tsukeru-sense-gloss { color: var(--tsukeru-text) !important; font-size: 14px !important; font-weight: 500 !important; line-height: 1.42 !important; overflow-wrap: anywhere !important; }
-.tsukeru-word-tooltip .tsukeru-sense-explanation { margin-top: 4px !important; color: var(--tsukeru-secondary) !important; font-size: 11px !important; line-height: 1.4 !important; overflow-wrap: anywhere !important; }
+.tsukeru-word-tooltip .tsukeru-sense-gloss { color: var(--tsukeru-text) !important; font-size: 15px !important; font-weight: 650 !important; line-height: 1.4 !important; overflow-wrap: anywhere !important; }
+.tsukeru-word-tooltip .tsukeru-sense-explanation { margin-top: 2px !important; color: var(--tsukeru-secondary) !important; font-size: 12px !important; line-height: 1.5 !important; overflow-wrap: anywhere !important; }
 .tsukeru-word-tooltip .tsukeru-sense-attached-example { margin-top: 6px !important; }
 .tsukeru-word-tooltip .tsukeru-sense-more { margin: 2px 0 8px !important; color: var(--tsukeru-secondary) !important; font-family: var(--tsukeru-mono) !important; font-size: 10px !important; text-align: center !important; }
 /* Source footer, as on the website: right-aligned; "Full entry on TKGJE" is a quiet link underlined only on hover. */
@@ -851,7 +854,8 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 .tsukeru-word-tooltip .tsukeru-async-section[data-state="loading"] .tsukeru-dropdown-toggle { color: var(--tsukeru-blue) !important; }
 .tsukeru-word-tooltip .tsukeru-dropdown-content { margin-top: 5px !important; }
 .tsukeru-word-tooltip .tsukeru-async-unavailable { padding: 5px 0 2px !important; color: var(--tsukeru-secondary) !important; font-family: var(--tsukeru-mono) !important; font-size: 10px !important; font-style: normal !important; text-align: center !important; }
-.tsukeru-word-tooltip .tsukeru-example-item { margin-top: 4px !important; padding: 7px 9px !important; border: 1px solid var(--tsukeru-border) !important; border-radius: 2px !important; background: var(--tsukeru-surface) !important; }
+/* Only the example has a rail, so it stands apart from the meaning. */
+.tsukeru-word-tooltip .tsukeru-example-item { margin-top: 8px !important; padding: 1px 0 1px 11px !important; border: 0 !important; border-left: 3px solid var(--tsukeru-blue-border) !important; border-radius: 0 !important; background: transparent !important; }
 .tsukeru-word-tooltip .tsukeru-example-jp { color: var(--tsukeru-text) !important; font-size: 13px !important; font-weight: 500 !important; overflow-wrap: anywhere !important; }
 .tsukeru-word-tooltip .tsukeru-example-en { margin: 5px 0 0 !important; color: var(--tsukeru-secondary) !important; font-size: 11px !important; overflow-wrap: anywhere !important; }
 .tsukeru-word-tooltip .tsukeru-on-label { color: var(--tsukeru-blue) !important; font-weight: 700 !important; }
@@ -1044,7 +1048,7 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
   text-align: left !important;
 }
 .tsukeru-word-tooltip .tsukeru-sense-more-toggle:hover { text-decoration: underline !important; text-underline-offset: 3px !important; }
-.tsukeru-word-tooltip .tsukeru-form-line { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px !important; margin: -4px 0 8px !important; color: var(--tsukeru-secondary) !important; font-size: 12px !important; line-height: 1.4 !important; }
+.tsukeru-word-tooltip .tsukeru-form-line { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px !important; margin: 0 0 10px !important; color: var(--tsukeru-secondary) !important; font-size: 12px !important; line-height: 1.4 !important; }
 /* "Play sentence": the sentence it reads, the clicked word marked, at most two lines. */
 .tsukeru-word-tooltip .tsukeru-sentence-play {
   display: flex !important;
@@ -1070,6 +1074,13 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 @keyframes tsukeru-sentence-pulse { 50% { opacity: .35; } }
 .tsukeru-word-tooltip .tsukeru-sentence-text { flex: 1 1 auto !important; min-width: 0 !important; display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 2 !important; overflow: hidden !important; overflow-wrap: anywhere !important; }
 .tsukeru-word-tooltip .tsukeru-sentence-word { padding: 0 !important; background: transparent !important; color: var(--tsukeru-blue-readable) !important; font-weight: 600 !important; }
+/* While the sentence is above its explanation, "Play sentence" is only its icon. */
+.tsukeru-word-tooltip .tsukeru-sentence-row.tsukeru-explaining .tsukeru-sentence-play { flex: 0 0 auto !important; }
+.tsukeru-word-tooltip .tsukeru-sentence-row.tsukeru-explaining .tsukeru-sentence-text { display: none !important; }
+/* The sentence Explain is about, with the page's furigana; also in the page dock and the caption panel. */
+.tsukeru-word-tooltip .tsukeru-explain-sentence { margin: 0 0 8px !important; padding: 0 !important; color: var(--tsukeru-ink) !important; font-size: 15px !important; line-height: 1.95 !important; overflow-wrap: anywhere !important; }
+:is(.tsukeru-word-tooltip .tsukeru-explain-sentence, .tsukeru-page-dock .tsukeru-dock-quote, .tsukeru-caption-card .tsukeru-caption-card-title, .tsukeru-explain-piece) ruby { ruby-position: over !important; }
+:is(.tsukeru-word-tooltip .tsukeru-explain-sentence, .tsukeru-page-dock .tsukeru-dock-quote, .tsukeru-caption-card .tsukeru-caption-card-title, .tsukeru-explain-piece) rt { position: static !important; z-index: auto !important; color: var(--tsukeru-secondary) !important; font-size: .58em !important; font-weight: 500 !important; line-height: 1.1 !important; }
 /* "Explain" (Supporters): a quiet button to the right of the sentence; the explanation opens below both. */
 .tsukeru-word-tooltip .tsukeru-sentence-row { display: flex !important; align-items: stretch !important; gap: 6px !important; margin: 0 0 10px !important; }
 .tsukeru-word-tooltip .tsukeru-sentence-row .tsukeru-sentence-play { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; margin: 0 !important; }
@@ -1093,12 +1104,18 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 .tsukeru-word-tooltip .tsukeru-explain-btn:hover,
 .tsukeru-word-tooltip .tsukeru-explain-btn:focus-visible,
 .tsukeru-word-tooltip .tsukeru-explain-btn[aria-expanded="true"] { border-color: var(--tsukeru-blue) !important; background: var(--tsukeru-blue-soft) !important; }
+/* Without sentence audio: one button with the sentence on one line and "Explain" at its end. */
+.tsukeru-word-tooltip .tsukeru-explain-line { flex: 1 1 auto !important; gap: 10px !important; justify-content: space-between !important; min-width: 0 !important; padding: 5px 9px !important; }
+.tsukeru-word-tooltip .tsukeru-explain-preview { flex: 0 1 auto !important; min-width: 0 !important; overflow: hidden !important; color: var(--tsukeru-text) !important; font-size: 13px !important; font-weight: 400 !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+.tsukeru-word-tooltip .tsukeru-explain-label { flex: 0 0 auto !important; }
+.tsukeru-word-tooltip .tsukeru-explaining .tsukeru-explain-line { flex: 0 0 auto !important; }
+.tsukeru-word-tooltip .tsukeru-explaining .tsukeru-explain-preview { display: none !important; }
 .tsukeru-word-tooltip .tsukeru-explain-btn:disabled { cursor: progress !important; opacity: .7 !important; }
-.tsukeru-word-tooltip .tsukeru-explain-notice, .tsukeru-page-dock .tsukeru-explain-notice { margin: -4px 0 10px !important; padding: 8px 10px !important; border: 1px solid var(--tsukeru-blue-border) !important; border-radius: 3px !important; background: var(--tsukeru-blue-soft) !important; color: var(--tsukeru-text) !important; font-size: .92em !important; line-height: 1.5 !important; }
+.tsukeru-word-tooltip .tsukeru-explain-notice, .tsukeru-page-dock .tsukeru-explain-notice { margin: 0 0 10px !important; padding: 8px 10px !important; border: 1px solid var(--tsukeru-blue-border) !important; border-radius: 3px !important; background: var(--tsukeru-blue-soft) !important; color: var(--tsukeru-text) !important; font-size: .92em !important; line-height: 1.5 !important; }
 .tsukeru-word-tooltip .tsukeru-explain-notice p, .tsukeru-page-dock .tsukeru-explain-notice p,
 .tsukeru-word-tooltip .tsukeru-explain-result p, .tsukeru-page-dock .tsukeru-explain-result p { margin: 0 !important; padding: 0 !important; }
 .tsukeru-word-tooltip .tsukeru-explain-continue, .tsukeru-page-dock .tsukeru-explain-continue { margin: 6px 0 0 !important; padding: 3px 10px !important; border: 1px solid var(--tsukeru-blue) !important; border-radius: 3px !important; background: var(--tsukeru-blue) !important; color: #fff !important; cursor: pointer !important; font: inherit !important; font-weight: 650 !important; }
-.tsukeru-word-tooltip .tsukeru-explain-result, .tsukeru-page-dock .tsukeru-explain-result { margin: -4px 0 10px !important; padding: 6px 10px !important; border-left: 2px solid var(--tsukeru-blue) !important; color: var(--tsukeru-text) !important; font-size: .96em !important; line-height: 1.55 !important; }
+.tsukeru-word-tooltip .tsukeru-explain-result, .tsukeru-page-dock .tsukeru-explain-result { margin: 0 0 10px !important; padding: 6px 10px !important; border-left: 2px solid var(--tsukeru-blue) !important; color: var(--tsukeru-text) !important; font-size: .96em !important; line-height: 1.55 !important; }
 .tsukeru-word-tooltip .tsukeru-explain-result .tsukeru-explain-translation, .tsukeru-page-dock .tsukeru-explain-result .tsukeru-explain-translation { color: var(--tsukeru-ink) !important; font-weight: 650 !important; }
 .tsukeru-word-tooltip .tsukeru-explain-points, .tsukeru-page-dock .tsukeru-explain-points { margin: 6px 0 0 !important; padding: 0 !important; list-style: none !important; }
 .tsukeru-word-tooltip .tsukeru-explain-points li, .tsukeru-page-dock .tsukeru-explain-points li { margin: 4px 0 0 !important; padding: 0 !important; list-style: none !important; }
@@ -1109,10 +1126,13 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 .tsukeru-word-tooltip .tsukeru-form-inflection { color: var(--tsukeru-secondary) !important; }
 /* A narrow row wraps between morae, never inside one (し|ゅ). */
 .tsukeru-word-tooltip .tsukeru-pitch { display: inline-flex !important; flex-wrap: wrap !important; padding-top: 3px !important; }
-.tsukeru-word-tooltip .tsukeru-mora { border-top: 1.5px solid transparent !important; line-height: 1.25 !important; white-space: nowrap !important; }
-.tsukeru-word-tooltip .tsukeru-mora-high { border-top-color: currentColor !important; }
-.tsukeru-word-tooltip .tsukeru-mora-rise { border-left: 1.5px solid currentColor !important; }
-.tsukeru-word-tooltip .tsukeru-mora-drop { border-right: 1.5px solid currentColor !important; }
+/* The marks keep their place while unseen, so nothing moves when the word is played. */
+.tsukeru-word-tooltip .tsukeru-mora { border-top: 1.5px solid transparent !important; line-height: 1.25 !important; white-space: nowrap !important; transition: border-color .2s ease !important; }
+.tsukeru-word-tooltip.tsukeru-show-pitch .tsukeru-mora-high { border-top-color: currentColor !important; }
+.tsukeru-word-tooltip .tsukeru-mora-rise { border-left: 1.5px solid transparent !important; }
+.tsukeru-word-tooltip.tsukeru-show-pitch .tsukeru-mora-rise { border-left-color: currentColor !important; }
+.tsukeru-word-tooltip .tsukeru-mora-drop { border-right: 1.5px solid transparent !important; }
+.tsukeru-word-tooltip.tsukeru-show-pitch .tsukeru-mora-drop { border-right-color: currentColor !important; }
 .tsukeru-word-tooltip .tsukeru-badge-freq[data-freq="common"] { border-color: color-mix(in srgb, var(--tsukeru-success) 45%, transparent) !important; color: var(--tsukeru-success) !important; }
 .tsukeru-word-tooltip .tsukeru-badge-freq[data-freq="uncommon"] { color: var(--tsukeru-secondary) !important; }
 .tsukeru-word-tooltip .tsukeru-badge-freq[data-freq="rare"] { border-style: dashed !important; color: var(--tsukeru-attention) !important; }
@@ -1198,6 +1218,11 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
   .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-tooltip-close,
   .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-tooltip-speaker,
   .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-tooltip-report-btn { width: 44px !important; height: 44px !important; }
+  .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-header-row { padding-right: 29px !important; gap: 2px !important; }
+  .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-header-right { right: -15px !important; }
+  .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-reading-actions { gap: 0 !important; }
+  .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-header-main { padding-top: 6px !important; }
+  .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-explain-preview { font-size: 15px !important; }
   .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-sentence-play { min-height: 44px !important; padding: 9px 10px !important; font-size: 15px !important; }
   .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-explain-btn { min-height: 44px !important; padding: 9px 12px !important; font-size: 14px !important; }
   .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-explain-continue { min-height: 44px !important; padding: 9px 14px !important; }
@@ -1395,7 +1420,7 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 }
 .tsukeru-page-dock .tsukeru-dock-panel-close:hover { background: var(--tsukeru-surface-hover) !important; color: var(--tsukeru-text) !important; }
 .tsukeru-page-dock .tsukeru-dock-panel-close:focus-visible { outline: 2px solid var(--tsukeru-blue) !important; outline-offset: 1px !important; }
-.tsukeru-page-dock .tsukeru-dock-quote { margin: 0 0 8px !important; padding: 0 !important; color: var(--tsukeru-text) !important; font-size: 15px !important; line-height: 1.6 !important; overflow-wrap: anywhere !important; }
+.tsukeru-page-dock .tsukeru-dock-quote { margin: 0 0 8px !important; padding: 0 !important; color: var(--tsukeru-text) !important; font-size: 15px !important; line-height: 1.95 !important; overflow-wrap: anywhere !important; }
 .tsukeru-page-dock .tsukeru-dock-hint { margin: 0 !important; padding: 0 !important; color: var(--tsukeru-secondary) !important; font-size: 12px !important; line-height: 1.5 !important; }
 .tsukeru-page-dock .tsukeru-explain-notice,
 .tsukeru-page-dock .tsukeru-explain-result { margin: 0 !important; }
@@ -1622,6 +1647,8 @@ html.watch-video-root .tsukeru-page-dock,
 .tsukeru-caption-tools .tsukeru-caption-tool-replay svg { width: 16px !important; height: 13px !important; }
 .tsukeru-caption-card[data-kind] { bottom: auto !important; top: 16px !important; max-height: calc(100% - 120px) !important; overflow-y: auto !important; }
 .tsukeru-caption-card .tsukeru-hidden { display: none !important; }
+.tsukeru-caption-card[data-kind="explain"] .tsukeru-caption-card-title { font-size: 15px !important; font-weight: 500 !important; line-height: 1.95 !important; overflow-wrap: anywhere !important; }
+.tsukeru-caption-card .tsukeru-explain-left { white-space: nowrap !important; }
 .tsukeru-caption-card .tsukeru-explain-notice { margin: 8px 0 !important; padding: 8px 10px !important; border: 1px solid var(--tsukeru-blue-border) !important; border-radius: 3px !important; background: var(--tsukeru-blue-soft) !important; color: var(--tsukeru-text) !important; font-size: 12px !important; line-height: 1.5 !important; }
 .tsukeru-caption-card .tsukeru-explain-notice p,
 .tsukeru-caption-card .tsukeru-explain-result p { margin: 0 !important; padding: 0 !important; }

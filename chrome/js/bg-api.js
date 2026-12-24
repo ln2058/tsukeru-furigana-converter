@@ -1540,7 +1540,7 @@ export async function fetchSentenceExplanation(text, language) {
   const locale = EXPLAIN_LANGUAGES.has(language) ? language : 'en';
   const cacheKey = await explanationCacheKey(text, locale);
   const cached = cleanExplanation(await localizedCacheGet(cacheKey));
-  if (cached) return { explanation: cached, limit: null };
+  if (cached) return { explanation: cached, limit: null, left: null };
   const headers = await supporterHeaders();
   const fail = (code, status) => Object.assign(new Error('Sentence explanation failed'), { code, status });
   if (!headers['x-tsukeru-supporter']) throw fail('account_required');
@@ -1579,7 +1579,14 @@ export async function fetchSentenceExplanation(text, language) {
   if (!explanation) throw fail('explain_unavailable', response.status);
   await localizedCacheSet(cacheKey, explanation);
   const limit = Number(body.allowance?.limit);
-  return { explanation, limit: Number.isInteger(limit) && limit > 0 ? limit : null };
+  const used = Number(body.allowance?.used);
+  const known = Number.isInteger(limit) && limit > 0;
+  return {
+    explanation,
+    limit: known ? limit : null,
+    // Free accounts see how many they have left this week, as on the website.
+    left: known && body.allowance.plan === 'free' && Number.isInteger(used) && used >= 0 ? Math.max(0, limit - used) : null,
+  };
 }
 
 // ── Tsukeru Plus figures ─────────────────────────────────────────────────────

@@ -83,6 +83,27 @@ for (const browser of ['chrome', 'firefox']) {
     assert.deepEqual(requests.map(({ reading }) => reading), ['たべる', 'taberu', '']);
   });
 
+  test(`${browser} pitch marks come out when the word's recording plays, not for the browser voice or a word closed meanwhile`, async () => {
+    const press = async ({ success = true, play = () => Promise.resolve(), next = false } = {}) => {
+      const { sandbox } = tooltipHarness(browser);
+      const shown = new Set();
+      const popup = { _lookupVersion: 1, classList: { add: (name) => shown.add(name) } };
+      const button = { closest: () => popup, classList: { add() {}, remove() {} } };
+      sandbox.Audio = class { play() { return play(); } };
+      sandbox.chrome.runtime.sendMessage = (_message, answer) => {
+        if (next) popup._lookupVersion += 1;
+        answer(success ? { success: true, dataUrl: 'data:audio/mpeg;base64,AA==' } : { success: false });
+      };
+      sandbox.speakWord('傘', 'かさ', button);
+      await new Promise((resolve) => setTimeout(resolve));
+      return shown.has('tsukeru-show-pitch');
+    };
+    assert.equal(await press(), true);
+    assert.equal(await press({ success: false }), false, 'no recording');
+    assert.equal(await press({ play: () => Promise.reject(new Error('blocked')) }), false);
+    assert.equal(await press({ next: true }), false, 'another word is open by then');
+  });
+
   test(`${browser} sentence readings are hiragana whatever the furigana type`, () => {
     const { sandbox } = tooltipHarness(browser);
     const reading = info => sandbox.sentenceKanaReading(info);

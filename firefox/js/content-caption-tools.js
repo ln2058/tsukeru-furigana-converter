@@ -20,6 +20,7 @@ Side Effects:
 
 Failure Modes:
 - Without a cue list (or on Netflix, whose player does not allow seeking from outside), replay/previous/next are hidden.
+- A line whose furigana has not come yet is explained without readings above it.
 - Explain refusals (no account, limits) show the same messages and links as the dictionary popup's Explain.
 
 Security Notes:
@@ -127,13 +128,12 @@ function cueSentenceText(cue) {
 }
 
 /**
- * The whole sentence the line on screen belongs to, from the cue list: earlier
+ * The lines of the whole sentence the line on screen belongs to, from the cue list: earlier
  * lines back to the end of the previous sentence and later lines up to the end
  * of this one, even before they show. Falls back to the line on screen when
  * the sentence would be too long to explain.
  */
-function captionSentenceAt(cues, index) {
-  const own = cueSentenceText(cues[index]);
+function captionSentenceCues(cues, index) {
   let first = index;
   let last = index;
   while (first > 0) {
@@ -147,21 +147,45 @@ function captionSentenceAt(cues, index) {
     if (!cueSentenceText(next) || next.start - cues[last].end >= CAPTION_SENTENCE_GAP_S) break;
     last += 1;
   }
-  const sentence = cues.slice(first, last + 1).map(cueSentenceText).join('');
-  return Array.from(sentence).length <= CAPTION_SENTENCE_MAX_CHARS ? sentence : own;
+  const sentence = cues.slice(first, last + 1);
+  const length = Array.from(sentence.map(cueSentenceText).join('')).length;
+  return length <= CAPTION_SENTENCE_MAX_CHARS ? sentence : [cues[index]];
 }
 
-/** The sentence on screen as plain text: from the cue list when known, else the caption box's text without readings. */
+function captionSentenceAt(cues, index) {
+  return captionSentenceCues(cues, index).map(cueSentenceText).join('');
+}
+
+/** The words of a cue's processed lines with the readings shown for them; none for lines not processed yet. */
+function captionCueWords(cue) {
+  return cue.pieces.flatMap((piece) => {
+    const html = captionPieceHtml(piece);
+    if (html === null) return [];
+    const line = document.createElement('p');
+    line.append(sanitizeHtmlFragment(html));
+    return wholeWordsIn(line);
+  });
+}
+
+/**
+ * The sentence on screen as plain text, and its words with their readings: from
+ * the cue list when known, else the caption box's text without readings.
+ */
 function currentCaptionLine() {
   const video = captionToolsVideo();
   if (video && captionCueTrack?.cues?.length) {
     const cues = captionCueTrack.cues;
     const active = activeCuesAt(cues, captionCueTime(video));
-    if (active.length === 1) return captionSentenceAt(cues, cues.indexOf(active[0]));
-    if (active.length) return active.map(cueSentenceText).join(' ');
+    if (active.length) {
+      const lines = active.length === 1 ? captionSentenceCues(cues, cues.indexOf(active[0])) : active;
+      return {
+        text: lines.map(cueSentenceText).join(active.length === 1 ? '' : ' '),
+        words: lines.flatMap(captionCueWords),
+      };
+    }
   }
   const box = videoCaptionContainer?.isConnected ? videoCaptionContainer : document.querySelector(`.${CAPTION_LAYER_CLASS}`);
-  return box ? getPlainTextWithoutReadings(box) : '';
+  return box ? { text: getPlainTextWithoutReadings(box), words: wholeWordsIn(box) } : { text: '', words: [] };
 }
 
 // ── The tools bar ────────────────────────────────────────────────────────────
@@ -342,7 +366,8 @@ function openCaptionPanel(kind, { pause = false } = {}) {
 }
 
 async function explainCaptionLine() {
-  const selection = pageDockTextStatus(currentCaptionLine());
+  const line = currentCaptionLine();
+  const selection = pageDockTextStatus(line.text);
   if (selection.status !== 'ok') {
     const body = openCaptionPanel('explain');
     body.append(captionText('p', 'tsukeru-caption-card-text', selection.status === 'too_long'
@@ -359,7 +384,9 @@ async function explainCaptionLine() {
   const language = TsukeruI18n.language();
   const key = `${language}\n${selection.text}`;
   const body = openCaptionPanel('explain', { pause: true });
-  const quote = captionText('p', 'tsukeru-caption-card-title', selection.text);
+  const readings = wordRules()?.shownReadings(selection.text, line.words) || [];
+  const quote = captionText('p', 'tsukeru-caption-card-title', '');
+  renderSentenceWithReadings(quote, selection.text, readings);
   quote.setAttribute('lang', 'ja');
   const notice = document.createElement('div');
   notice.className = 'tsukeru-explain-notice tsukeru-hidden';
@@ -367,6 +394,7 @@ async function explainCaptionLine() {
   result.className = 'tsukeru-explain-result';
   body.append(quote, notice, result);
   let explanation = shownExplanations.get(key);
+  let left = null;
   if (!explanation) {
     if (!(await noticeSeen(EXPLAIN_NOTICE_KEY))) {
       await confirmNotice(notice, EXPLAIN_NOTICE_KEY, t(
@@ -384,11 +412,12 @@ async function explainCaptionLine() {
       return;
     }
     explanation = response.explanation;
+    left = response.left;
     shownExplanations.delete(key);
     shownExplanations.set(key, explanation);
     while (shownExplanations.size > MAX_SHOWN_EXPLANATIONS) shownExplanations.delete(shownExplanations.keys().next().value);
   }
-  if (body.isConnected) renderTooltipExplanation(result, explanation, language);
+  if (body.isConnected) renderTooltipExplanation(result, explanation, language, { sentence: selection.text, readings, left });
 }
 
 // ── Words in this video ──────────────────────────────────────────────────────

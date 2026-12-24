@@ -16,6 +16,7 @@ Side Effects:
 - Adds and removes the dock element and one `selectionchange` listener while it is shown.
 - Writes `pageDockCollapsed` and the shared first-use notice keys to local storage.
 - Keeps explanations shown on this page in the tooltip's bounded map; the background keeps them on this device.
+- Shows the explained text with the furigana the page already has for it; no request is made for readings.
 
 Failure Modes:
 - Selections longer than 2,000 characters (readings included) are refused without being read.
@@ -73,8 +74,11 @@ function pageDockTextStatus(raw, max = PAGE_DOCK_MAX_CHARS) {
   return { text, status: 'ok', count };
 }
 
-/** The page selection without readings or Tsukeru's own UI, as `pageDockTextStatus` reports it. */
-function pageDockReadSelection() {
+/**
+ * The page selection without readings or Tsukeru's own UI, as `pageDockTextStatus` reports it.
+ * `withReadings` adds `readings`: the page's readings of the whole words in it, as spans into `text`.
+ */
+function pageDockReadSelection({ withReadings = false } = {}) {
   const selection = window.getSelection?.();
   if (!selection || selection.isCollapsed || !selection.rangeCount) return pageDockTextStatus('');
   const range = selection.getRangeAt(0);
@@ -88,7 +92,9 @@ function pageDockReadSelection() {
   box.append(range.cloneContents());
   box.querySelectorAll('rtc, script, style, noscript, template, .tsukeru-page-dock, .tsukeru-word-tooltip')
     .forEach((node) => node.remove());
-  return pageDockTextStatus(getPlainTextWithoutReadings(box));
+  const status = pageDockTextStatus(getPlainTextWithoutReadings(box));
+  if (withReadings && status.status === 'ok') status.readings = wordRules()?.shownReadings(status.text, wholeWordsIn(box)) || [];
+  return status;
 }
 
 function pageDockButton(className, icon) {
@@ -232,14 +238,14 @@ function hidePageDockPanel(dock) {
   dock.panelFor = null;
 }
 
-/** Open the panel with only `hint`, or with the quoted text and its explanation. */
-function showPageDockPanel(dock, { hint = '', quote = '', explanation = null, language = '' } = {}) {
+/** Open the panel with only `hint`, or with the quoted text (and its `readings`) and its explanation. */
+function showPageDockPanel(dock, { hint = '', quote = '', readings = [], explanation = null, language = '', left = null } = {}) {
   dock.hint.textContent = hint;
   dock.hint.classList.toggle('tsukeru-hidden', !hint);
-  dock.quote.textContent = quote;
+  renderSentenceWithReadings(dock.quote, quote, readings);
   dock.quote.classList.toggle('tsukeru-hidden', !quote);
   if (explanation) {
-    renderTooltipExplanation(dock.result, explanation, language);
+    renderTooltipExplanation(dock.result, explanation, language, { sentence: quote, readings, left });
   } else {
     dock.result.replaceChildren();
     dock.result.classList.add('tsukeru-hidden');
@@ -259,12 +265,12 @@ function pageDockSelectionHint(selection) {
   return '';
 }
 
-/** The first-use notice in the dock panel, unless no account is connected (then nothing is sent). */
-async function pageDockNotice(dock, key, message) {
+/** The first-use notice in the dock panel, under the `quoted` text it is about, unless no account is connected (then nothing is sent). */
+async function pageDockNotice(dock, key, message, quoted = {}) {
   if (await noticeSeen(key)) return true;
   const token = await askBackground({ action: 'hasSupporterToken' });
   if (token?.success && token.account !== true) return true;
-  showPageDockPanel(dock);
+  showPageDockPanel(dock, quoted);
   await confirmNotice(dock.notice, key, message);
   hidePageDockPanel(dock);
   return true;
@@ -291,7 +297,7 @@ async function pageDockListen(dock) {
 }
 
 async function pageDockExplain(dock) {
-  const selection = pageDockReadSelection();
+  const selection = pageDockReadSelection({ withReadings: true });
   pageDockSelection = selection;
   renderPageDockSelection(dock);
   const language = TsukeruI18n.language();
@@ -306,8 +312,9 @@ async function pageDockExplain(dock) {
     showPageDockPanel(dock, { hint });
     return;
   }
-  const open = (explanation) => {
-    showPageDockPanel(dock, { quote: selection.text, explanation, language });
+  const quoted = { quote: selection.text, readings: selection.readings };
+  const open = (explanation, left = null) => {
+    showPageDockPanel(dock, { ...quoted, explanation, language, left });
     dock.explain.setAttribute('aria-expanded', 'true');
     dock.panelFor = key;
   };
@@ -328,9 +335,9 @@ async function pageDockExplain(dock) {
     'content_explain_notice',
     undefined,
     'This sentence will be sent to OpenAI to write the explanation, and OpenAI may use it to improve its models.'
-  ));
+  ), quoted);
   dock.explain.setAttribute('aria-busy', 'true');
-  showPageDockPanel(dock, { quote: selection.text, hint: t('content_explain_working', undefined, 'Explaining…') });
+  showPageDockPanel(dock, { ...quoted, hint: t('content_explain_working', undefined, 'Explaining…') });
   const response = await askBackground({ action: 'explainSentence', text: selection.text, language });
   dock.explain.removeAttribute('aria-busy');
   if (!response?.success || !response.explanation) {
@@ -341,7 +348,7 @@ async function pageDockExplain(dock) {
   shownExplanations.delete(key);
   shownExplanations.set(key, response.explanation);
   while (shownExplanations.size > MAX_SHOWN_EXPLANATIONS) shownExplanations.delete(shownExplanations.keys().next().value);
-  if (pageDock === dock && dock.root.isConnected) open(response.explanation);
+  if (pageDock === dock && dock.root.isConnected) open(response.explanation, response.left);
 }
 
 function setPageDockCollapsed(collapsed) {

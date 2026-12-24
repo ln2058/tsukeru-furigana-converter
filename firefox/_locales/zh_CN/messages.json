@@ -102,6 +102,12 @@
   "settings_page_dock_hint": {
     "message": "在已添加振假名的网页右下角显示振假名开关、朗读和解析按钮。"
   },
+  "settings_show_pitch": {
+    "message": "始终显示音调"
+  },
+  "settings_show_pitch_hint": {
+    "message": "关闭时，在词典弹窗中播放单词发音后才会显示。"
+  },
   "settings_auto_site": {
     "message": "在此网站上自动添加振假名"
   },
@@ -395,6 +401,9 @@
   },
   "content_explain_ai_note": {
     "message": "由 AI 生成，可能有错误。"
+  },
+  "content_explain_left_week": {
+    "message": "本周还剩 $1 次"
   },
   "content_explain_supporter": {
     "message": "句子解析是支持者专享功能。请以支持者身份登录 ezfurigana.com 后使用。"

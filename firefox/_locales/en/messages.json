@@ -102,6 +102,12 @@
   "settings_page_dock_hint": {
     "message": "Furigana on/off, Listen and Explain at the bottom right of pages with furigana."
   },
+  "settings_show_pitch": {
+    "message": "Always show pitch accent"
+  },
+  "settings_show_pitch_hint": {
+    "message": "When off, it appears in the dictionary popup once you play the word."
+  },
   "settings_auto_site": {
     "message": "Always add furigana on this site"
   },
@@ -395,6 +401,9 @@
   },
   "content_explain_ai_note": {
     "message": "Written by AI. It can contain mistakes."
+  },
+  "content_explain_left_week": {
+    "message": "$1 left this week"
   },
   "content_explain_supporter": {
     "message": "Sentence explanations are a Supporter feature. Sign in on ezfurigana.com as a Supporter to turn them on."

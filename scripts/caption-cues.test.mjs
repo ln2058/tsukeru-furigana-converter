@@ -234,7 +234,7 @@ for (const browserName of ['chrome', 'firefox']) {
     const pick = (name) => source.slice(source.indexOf(name), source.indexOf('\n}\n', source.indexOf(name)) + 3);
     const constants = source.match(/const CAPTION_SENTENCE_END_RE[^\n]*\n/)[0]
       + 'const CAPTION_SENTENCE_GAP_S = 3;\nconst CAPTION_SENTENCE_MAX_CHARS = 120;\n';
-    const sentenceAt = new Function(`${constants}${pick('function cueSentenceText')}${pick('function captionSentenceAt')}return captionSentenceAt;`)();
+    const sentenceAt = new Function(`${constants}${pick('function cueSentenceText')}${pick('function captionSentenceCues')}${pick('function captionSentenceAt')}return captionSentenceAt;`)();
     const cue = (start, end, text) => ({ start, end, text });
     const cues = [
       cue(0, 2, 'もう終わりだ。'), cue(2.2, 4, 'このノートに名前を'), cue(4.1, 6, '書かれた人間は'), cue(6.1, 8, '死ぬ。'),

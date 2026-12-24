@@ -98,6 +98,12 @@
   "settings_page_dock_hint": {
     "message": "Bật/tắt furigana, Nghe và Giải thích ở góc dưới bên phải của trang có furigana."
   },
+  "settings_show_pitch": {
+    "message": "Luôn hiện trọng âm cao độ"
+  },
+  "settings_show_pitch_hint": {
+    "message": "Khi tắt, trọng âm hiện trong cửa sổ từ điển sau khi bạn phát âm từ."
+  },
   "settings_auto_site": {
     "message": "Luôn thêm furigana trên trang web này"
   },
@@ -391,6 +397,9 @@
   },
   "content_explain_ai_note": {
     "message": "Do AI viết. Có thể có sai sót."
+  },
+  "content_explain_left_week": {
+    "message": "Còn $1 lượt tuần này"
   },
   "content_explain_supporter": {
     "message": "Giải thích câu là tính năng của Supporter. Hãy đăng nhập ezfurigana.com bằng tài khoản Supporter để bật."

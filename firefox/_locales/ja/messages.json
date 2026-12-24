@@ -102,6 +102,12 @@
   "settings_page_dock_hint": {
     "message": "ふりがなを付けたページの右下に、ふりがなの表示/非表示、読み上げ、解説のボタンを出します。"
   },
+  "settings_show_pitch": {
+    "message": "アクセントを常に表示"
+  },
+  "settings_show_pitch_hint": {
+    "message": "オフのときは、辞書ポップアップで単語の音声を再生すると表示されます。"
+  },
   "settings_auto_site": {
     "message": "このサイトでは常にふりがなを付ける"
   },
@@ -395,6 +401,9 @@
   },
   "content_explain_ai_note": {
     "message": "AIが作成した解説です。誤りを含むことがあります。"
+  },
+  "content_explain_left_week": {
+    "message": "今週はあと$1回"
   },
   "content_explain_supporter": {
     "message": "文の解説はサポーター限定の機能です。ezfurigana.com にサポーターとしてログインすると使えます。"

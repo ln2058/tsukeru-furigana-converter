@@ -220,6 +220,7 @@ for (const browserName of ['chrome', 'firefox']) {
         note: '',
       },
       limit: 50,
+      left: null,
     });
     const call = calls.find(({ url }) => url.endsWith('/api/extension/explain'));
     assert.equal(call.options.headers['x-tsukeru-supporter'], token);
@@ -247,9 +248,11 @@ for (const browserName of ['chrome', 'firefox']) {
     await api.storeSupporterHandoff({ plan: 'free', token, expiresAt }, now);
     const explains = () => calls.filter(({ url }) => url.endsWith('/api/extension/explain')).length;
 
-    await api.fetchSentenceExplanation('雨が降っている。', 'en');
+    const first = await api.fetchSentenceExplanation('雨が降っている。', 'en');
+    assert.equal(first.left, 2, 'a free account sees how many are left this week');
     const again = await api.fetchSentenceExplanation(' 雨が降っている。 ', 'en');
     assert.equal(again.explanation.translation, 'It is raining.');
+    assert.equal(again.left, null, 'nothing was asked, so the count is not known');
     assert.equal(explains(), 1, 'the second press uses no request and no try');
 
     const korean = await api.fetchSentenceExplanation('雨が降っている。', 'ko');

@@ -182,6 +182,14 @@
             <button type="button" class="segment" data-value="large" aria-pressed="false" data-i18n="settings_popup_size_large">Large</button>
           </div>
         </div>
+        <label class="setting-switch" for="showPitch">
+          <span class="setting-switch-text">
+            <span id="showPitchLabel" class="setting-switch-label" data-i18n="settings_show_pitch">Always show pitch accent</span>
+            <span id="showPitchHint" class="setting-hint" data-i18n="settings_show_pitch_hint">When off, it appears in the dictionary popup once you play the word.</span>
+          </span>
+          <input type="checkbox" id="showPitch" role="switch" aria-labelledby="showPitchLabel" aria-describedby="showPitchHint">
+          <span class="study-switch-track" aria-hidden="true"></span>
+        </label>
         <div class="auto-sites">
           <span id="autoSiteListLabel" class="setting-label" data-i18n="settings_auto_sites_list">Sites with automatic furigana</span>
           <ul id="autoSiteList" class="auto-site-list" aria-labelledby="autoSiteListLabel" hidden></ul>

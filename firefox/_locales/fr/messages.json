@@ -98,6 +98,12 @@
   "settings_page_dock_hint": {
     "message": "Activer les furigana, Écouter et Expliquer, en bas à droite des pages avec furigana."
   },
+  "settings_show_pitch": {
+    "message": "Toujours afficher l'accent de hauteur"
+  },
+  "settings_show_pitch_hint": {
+    "message": "Sinon, il apparaît dans la fenêtre du dictionnaire quand vous écoutez le mot."
+  },
   "settings_auto_site": {
     "message": "Toujours ajouter les furigana sur ce site"
   },
@@ -391,6 +397,9 @@
   },
   "content_explain_ai_note": {
     "message": "Rédigé par une IA. Peut contenir des erreurs."
+  },
+  "content_explain_left_week": {
+    "message": "Encore $1 cette semaine"
   },
   "content_explain_supporter": {
     "message": "L'explication des phrases est réservée aux Supporters. Connectez-vous sur ezfurigana.com en tant que Supporter pour l'activer."

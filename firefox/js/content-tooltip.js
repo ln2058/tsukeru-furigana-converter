@@ -7,13 +7,13 @@ Inputs:
 - Shown readings follow the furigana type (hiragana, katakana, romaji); word audio, the browser voice, and sentence readings use kana: the hiragana lookup reading, or the shown reading in hiragana.
 - Word states from the background store, word storage changes, and My Words display settings (Study mode, hidden readings on known words).
 - The shared i18n catalog and content-ui language and theme helper for extension-owned surfaces.
-- The dictionary popup size preference (`popupSize` in sync storage) and the clicked point and line boxes of the word.
+- The dictionary popup size preference (`popupSize`) and whether pitch marks always show (`showPitch`, both in sync storage) and the clicked point and line boxes of the word.
 - Additive wrapper metadata from current backends: `data-inflection` codes, `data-freq` tier, and `data-accent` (`reading:downstep`); kanji-breakdown `grade`, frequency-ordered `examples`, and KanjiVG `strokes`.
 
 Outputs:
 - Tooltip rendering updates with Japanese language tags for words/readings/examples, checked-word and Learning/Known requests to the background store, and report payload messages.
 - The card layout shared with the EZFurigana website: frequency badge, pitch-marked reading, form line with conjugation labels, Meaning / Kanji tabs, and a Kanji tab that loads on first open with stroke-order diagrams and KanjiVG attribution.
-- While EZFurigana offers sentence audio (`sentenceAudioAvailable`), a "Play sentence" line showing the sentence around the clicked word; otherwise "Explain" alone (account audio: a free account's weekly tries or a Supporter's), with "Explain" to its right: the sentence explained in the display language (connected accounts), opened below the line.
+- While EZFurigana offers sentence audio (`sentenceAudioAvailable`), a "Play sentence" line showing the sentence around the clicked word; otherwise one "Explain" button holding the sentence (account audio: a free account's weekly tries or a Supporter's), with "Explain" to its right: the sentence explained in the display language (connected accounts), opened below the line under the sentence itself, with the furigana the page has for it.
 - A play button, like the word's, at the end of each TKGJE example with a recorded reading (account audio, refused the same way as Play sentence).
 - A source footer on the right, as on the website: "Full entry on TKGJE ↗" for a TKGJE entry with its own page, otherwise "Source: TKGJE" or "Source: JMdict".
 - Refusals as toasts: a browser with no account connected is invited to sign in for free (Connect), and a free account past its tries is offered Supporter (pricing).
@@ -150,6 +150,7 @@ function scheduleTooltipReposition() {
 
 const TOOLTIP_SIZES = new Set(['small', 'medium', 'large']);
 let tooltipSizePreference = 'medium';
+let pitchAlwaysShown = false;
 
 function applyTooltipSizePreference(tooltip) {
   if (tooltip) tooltip.dataset.tsukeruSize = tooltipSizePreference;
@@ -158,13 +159,18 @@ function applyTooltipSizePreference(tooltip) {
 function loadTooltipSizePreference() {
   if (document.__tsukeruSizeListenerBound__) return;
   document.__tsukeruSizeListenerBound__ = true;
-  chrome.storage?.sync?.get({ popupSize: 'medium' })
-    .then(({ popupSize }) => {
+  chrome.storage?.sync?.get({ popupSize: 'medium', showPitch: false })
+    .then(({ popupSize, showPitch }) => {
+      pitchAlwaysShown = showPitch === true;
       tooltipSizePreference = TOOLTIP_SIZES.has(popupSize) ? popupSize : 'medium';
       applyTooltipSizePreference(dictionaryTooltip);
     })
     .catch(() => {});
   chrome.storage?.onChanged?.addListener((changes, area) => {
+    if (area === 'sync' && changes.showPitch) {
+      pitchAlwaysShown = changes.showPitch.newValue === true;
+      dictionaryTooltip?.classList.toggle('tsukeru-show-pitch', pitchAlwaysShown);
+    }
     if (area !== 'sync' || !changes.popupSize) return;
     const next = changes.popupSize.newValue;
     tooltipSizePreference = TOOLTIP_SIZES.has(next) ? next : 'medium';
@@ -306,6 +312,7 @@ async function showDefinitionTooltip(ruby, wordInfo, point = null, { trusted = f
   tooltip._asyncCoordinator?.reset(wordInfo.word);
 
   tooltip.dataset.word = wordInfo.word;
+  tooltip.classList.toggle('tsukeru-show-pitch', pitchAlwaysShown);
   if (tooltip._activeRuby && tooltip._activeRuby !== ruby) {
     tooltip._activeRuby.classList?.remove('tsukeru-active-word');
   }
@@ -511,8 +518,8 @@ function isTooltipDragHandle(tooltip, event) {
   if (!tooltip.classList.contains('show') || tooltip.classList.contains('tsukeru-sheet')) return false;
   const target = event.target;
   if (!target || typeof target.closest !== 'function') return false;
-  // Controls keep their clicks, and the headword stays selectable.
-  if (target.closest('button, a, input, select, textarea, [role="button"], [role="tab"], .tooltip-word-label')) return false;
+  // Controls keep their clicks, and the word and its reading stay selectable.
+  if (target.closest('button, a, input, select, textarea, [role="button"], [role="tab"], .tooltip-word-label, .tsukeru-reading-text')) return false;
   const header = tooltip.querySelector('.tsukeru-header-row');
   return Boolean(header) && event.clientY <= header.getBoundingClientRect().bottom;
 }
@@ -801,7 +808,7 @@ function moraIsHigh(index, downstep) {
   return index > 0 && index < downstep;
 }
 
-/** Same pitch drawing as the website: a line over high morae and a tick at the drop. */
+/** Same pitch drawing as the website: a line over high morae and a tick at the drop, unseen until `tsukeru-show-pitch`. */
 function renderTooltipReadingWithPitch(reading, accentValue) {
   const match = PITCH_ACCENT_RE.exec(String(accentValue || ''));
   if (!match || kata2hira(reading) !== match[1]) return escapeHtml(reading);
@@ -821,7 +828,7 @@ function renderTooltipReadingWithPitch(reading, accentValue) {
   return `<span class="tsukeru-pitch" title="${escapeHtml(title)}" aria-label="${escapeHtml(`${reading} ${title}`)}">${spans}</span>`;
 }
 
-/** "Play sentence" as the sentence it reads, the clicked word marked, and "Explain" (alone while sentence audio is off); empty without one. */
+/** "Play sentence" as the sentence it reads, the clicked word marked, and "Explain" beside it; one "Explain" button holding the sentence while sentence audio is off; empty without a sentence. */
 function renderTooltipSentenceLine(sentence, word) {
   if (!sentence) return '';
   const at = word ? sentence.indexOf(word) : -1;
@@ -833,13 +840,21 @@ function renderTooltipSentenceLine(sentence, word) {
     : `${lead}${escapeHtml(sentence.slice(from, at))}<mark class="tsukeru-sentence-word">${escapeHtml(word)}</mark>${escapeHtml(sentence.slice(at + word.length))}`;
   const label = t('content_play_sentence', undefined, 'Play sentence');
   const explainLabel = t('content_explain_sentence', undefined, 'Explain this sentence');
+  const explainText = escapeHtml(t('content_explain', undefined, 'Explain'));
   const explain = `<button type="button" class="tsukeru-explain-btn" title="${escapeHtml(explainLabel)}"
-          aria-label="${escapeHtml(explainLabel)}" aria-expanded="false">${escapeHtml(t('content_explain', undefined, 'Explain'))}</button>`;
-  // Without sentence audio the sentence is here only to be explained, as on the website.
-  if (!sentenceAudioOn) return `
+          aria-label="${escapeHtml(explainLabel)}" aria-expanded="false"><span class="tsukeru-explain-label">${explainText}</span></button>`;
+  // Without sentence audio the row is one button: the sentence, on one line from shortly before the word, and "Explain".
+  if (!sentenceAudioOn) {
+    const start = at > 8 ? at - 6 : 0;
+    const line = at < 0
+      ? escapeHtml(sentence)
+      : `${start > 0 ? '…' : ''}${escapeHtml(sentence.slice(start, at))}<mark class="tsukeru-sentence-word">${escapeHtml(word)}</mark>${escapeHtml(sentence.slice(at + word.length))}`;
+    return `
       <div class="tsukeru-sentence-row">
-      ${explain}
+      <button type="button" class="tsukeru-explain-btn tsukeru-explain-line" title="${escapeHtml(explainLabel)}"
+          aria-label="${escapeHtml(`${explainLabel}: ${sentence}`)}" aria-expanded="false"><span class="tsukeru-explain-preview" lang="ja">${line}</span><span class="tsukeru-explain-label">${explainText}</span></button>
       </div>`;
+  }
   return `
       <div class="tsukeru-sentence-row">
       <button type="button" class="tsukeru-sentence-play" data-sentence="${escapeHtml(sentence)}"
@@ -851,11 +866,12 @@ function renderTooltipSentenceLine(sentence, word) {
       </div>`;
 }
 
-/** Below the sentence line: Explain's notice and where the explanation opens. */
+/** Below the sentence line: the sentence Explain is about, its notice, and where the explanation opens. */
 function renderTooltipExplainPanel(sentence) {
   if (!sentence) return '';
   return `
       <div class="tsukeru-explain" data-sentence="${escapeHtml(sentence)}">
+          <p class="tsukeru-explain-sentence tsukeru-hidden" lang="ja"></p>
           <div class="tsukeru-explain-notice tsukeru-hidden" role="status"></div>
           <div class="tsukeru-explain-result tsukeru-hidden" aria-live="polite"></div>
       </div>`;
@@ -884,15 +900,20 @@ function renderFrequencyBadge(tier) {
   return `<span class="tooltip-badge tsukeru-badge-freq" data-freq="${tier}" title="${escapeHtml(t('content_frequency_title', undefined, 'How often this word appears in everyday Japanese'))}">${escapeHtml(labels[tier])}</span>`;
 }
 
-function renderTooltipHeaderHtml(wordInfo, controlsHtml = '') {
+/** One row: the word, its reading and badges, then report and audio, with the close button in the corner. */
+function renderTooltipHeaderHtml(wordInfo, controlsHtml = '', { readingHtml = '', actionsHtml = '' } = {}) {
   const info = normalizeTooltipWordInfo(wordInfo);
   const { jlpt, pos, posCategory } = getTooltipMetadata(info);
   const badges = `${jlpt ? `<span class="tooltip-badge tooltip-jlpt-badge tsukeru-badge-jlpt" data-jlpt="${jlpt}">N${jlpt}</span>` : ''}${renderFrequencyBadge(String(info.freq || ''))}${pos ? `<span class="tooltip-badge tooltip-pos-badge tooltip-pos-${posCategory} tsukeru-badge-pos">${escapeHtml(pos)}</span>` : ''}`;
   const controls = controlsHtml ? `<div class="tsukeru-header-right">${controlsHtml}</div>` : '';
   return `
     <div class="tooltip-word tooltip-word-header tsukeru-header-row">
-      <span class="tooltip-word-label" lang="ja">${escapeHtml(String(info.word || ''))}</span>
-      ${badges}
+      <div class="tsukeru-header-main">
+        <span class="tooltip-word-label" lang="ja">${escapeHtml(String(info.word || ''))}</span>
+        ${readingHtml ? `<div class="tooltip-reading tsukeru-reading-text" lang="ja">${readingHtml}</div>` : ''}
+        ${badges ? `<span class="tsukeru-header-badges">${badges}</span>` : ''}
+      </div>
+      ${actionsHtml ? `<div class="tooltip-reading-actions tsukeru-reading-actions">${actionsHtml}</div>` : ''}
       ${controls}
     </div>`;
 }
@@ -974,7 +995,7 @@ function getDictionarySourceHtml(normalized) {
 }
 
 const EXAMPLE_ID_RE =/^[0-9]{5}_[A-Za-z0-9_-]{1,100}$/;
-const SPEAKER_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7H3a1 1 0 00-1 1v4a1 1 0 001 1h2l4 3V4L5 7z"/><path d="M13.5 7.5a3 3 0 010 5"/></svg>';
+const SPEAKER_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4.5L6 7.5H3.5a1 1 0 00-1 1v3a1 1 0 001 1H6l3.5 3z"/><path d="M12.6 7.6a3.4 3.4 0 010 4.8"/><path d="M14.9 5.3a6.6 6.6 0 010 9.4"/></svg>';
 
 function normalizeTkgjeExamples(examples, senses, definitionLang = 'en') {
   if (!Array.isArray(examples)) return;
@@ -1112,8 +1133,8 @@ function appendAttachedExamples(tooltip, senses) {
     const english = document.createElement('div');
     english.className = 'tsukeru-example-en';
     english.lang = example.translationLang || 'en';
-    if (example.translationLang && example.translationLang !== 'en') appendDictionaryRubyText(english, `- ${example.english}`);
-    else english.textContent = `- ${example.english}`;
+    if (example.translationLang && example.translationLang !== 'en') appendDictionaryRubyText(english, example.english);
+    else english.textContent = example.english;
     item.append(japanese);
     if (example.english) item.append(english);
     container.replaceChildren(item);
@@ -1147,38 +1168,38 @@ function renderDefinitionTooltip(tooltip, wordInfo, data) {
   const displayWord = wordInfo.word;
   let html = renderTooltipHeaderHtml(headerWordInfo, `
     <button type="button" class="tooltip-close tsukeru-tooltip-close" aria-label="${escapeHtml(t('content_close', undefined, 'Close'))}">&times;</button>
-  `);
-
-  html += `
-      <div class="tooltip-reading-row tsukeru-reading-row">
-          <div class="tooltip-reading tsukeru-reading-text" lang="ja">${renderTooltipReadingWithPitch(readingText, wordInfo.accent)}</div>
-          <div class="tooltip-reading-actions tsukeru-reading-actions">
-              <button type="button" class="tooltip-audio-btn tsukeru-tooltip-speaker"
-                  aria-label="${escapeHtml(t('content_play_pronunciation', undefined, 'Play pronunciation'))}"
-                  data-reading="${escapeHtml(audioReading)}"
-                  data-word="${escapeHtml(displayWord)}"
-                  title="${escapeHtml(t('content_play_pronunciation', undefined, 'Play pronunciation'))}">
-                  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M5 7H3a1 1 0 00-1 1v4a1 1 0 001 1h2l4 3V4L5 7z"/>
-                      <path d="M13.5 7.5a3 3 0 010 5"/>
-                  </svg>
-              </button>
+  `, {
+    readingHtml: renderTooltipReadingWithPitch(readingText, wordInfo.accent),
+    actionsHtml: `
               <button type="button" class="tooltip-report-btn tsukeru-tooltip-report-btn"
                   aria-label="${escapeHtml(t('content_report_wrong_reading', undefined, 'Report wrong reading'))}"
                   data-reading="${escapeHtml(readingText)}"
                   data-word="${escapeHtml(displayWord)}"
                   title="${escapeHtml(t('content_report_wrong_reading', undefined, 'Report wrong reading'))}">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
                       <line x1="4" y1="22" x2="4" y2="15"></line>
                   </svg>
               </button>
-          </div>
-      </div>`;
+              <button type="button" class="tooltip-audio-btn tsukeru-tooltip-speaker"
+                  aria-label="${escapeHtml(t('content_play_pronunciation', undefined, 'Play pronunciation'))}"
+                  data-reading="${escapeHtml(audioReading)}"
+                  data-word="${escapeHtml(displayWord)}"
+                  title="${escapeHtml(t('content_play_pronunciation', undefined, 'Play pronunciation'))}">
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9.5 4.5L6 7.5H3.5a1 1 0 00-1 1v3a1 1 0 001 1H6l3.5 3z"/>
+                      <path d="M12.6 7.6a3.4 3.4 0 010 4.8"/>
+                      <path d="M14.9 5.3a6.6 6.6 0 010 9.4"/>
+                  </svg>
+              </button>
+    `,
+  });
 
   html += renderTooltipFormLine(wordInfo, displayWord);
   const sentenceWord = String(wordInfo.surface || displayWord || '');
-  const tooltipSentence = tooltip._activeRuby ? plainWordSentence(tooltip._activeRuby, sentenceWord) : '';
+  const sentenceContext = tooltip._activeRuby ? wordSentenceWithReadings(tooltip._activeRuby, sentenceWord) : { sentence: '', shown: [] };
+  const tooltipSentence = sentenceContext.sentence;
+  tooltip._explainContext = { word: sentenceWord, sentence: tooltipSentence, readings: sentenceContext.shown };
   html += renderTooltipSentenceLine(tooltipSentence, sentenceWord);
   html += renderTooltipExplainPanel(tooltipSentence);
 
@@ -1368,6 +1389,13 @@ async function lookupDefinition(word, lookupReading = '', readingType = '') {
 function speakWord(word, reading, buttonElement) {
   if (!word) return;
   if (buttonElement) buttonElement.classList.add('speaking');
+  // The pitch marks show from the first time the word's recording plays until another word
+  // opens. The browser voice may not follow them, so it does not bring them out.
+  const tooltip = buttonElement?.closest?.('.tsukeru-word-tooltip');
+  const lookup = tooltip?._lookupVersion;
+  const showPitch = () => {
+    if (tooltip && tooltip._lookupVersion === lookup) tooltip.classList.add('tsukeru-show-pitch');
+  };
   // The browser voice reads kana as written; kanji it may misread.
   const spoken = isKanaReading(reading) ? reading : word;
 
@@ -1389,7 +1417,7 @@ function speakWord(word, reading, buttonElement) {
       if (buttonElement) buttonElement.classList.remove('speaking');
       fallbackTTS(spoken, buttonElement);
     };
-    audio.play().catch(() => {
+    audio.play().then(showPitch, () => {
       if (buttonElement) buttonElement.classList.remove('speaking');
       fallbackTTS(spoken, buttonElement);
     });
@@ -1525,8 +1553,58 @@ function explainTextElement(tag, className, text, lang) {
   return node;
 }
 
-/** Fill `box` with an explanation: the translation, the points, the note, and the AI line. */
-function renderTooltipExplanation(box, explanation, language) {
+/** Append `text` to `target`, with `readings` ([start, length, reading]) as ruby. */
+function appendRubyText(target, text, readings) {
+  let at = 0;
+  for (const [start, length, reading] of readings) {
+    if (start < at || start + length > text.length) continue;
+    if (start > at) target.append(document.createTextNode(text.slice(at, start)));
+    const ruby = document.createElement('ruby');
+    const rt = document.createElement('rt');
+    rt.textContent = reading;
+    ruby.append(document.createTextNode(text.slice(start, start + length)), rt);
+    target.append(ruby);
+    at = start + length;
+  }
+  if (at < text.length) target.append(document.createTextNode(text.slice(at)));
+}
+
+/** The readings of a sentence that fall inside its part from `from` to `to`, counted from that part's start. */
+function readingsWithin(readings, from, to) {
+  return readings.filter(([start, length]) => start >= from && start + length <= to)
+    .map(([start, length, reading]) => [start - from, length, reading]);
+}
+
+/** Fill `box` with a sentence and the readings the page shows for it, `word` marked when it is in it. */
+function renderSentenceWithReadings(box, sentence, readings = [], word = '') {
+  box.replaceChildren();
+  let from = word ? sentence.indexOf(word) : -1;
+  if (from < 0) {
+    appendRubyText(box, sentence, readings);
+    return;
+  }
+  let to = from + word.length;
+  // A reading over more than the word is marked whole.
+  for (const [start, length] of readings) {
+    if (start < to && start + length > from) {
+      from = Math.min(from, start);
+      to = Math.max(to, start + length);
+    }
+  }
+  const mark = document.createElement('mark');
+  mark.className = 'tsukeru-sentence-word';
+  appendRubyText(mark, sentence.slice(from, to), readingsWithin(readings, from, to));
+  appendRubyText(box, sentence.slice(0, from), readingsWithin(readings, 0, from));
+  box.append(mark);
+  appendRubyText(box, sentence.slice(to), readingsWithin(readings, to, sentence.length));
+}
+
+/**
+ * Fill `box` with an explanation: the translation, the points, the note, and the AI line.
+ * With the `sentence` and its `readings`, the pieces quoted from it get furigana too.
+ * `left` is how many a free account has left this week, when the answer said so.
+ */
+function renderTooltipExplanation(box, explanation, language, { sentence = '', readings = [], left = null } = {}) {
   box.setAttribute('lang', language);
   box.replaceChildren(explainTextElement('p', 'tsukeru-explain-translation', explanation.translation));
   if (explanation.points.length) {
@@ -1534,8 +1612,11 @@ function renderTooltipExplanation(box, explanation, language) {
     list.className = 'tsukeru-explain-points';
     explanation.points.forEach((point) => {
       const item = document.createElement('li');
+      const piece = explainTextElement('span', 'tsukeru-explain-piece', '', 'ja');
+      const at = sentence.indexOf(point.japanese);
+      appendRubyText(piece, point.japanese, at < 0 ? [] : readingsWithin(readings, at, at + point.japanese.length));
       item.append(
-        explainTextElement('span', 'tsukeru-explain-piece', point.japanese, 'ja'),
+        piece,
         explainTextElement('span', 'tsukeru-explain-text', point.explanation),
       );
       list.append(item);
@@ -1543,7 +1624,11 @@ function renderTooltipExplanation(box, explanation, language) {
     box.append(list);
   }
   if (explanation.note) box.append(explainTextElement('p', 'tsukeru-explain-note', explanation.note));
-  box.append(explainTextElement('p', 'tsukeru-explain-ai', t('content_explain_ai_note', undefined, 'Written by AI. It can contain mistakes.')));
+  const footer = explainTextElement('p', 'tsukeru-explain-ai', t('content_explain_ai_note', undefined, 'Written by AI. It can contain mistakes.'));
+  if (Number.isInteger(left)) {
+    footer.append(' ', explainTextElement('span', 'tsukeru-explain-left', t('content_explain_left_week', [String(left)], `${left} left this week`)));
+  }
+  box.append(footer);
   box.classList.remove('tsukeru-hidden');
 }
 
@@ -1573,6 +1658,23 @@ function confirmNotice(notice, key, message) {
   });
 }
 
+/** Show or hide the sentence above its explanation; the row above keeps only its buttons meanwhile, so it is not there twice. */
+function showExplainSentence(tooltip, panel, shown) {
+  const line = panel.querySelector('.tsukeru-explain-sentence');
+  if (!line) return;
+  const { sentence, readings, word } = explainContextFor(tooltip, panel);
+  if (shown) renderSentenceWithReadings(line, sentence, readings, word);
+  line.classList.toggle('tsukeru-hidden', !shown);
+  tooltip.querySelector('.tsukeru-sentence-row')?.classList.toggle('tsukeru-explaining', shown);
+}
+
+/** The panel's sentence with the readings and clicked word the tooltip was rendered with. */
+function explainContextFor(tooltip, panel) {
+  const sentence = panel.dataset.sentence || '';
+  const context = tooltip._explainContext;
+  return context?.sentence === sentence ? context : { sentence, readings: [], word: '' };
+}
+
 /** Wire "Explain" for a freshly rendered tooltip: toggle a shown explanation, or ask for one. */
 function bindSentenceExplain(tooltip, button) {
   const panel = tooltip.querySelector('.tsukeru-explain');
@@ -1583,11 +1685,13 @@ function bindSentenceExplain(tooltip, button) {
   const language = TsukeruI18n.language();
   const key = `${language}\n${sentence}`;
   const wordElement = tooltip._activeRuby || null;
-  const open = (box, toggle, explanation) => {
-    renderTooltipExplanation(box, explanation, language);
+  const open = (target, toggle, explanation, left = null) => {
+    const { readings } = explainContextFor(tooltip, target);
+    showExplainSentence(tooltip, target, true);
+    renderTooltipExplanation(target.querySelector('.tsukeru-explain-result'), explanation, language, { sentence, readings, left });
     toggle.setAttribute('aria-expanded', 'true');
   };
-  if (shownExplanations.has(key)) open(result, button, shownExplanations.get(key));
+  if (shownExplanations.has(key)) open(panel, button, shownExplanations.get(key));
 
   button.onclick = async (event) => {
     event.stopPropagation();
@@ -1595,11 +1699,13 @@ function bindSentenceExplain(tooltip, button) {
     notice.classList.add('tsukeru-hidden');
     if (!result.classList.contains('tsukeru-hidden')) {
       result.classList.add('tsukeru-hidden');
+      showExplainSentence(tooltip, panel, false);
       button.setAttribute('aria-expanded', 'false');
       return;
     }
     if (result.childElementCount) {
       result.classList.remove('tsukeru-hidden');
+      showExplainSentence(tooltip, panel, true);
       button.setAttribute('aria-expanded', 'true');
       return;
     }
@@ -1610,6 +1716,8 @@ function bindSentenceExplain(tooltip, button) {
       refuse('account_required');
       return;
     }
+    // The notice says this sentence will be sent, so it is there to see first.
+    if (panel.isConnected) showExplainSentence(tooltip, panel, true);
     if (!(await noticeSeen(EXPLAIN_NOTICE_KEY))) {
       await confirmNotice(notice, EXPLAIN_NOTICE_KEY, t(
         'content_explain_notice',
@@ -1618,12 +1726,14 @@ function bindSentenceExplain(tooltip, button) {
       ));
     }
     button.disabled = true;
-    const idle = button.textContent;
-    button.textContent = t('content_explain_working', undefined, 'Explaining…');
+    const label = button.querySelector('.tsukeru-explain-label') || button;
+    const idle = label.textContent;
+    label.textContent = t('content_explain_working', undefined, 'Explaining…');
     const response = await askBackground({ action: 'explainSentence', text: sentence, language });
     button.disabled = false;
-    button.textContent = idle;
+    label.textContent = idle;
     if (!response?.success || !response.explanation) {
+      if (panel.isConnected) showExplainSentence(tooltip, panel, false);
       refuse(response?.error);
       return;
     }
@@ -1633,15 +1743,14 @@ function bindSentenceExplain(tooltip, button) {
     shownExplanations.set(key, response.explanation);
     while (shownExplanations.size > MAX_SHOWN_EXPLANATIONS) shownExplanations.delete(shownExplanations.keys().next().value);
     if (panel.isConnected) {
-      open(result, button, response.explanation);
+      open(panel, button, response.explanation, response.left);
       return;
     }
     // The tooltip re-rendered while waiting: show it in the panel that replaced this one.
     const live = [...(dictionaryTooltip?.querySelectorAll('.tsukeru-explain') || [])]
       .find((candidate) => candidate.dataset.sentence === sentence);
-    const box = live?.querySelector('.tsukeru-explain-result');
     const toggle = dictionaryTooltip?.querySelector('.tsukeru-explain-btn');
-    if (box && toggle) open(box, toggle, response.explanation);
+    if (live && toggle) open(live, toggle, response.explanation, response.left);
   };
 }
 
@@ -2076,14 +2185,10 @@ function wordIdentityOf(element) {
   return rules && element ? rules.identityForWordInfo(getAnalysisWordData(element)) : null;
 }
 
-/** The plain sentence around a word, without readings, at most 120 characters. */
-function plainWordSentence(element, word) {
-  return wordSentenceWithReadings(element, word).sentence;
-}
-
 /**
  * The plain sentence around a word and the readings Tsukeru gave the words
- * in it, as [start, length, reading, word id] spans (as on EZFurigana).
+ * in it, as [start, length, reading, word id] spans (as on EZFurigana);
+ * `shown` are the readings in the page's own kana or romaji, for display.
  */
 function wordSentenceWithReadings(element, word) {
   try {
@@ -2095,11 +2200,11 @@ function wordSentenceWithReadings(element, word) {
       || wordRules()?.fitSentence(getPlainTextFromHtml(extractSentenceContext(element)), word) || '';
     // A "sentence" that is only the word adds nothing: no Play sentence, Explain or saved sentence.
     if (!sentence || wordRules()?.isWordOnlySentence(sentence, word, getAnalysisWordData(element).word)) {
-      return { sentence: '', readings: [] };
+      return { sentence: '', readings: [], shown: [] };
     }
-    return found?.sentence ? found : { sentence, readings: [] };
+    return found?.sentence ? found : { sentence, readings: [], shown: [] };
   } catch (_) {
-    return { sentence: '', readings: [] };
+    return { sentence: '', readings: [], shown: [] };
   }
 }
 
@@ -2121,14 +2226,17 @@ function sentenceKanaReading(info) {
   return info.surface && info.surface === info.dictForm && isKanaReading(lookup) ? lookup : '';
 }
 
-/** A page word's reading and identity for its sentence span, or null for words without one. */
+/** A page word's readings (`reading` in hiragana, `shown` as on the page) and identity for its sentence span, or null for words without one. */
 function sentenceWordOf(node) {
   if (!isAnalysisWordElement(node) || resolveAnalysisWordElement(node) !== node) return null;
   const info = getAnalysisWordData(node);
   const reading = sentenceKanaReading(info);
-  if (!reading) return null;
+  const shown = String(info.surfaceReading || '').trim() || reading;
+  if (!shown) return null;
   return {
     reading,
+    shown,
+    surface: info.surface || '',
     id: wordRules()?.identityForWordInfo(info)?.id || '',
     // A later part of a word split across inline tags (content-dom.js).
     continued: node.getAttribute?.('data-tsukeru-continued') === '1',
@@ -2146,17 +2254,12 @@ const SENTENCE_SKIP_TAGS = new Set(['RT', 'RP', 'SCRIPT', 'STYLE', 'NOSCRIPT', '
 const SENTENCE_SCAN_LIMIT = 20000;
 
 /**
- * Text of the word's nearest block, without readings, with a line break at
- * every nested block and <br>, where the word sits in it, and where each
- * page word with a reading sits in it (`words`, in order). Bounded: a word
- * further than SENTENCE_SCAN_LIMIT characters into its block gives null.
+ * The text of `container` without readings, with a line break at every nested
+ * block and <br>, where `element` sits in it (-1 without one), and where each
+ * page word with a reading sits in it (`words`, in order). Stops after
+ * SENTENCE_SCAN_LIMIT characters.
  */
-function blockTextAround(element) {
-  if (!element?.parentElement) return null;
-  let container = element.parentElement;
-  // A line in the Lines panel ends at its text: the time beside it is not part of the sentence.
-  while (container && !SENTENCE_BLOCK_TAGS.has(container.tagName) && !container.matches?.(TRANSCRIPT_TEXT_SELECTOR)) container = container.parentElement;
-  container = container || element.parentElement;
+function textWithWords(container, element = null) {
   let text = '';
   let start = -1;
   let end = -1;
@@ -2178,13 +2281,35 @@ function blockTextAround(element) {
     if (unit && text.length > from) {
       const last = words[words.length - 1];
       if (unit.continued && last && last.to === from) last.to = text.length;
-      else words.push({ from, to: text.length, reading: unit.reading, id: unit.id });
+      else words.push({ from, to: text.length, reading: unit.reading, shown: unit.shown || unit.reading, surface: unit.surface || '', id: unit.id });
     }
     if (node === element) end = text.length;
     if (block) text += '\n';
   };
   visit(container);
-  return start >= 0 && end >= start ? { text, start, end, words } : null;
+  return { text, start, end, words };
+}
+
+/**
+ * `textWithWords` of the word's nearest block. Bounded: a word further than
+ * SENTENCE_SCAN_LIMIT characters into its block gives null.
+ */
+function blockTextAround(element) {
+  if (!element?.parentElement) return null;
+  let container = element.parentElement;
+  // A line in the Lines panel ends at its text: the time beside it is not part of the sentence.
+  while (container && !SENTENCE_BLOCK_TAGS.has(container.tagName) && !container.matches?.(TRANSCRIPT_TEXT_SELECTOR)) container = container.parentElement;
+  const around = textWithWords(container || element.parentElement, element);
+  return around.start >= 0 && around.end >= around.start ? around : null;
+}
+
+/** The whole words in `container` as {surface, shown} for `shownReadings`; a word only partly there is left out. */
+function wholeWordsIn(container) {
+  const plain = (value) => String(value || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  const { text, words } = textWithWords(container);
+  return words.map((word) => ({ surface: plain(text.slice(word.from, word.to)), full: plain(word.surface), shown: word.shown }))
+    .filter((word) => word.surface && (!word.full || word.full === word.surface))
+    .map(({ surface, shown }) => ({ surface, shown }));
 }
 
 function noteLocalWordState(record) {
@@ -2332,8 +2457,10 @@ function ankiErrorMessage(code) {
  * footer, the same controls as the website popup. Tapping the selected state again hides the
  * word (neither is selected then, as for an easy word that was not added).
  * Review first puts the word in Learning and first in line; the switch follows.
+ * A reader who sends cards straight to Anki desktop gets "Add to Anki" in its place: for anyone
+ * else that would only repeat what the lookup did, since My Words sends its new words together.
  */
-function renderTooltipProgress(tooltip, record) {
+function renderTooltipProgress(tooltip, record, { ankiDirect = false } = {}) {
   tooltip.querySelectorAll('.tooltip-progress, .tooltip-progress-foot').forEach((node) => node.remove());
   if (!record) return;
   if (!tooltip.querySelector('.tsukeru-header-row')) return;
@@ -2415,14 +2542,23 @@ function renderTooltipProgress(tooltip, record) {
   // The note takes its own line above the buttons while it shows.
   const foot = document.createElement('div');
   foot.className = 'tooltip-progress-foot';
-  foot.append(status, group, first, anki);
+  foot.append(status, group, ankiDirect ? anki : first);
   tooltip.appendChild(foot);
 }
 
+/** Whether cards go straight to Anki desktop (turned on in My Words; bg-anki checks the permission when one is sent). */
+async function ankiDirectOn() {
+  try {
+    return (await chrome.storage.local.get({ ankiDirect: false })).ankiDirect === true;
+  } catch (_) {
+    return false;
+  }
+}
+
 async function bindTooltipProgress(tooltip, recordPromise, token) {
-  const record = await recordPromise;
+  const [record, ankiDirect] = await Promise.all([recordPromise, ankiDirectOn()]);
   if (tooltip._lookupVersion !== token || !tooltip.classList.contains('show')) return;
-  renderTooltipProgress(tooltip, record);
+  renderTooltipProgress(tooltip, record, { ankiDirect });
   requestAnimationFrame(() => positionTooltip(tooltip._activeRuby, tooltip));
 }
 

@@ -73,6 +73,30 @@ for (const browser of ['chrome', 'firefox']) {
     assert.deepEqual(calls.anki[1], ['storeMediaFile', { filename: sentWord.image, data: 'AAAA' }]);
   });
 
+  test(`${browser} the dictionary popup has one button beside the switch: Add to Anki only with Anki desktop on`, async () => {
+    const source = readFileSync(new URL(`../${browser}/js/content-tooltip.js`, import.meta.url), 'utf8');
+    const element = () => ({
+      children: [], dataset: {}, setAttribute() {}, removeAttribute() {}, getAttribute: () => null, addEventListener() {},
+      append(...items) { this.children.push(...items); }, appendChild(item) { this.children.push(item); },
+    });
+    const footer = async (stored) => {
+      const tooltip = {
+        ...element(), _lookupVersion: 1, classList: { contains: () => true }, querySelectorAll: () => [], querySelector: () => ({}),
+      };
+      const sandbox = {
+        document: { createElement: element }, t: (_key, _subs, fallback) => fallback, requestAnimationFrame() {},
+        chrome: { storage: { local: { get: async (defaults) => ({ ...defaults, ...stored }) } } },
+      };
+      const start = source.indexOf('function renderTooltipProgress');
+      const end = source.indexOf('\n}\n', source.indexOf('async function bindTooltipProgress')) + 2;
+      vm.runInNewContext(`${source.slice(start, end)}\nglobalThis.bind = bindTooltipProgress;`, sandbox);
+      await sandbox.bind(tooltip, Promise.resolve({ word: '傘', state: 'learning' }), 1);
+      return tooltip.children[0].children.slice(2).map((button) => button.textContent);
+    };
+    assert.deepEqual(await footer({}), ['Review first']);
+    assert.deepEqual(await footer({ ankiDirect: true }), ['Add to Anki']);
+  });
+
   test(`${browser} a page may only add a word, and without the permission nothing reaches Anki`, async () => {
     const page = { id: 'self', tab: { id: 1 } };
     const { ask } = load(browser);

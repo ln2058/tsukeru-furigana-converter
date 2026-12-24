@@ -98,6 +98,12 @@
   "settings_page_dock_hint": {
     "message": "Ligar ou desligar o furigana, Ouvir e Explicar, no canto inferior direito das páginas com furigana."
   },
+  "settings_show_pitch": {
+    "message": "Sempre mostrar o acento tonal"
+  },
+  "settings_show_pitch_hint": {
+    "message": "Quando desativado, aparece na janela do dicionário ao reproduzir a palavra."
+  },
   "settings_auto_site": {
     "message": "Sempre adicionar furigana neste site"
   },
@@ -391,6 +397,9 @@
   },
   "content_explain_ai_note": {
     "message": "Escrito por IA. Pode conter erros."
+  },
+  "content_explain_left_week": {
+    "message": "Disponíveis nesta semana: $1"
   },
   "content_explain_supporter": {
     "message": "As explicações de frases são um recurso de Supporter. Entre em ezfurigana.com como Supporter para ativá-las."

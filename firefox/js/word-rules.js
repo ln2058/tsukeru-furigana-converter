@@ -194,6 +194,45 @@ Security Notes:
     return [at + written.slice(0, head).join('').length, base.length, over, typeof id === 'string' ? id : ''];
   }
 
+  /**
+   * Where a word's reading goes in a sentence as the page shows it, as
+   * [start, length, reading]: kana (hiragana or katakana) over the kanji only,
+   * romaji over the whole word. Null without kanji or a reading.
+   */
+  function shownReadingSpan(surface, reading, at) {
+    const shown = String(reading || '').replace(/[.*]/g, '').trim();
+    if (!shown || !KANJI_RE.test(surface) || KANJI_RE.test(shown)) return null;
+    if (!KANA_READING_RE.test(shown)) {
+      return charLength(shown) <= 2 * MAX_READING_LENGTH ? [at, surface.length, shown] : null;
+    }
+    const span = readingSpan(surface, shown, at);
+    if (!span) return null;
+    // readingSpan answers in hiragana; keep the page's own kana.
+    const head = charLength(surface.slice(0, span[0] - at));
+    return [span[0], span[1], Array.from(shown).slice(head, head + charLength(span[2])).join('')];
+  }
+
+  /** Calls `add(word, start)` for each of `words` ({surface}, in order) found again in `sentence`. */
+  function locateWords(sentence, words, add) {
+    let cursor = 0;
+    words.forEach((word) => {
+      const at = word.surface ? sentence.indexOf(word.surface, cursor) : -1;
+      if (at < 0) return;
+      cursor = at + word.surface.length;
+      add(word, at);
+    });
+  }
+
+  /** The readings the page shows for `words` ({surface, shown}, in order) as spans into `sentence`. */
+  function shownReadings(sentence, words) {
+    const spans = [];
+    locateWords(String(sentence || ''), Array.isArray(words) ? words : [], (word, at) => {
+      const span = spans.length < MAX_SENTENCE_READINGS ? shownReadingSpan(word.surface, word.shown, at) : null;
+      if (span) spans.push(span);
+    });
+    return spans;
+  }
+
   /** Valid reading spans for `sentence` (the website's checks), or none. */
   function boundedReadings(sentence, readings) {
     if (!sentence || !Array.isArray(readings)) return [];
@@ -210,24 +249,22 @@ Security Notes:
    * The sentence holding text[start, end) and the readings of the page's
    * words inside it. `words` are {from, to, reading, id} ranges in `text`,
    * in order; each is found again in the fitted sentence, whose spaces were
-   * collapsed and which may be cut.
+   * collapsed and which may be cut. `readings` are kept with a word; `shown`
+   * are the page's own (`shown` in a word), for showing the sentence.
    */
   function sentenceWithReadingsAt(text, start, end, word = '', words = []) {
     const value = String(text || '');
     const { begin, stop } = sentenceRange(value, start, end);
     const sentence = fitSentence(value.slice(begin, stop), word);
+    const inside = (Array.isArray(words) ? words : [])
+      .filter((unit) => unit.from >= begin && unit.to <= stop)
+      .map((unit) => ({ ...unit, surface: value.slice(unit.from, unit.to).replace(/\s+/g, ' ').trim() }));
     const readings = [];
-    let cursor = 0;
-    (Array.isArray(words) ? words : []).forEach((unit) => {
-      if (readings.length >= MAX_SENTENCE_READINGS || !(unit.from >= begin && unit.to <= stop)) return;
-      const surface = value.slice(unit.from, unit.to).replace(/\s+/g, ' ').trim();
-      const at = surface ? sentence.indexOf(surface, cursor) : -1;
-      if (at < 0) return;
-      cursor = at + surface.length;
-      const span = readingSpan(surface, unit.reading, at, unit.id);
+    locateWords(sentence, inside, (unit, at) => {
+      const span = readings.length < MAX_SENTENCE_READINGS ? readingSpan(unit.surface, unit.reading, at, unit.id) : null;
       if (span) readings.push(span);
     });
-    return { sentence, readings };
+    return { sentence, readings, shown: shownReadings(sentence, inside) };
   }
 
   /** The record's readings for each sentence it keeps: `readings` for `sentence`, earlier ones for the rest. */
@@ -837,6 +874,7 @@ Security Notes:
     plainSentenceFromHtml,
     sentenceAt,
     sentenceWithReadingsAt,
+    shownReadings,
     removeState,
     removeWord,
     cleanExplanation,

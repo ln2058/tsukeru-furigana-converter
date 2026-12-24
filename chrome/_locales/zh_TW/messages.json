@@ -102,6 +102,12 @@
   "settings_page_dock_hint": {
     "message": "在已加上振假名的網頁右下角顯示振假名開關、朗讀和解說按鈕。"
   },
+  "settings_show_pitch": {
+    "message": "一律顯示重音"
+  },
+  "settings_show_pitch_hint": {
+    "message": "關閉時，在字典彈出視窗播放單字發音後才會顯示。"
+  },
   "settings_auto_site": {
     "message": "在此網站一律加上振假名"
   },
@@ -395,6 +401,9 @@
   },
   "content_explain_ai_note": {
     "message": "由 AI 產生，可能有錯誤。"
+  },
+  "content_explain_left_week": {
+    "message": "本週還剩 $1 次"
   },
   "content_explain_supporter": {
     "message": "句子解說是支持者專屬功能。以支持者身分登入 ezfurigana.com 即可使用。"

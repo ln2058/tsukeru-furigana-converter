@@ -9,7 +9,7 @@
 - **Lines in this video**: a panel in the player with every subtitle line. Click a time to play from there, pause after each line, or repeat one. Drag its title to move it, also outside the video, and a bottom corner to resize it. Once you have marked 50 words Known, lines with just one new word are marked.
 - **Your own subtitle files**: open an SRT, VTT, ASS or TTML file from the Lines panel and shift its timing. The file stays in your browser; only its Japanese lines are sent for furigana.
 - **Second subtitle language** on YouTube and in players with other subtitles: choose the language in the Lines panel under More. The line shows clearly for a few seconds, then blurs until you point at it; click it to keep it clear.
-- **Add to Anki** in the dictionary popup, and **Send to Anki** at the top of My Words with the number of new cards. Send them straight to Anki on your computer through the AnkiConnect add-on, or save a file. A word from a video takes a picture of the scene with it, where the site allows that. Words you already sent, here or on EZFurigana, are not sent again.
+- **Send to Anki** at the top of My Words, with the number of new cards. Send them straight to Anki on your computer through the AnkiConnect add-on, or save a file. With sending to your computer on, the dictionary popup has **Add to Anki** in place of Review first. A word from a video takes a picture of the scene with it, where the site allows that. Words you already sent, here or on EZFurigana, are not sent again.
 - **Add all new words** of a video to My Words or Anki (Plus and Supporter). Free accounts see the first five.
 - **Subtitle files on more sites**: TVer, ABEMA, Prime Video, Disney+, U-NEXT and Hulu Japan, and players that list their subtitles in a stream playlist, so upcoming lines get furigana before they show.
 - **Four more languages**: Spanish, French, Brazilian Portuguese and Vietnamese, for the interface, explanations and word meanings.
@@ -19,6 +19,9 @@
 - **Text on pages now has a daily limit without Plus**: 20,000 characters a day without an account and 50,000 with a free one. Version 4.8.0 said page text is never limited; this changes that. Most readers never reach it, a page you have started always finishes, and there is no limit for the first three days after installing or updating.
 - **Discover is easier to scan**: larger, wide pictures as on EZFurigana's reading practice page, with the title and one line under it: level, how much you know, reading time and site.
 - **Fewer cards in the popup**: This page shows one card at a time (your level, a note, or the review request) and one button for Tsukeru Plus. The Anki sign-in offer in My Words can be closed, and the word game suggestion is gone.
+- **Tidier dictionary popup**: the word, its reading and its badges share one line with the audio button, so the meaning starts higher. Meanings stand out more, and examples have a rail of their own.
+- **Pitch accent appears when you play a word** in the dictionary popup, instead of always. To see it all the time, turn on "Always show pitch accent" in Settings.
+- **Explain shows the sentence**: the button in the dictionary popup holds the sentence it is about, and pressing it opens the sentence with furigana, above its explanation. The page buttons and video captions show furigana there too. The parts it quotes have furigana too, and a free account sees how many explanations are left this week.
 - Links to plans open the Tsukeru Plus page once it is on sale.
 - Updates are applied as soon as Tsukeru is idle.
 

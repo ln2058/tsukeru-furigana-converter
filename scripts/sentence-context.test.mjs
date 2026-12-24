@@ -41,6 +41,32 @@ function el(tagName, children = [], attrs = {}) {
   return node;
 }
 
+// Enough of the DOM to draw into, and what was drawn.
+function fakeElement(tag) {
+  return {
+    tag, children: [], className: '', classList: { remove() {}, add() {} }, setAttribute() {},
+    set textContent(value) { this.children = [String(value)]; },
+    append(...items) { this.children.push(...items); },
+    replaceChildren(...items) { this.children = items; },
+  };
+}
+const markup = (node) => (typeof node === 'string'
+  ? node.replace(/</g, '&lt;')
+  : `<${node.tag}>${node.children.map(markup).join('')}</${node.tag}>`);
+
+function loadExplain(browser) {
+  const tooltip = readFileSync(new URL(`../${browser}/js/content-tooltip.js`, import.meta.url), 'utf8');
+  const sandbox = {
+    document: { createElement: fakeElement, createTextNode: (text) => String(text) },
+    t: (_key, _subs, fallback) => fallback,
+  };
+  const start = tooltip.indexOf('function explainTextElement');
+  const end = tooltip.indexOf('\n}\n', tooltip.indexOf('function renderTooltipExplanation')) + 2;
+  vm.runInNewContext(`${tooltip.slice(start, end)}
+globalThis.renderSentence = renderSentenceWithReadings; globalThis.renderExplanation = renderTooltipExplanation;`, sandbox);
+  return sandbox;
+}
+
 for (const browser of ['chrome', 'firefox']) {
   const { TsukeruWords: Words, blockTextAround, renderLine, setAudio } = load(browser);
 
@@ -91,6 +117,41 @@ for (const browser of ['chrome', 'firefox']) {
     });
   });
 
+  test(`${browser} shows readings as the page has them: katakana over the kanji, romaji over the word`, () => {
+    const shown = (words) => JSON.parse(JSON.stringify(Words.shownReadings('今日はパンを食べました。', words)));
+    assert.deepEqual(shown([{ surface: '今日', shown: 'キョウ' }, { surface: '食べました', shown: 'タベました' }]), [[0, 2, 'キョウ'], [6, 1, 'タ']]);
+    assert.deepEqual(shown([{ surface: '今日', shown: 'kyō' }, { surface: 'パン', shown: 'pan' }, { surface: '食べました', shown: 'tabemashita' }]),
+      [[0, 2, 'kyō'], [6, 5, 'tabemashita']]);
+    assert.deepEqual(shown([{ surface: '明日', shown: 'あした' }, { surface: '今日', shown: '' }]), [], 'no word there, or no reading');
+
+    // The sentence around a word carries the shown readings beside the ones kept with it.
+    const ate = el('SPAN', ['食べました'], { 'data-reading': 'たべました' });
+    el('P', [el('SPAN', ['昨日'], { 'data-reading': 'きのう' }), 'は休み。パンを', ate, '。']);
+    const around = blockTextAround(ate);
+    const found = Words.sentenceWithReadingsAt(around.text, around.start, around.end, '食べました', around.words);
+    assert.deepEqual(JSON.parse(JSON.stringify(found.shown)), [[3, 1, 'た']], 'only this sentence');
+  });
+
+  test(`${browser} draws a sentence and its quoted pieces with furigana, as text`, () => {
+    const { renderSentence, renderExplanation } = loadExplain(browser);
+    const draw = (...args) => { const box = fakeElement('p'); renderSentence(box, ...args); return markup(box); };
+    const sentence = '今日は<b>雨</b>が降る。';
+    assert.equal(draw(sentence, [[0, 2, 'きょう'], [6, 1, 'あめ'], [12, 1, 'ふ']], '降る'),
+      '<p><ruby>今日<rt>きょう</rt></ruby>は&lt;b><ruby>雨<rt>あめ</rt></ruby>&lt;/b>が<mark><ruby>降<rt>ふ</rt></ruby>る</mark>。</p>');
+    assert.equal(draw('大人気', [[0, 3, 'だいにんき']], '人気'), '<p><mark><ruby>大人気<rt>だいにんき</rt></ruby></mark></p>', 'a reading is never split');
+    assert.equal(draw('雨。', undefined, '傘'), '<p>雨。</p>');
+
+    const box = fakeElement('div');
+    const explanation = { translation: 'It rains today.', points: [{ japanese: '雨が降る', explanation: 'x' }, { japanese: '今', explanation: 'y' }], note: '' };
+    renderExplanation(box, explanation, 'en', { sentence: '今日は雨が降る。', readings: [[0, 2, 'きょう'], [3, 1, 'あめ'], [5, 1, 'ふ']], left: 2 });
+    const html = markup(box);
+    assert.ok(html.includes('<span><ruby>雨<rt>あめ</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>る</span>'));
+    assert.ok(html.includes('<span>今</span>'), 'half a word has no reading of its own');
+    assert.ok(html.includes('2 left this week'));
+    renderExplanation(box, explanation, 'en');
+    assert.ok(!markup(box).includes('left this week') && !markup(box).includes('<ruby>'));
+  });
+
   test(`${browser} shows the sentence it will read`, () => {
     assert.equal(renderLine('', '傘'), '', 'no line without a sentence');
     const html = renderLine('「傘」を<b>持って</b>行こう。', '傘');
@@ -104,12 +165,18 @@ for (const browser of ['chrome', 'firefox']) {
     assert.ok(!html.includes('tsukeru-supporter-tag'), 'everyone can try it, so no Supporter tag');
   });
 
-  test(`${browser} keeps only Explain while sentence audio is off`, () => {
+  test(`${browser} shows the sentence inside the Explain button while sentence audio is off`, () => {
     setAudio(false);
     const html = renderLine('傘を持って行こう。', '傘');
     setAudio(true);
     assert.ok(html.includes('tsukeru-explain-btn'));
-    assert.ok(!html.includes('tsukeru-sentence-play') && !html.includes('傘'), 'nothing to play, as on the website');
+    assert.ok(!html.includes('tsukeru-sentence-play'), 'nothing to play, as on the website');
+    assert.equal((html.match(/<button/g) || []).length, 1, 'one button for the whole row');
+    assert.match(html, /tsukeru-explain-preview" lang="ja"><mark class="tsukeru-sentence-word">傘<\/mark>を持って行こう。/);
+    setAudio(false);
+    const late = renderLine(`${'あ'.repeat(20)}傘を持って行こう。`, '傘');
+    setAudio(true);
+    assert.ok(late.includes(`>…${'あ'.repeat(6)}<mark`), 'a word late in the sentence stays on its one line');
     assert.ok(renderLine('傘を持って行こう。', '傘').includes('tsukeru-sentence-play'), 'back once it is on');
   });
 }

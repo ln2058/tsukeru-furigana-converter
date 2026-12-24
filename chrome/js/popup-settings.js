@@ -46,6 +46,8 @@ export const DEFAULT_SETTINGS = {
   studyMode: false,
   // Dictionary popup size on pages: small, medium, or large.
   popupSize: 'medium',
+  // Pitch marks in the dictionary popup: always, or only once the word is played.
+  showPitch: false,
   // The page dock (furigana on/off, Listen, Explain) on pages with furigana.
   pageDock: true,
 };
@@ -676,6 +678,7 @@ export async function initSettingsForm() {
   const levelDescription = document.getElementById('levelDescription');
   const watchDynamicCheckbox = document.getElementById('watchDynamic');
   const pageDockCheckbox = document.getElementById('pageDock');
+  const showPitchCheckbox = document.getElementById('showPitch');
   const customStylingCheckbox = document.getElementById('customRubyStyling');
   const appearanceControls = document.getElementById('appearanceControls');
   const hideKnownCheckbox = document.getElementById('hideKnownFurigana');
@@ -855,6 +858,7 @@ export async function initSettingsForm() {
       highlightMode,
       watchDynamic: watchDynamicCheckbox.checked,
       pageDock: pageDockCheckbox.checked,
+      showPitch: showPitchCheckbox.checked,
       removeCustomStyling: !customStylingCheckbox.checked,
       hideKnownFurigana: hideKnownCheckbox.checked,
       popupSize,
@@ -876,6 +880,7 @@ export async function initSettingsForm() {
   rubyWeight = stored.rubyWeight === 'bold' ? 'bold' : 'normal';
   watchDynamicCheckbox.checked = stored.watchDynamic === true;
   pageDockCheckbox.checked = stored.pageDock !== false;
+  showPitchCheckbox.checked = stored.showPitch === true;
   customStylingCheckbox.checked = stored.removeCustomStyling !== true;
   hideKnownCheckbox.checked = stored.hideKnownFurigana !== false;
   popupSize = ['small', 'medium', 'large'].includes(stored.popupSize) ? stored.popupSize : DEFAULT_SETTINGS.popupSize;
@@ -960,6 +965,7 @@ export async function initSettingsForm() {
   watchDynamicCheckbox.addEventListener('change', saveSettings);
   // Pages show or remove the dock through chrome.storage.onChanged.
   pageDockCheckbox.addEventListener('change', saveSettings);
+  showPitchCheckbox.addEventListener('change', saveSettings);
   // Switching on the open tab's site also adds furigana to it now.
   initAutoSites({ onListed: () => { if (!pageApplied) applyFuriganaToPage(); } });
   customStylingCheckbox.addEventListener('change', () => {
