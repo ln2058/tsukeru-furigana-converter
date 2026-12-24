@@ -627,7 +627,8 @@ function positionTooltip(ruby, tooltip, point = null) {
     point,
     size: { width: measured.width || 320, height: measured.height || 200 },
     viewport: { width: window.innerWidth, height: window.innerHeight },
-    previousSide: tooltip._placementSide,
+    // The short loading box says nothing about where the definition fits.
+    previousSide: tooltip._placedLoading ? '' : tooltip._placementSide,
     vertical: String(getComputedStyle(ruby).writingMode || '').startsWith('vertical'),
   });
   if (!placement) return;
@@ -637,6 +638,7 @@ function positionTooltip(ruby, tooltip, point = null) {
   }
   if (point) tooltip._anchorIndex = placement.anchorIndex;
   tooltip._placementSide = placement.side;
+  tooltip._placedLoading = Boolean(tooltip.querySelector(':scope > .tsukeru-tooltip-loading'));
   tooltip.style.left = `${placement.left}px`;
   tooltip.style.top = `${placement.top}px`;
   tooltip.style.transform = 'none';

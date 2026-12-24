@@ -235,6 +235,11 @@ export function showNotice(message, kind = 'error', { refresh = false } = {}) {
   notice.hidden = false;
 }
 
+/** Whether This page already shows a notice or a card that asks for something, so the next one waits. */
+export function pageCardShown() {
+  return ['status', 'pageLevelAsk', 'plusNote', 'reviewPrompt'].some((id) => document.getElementById(id)?.hidden === false);
+}
+
 export function hideNotice({ dismissed = false, kind = '' } = {}) {
   const notice = document.getElementById('status');
   if (!notice || notice.hidden) return;

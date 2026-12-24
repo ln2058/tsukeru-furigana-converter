@@ -16,7 +16,7 @@ Failure Modes:
 
 Security Notes:
 - Article URLs must be https with a host and no credentials; every text field is bounded plain text, which the popup inserts with textContent.
-- Card pictures load only from EZFurigana's fixed picture path (the feed's `thumb` must match it), never from the article's site.
+- Card pictures load only from EZFurigana's fixed picture path (the feed's `thumb` and `thumb_wide` must match it), never from the article's site.
 */
 
 export const DISCOVER_STATE_KEY = 'discoverState';
@@ -38,6 +38,7 @@ const STYLE_SET = new Set(DISCOVER_STYLES);
 // Card pictures are served by EZFurigana itself, named by their digest.
 const THUMB_ORIGIN = 'https://www.ezfurigana.com';
 const THUMB_PATH_RE = /^\/api\/extension\/discover\/thumb\/[A-Za-z0-9_-]{1,64}-[0-9a-f]{16}\.webp$/;
+const WIDE_THUMB_PATH_RE = /^\/api\/extension\/discover\/thumb\/[A-Za-z0-9_-]{1,64}-[0-9a-f]{16}-wide\.webp$/;
 
 function count(value, max = 100000000) {
   return Number.isInteger(value) && value > 0 ? Math.min(value, max) : 0;
@@ -93,6 +94,7 @@ function normalizeArticle(entry) {
     minutes: Number.isInteger(entry.minutes) && entry.minutes > 0 ? Math.min(entry.minutes, 120) : null,
     style: STYLE_SET.has(entry.style) ? entry.style : '',
     thumb: typeof entry.thumb === 'string' && THUMB_PATH_RE.test(entry.thumb) ? entry.thumb : '',
+    thumb_wide: typeof entry.thumb_wide === 'string' && WIDE_THUMB_PATH_RE.test(entry.thumb_wide) ? entry.thumb_wide : '',
     chars: count(entry.chars, 1000000),
     published_at: typeof entry.published_at === 'string' && Number.isFinite(Date.parse(entry.published_at)) ? entry.published_at.slice(0, 40) : '',
     // Where the article starts and ends on its page, for measuring how much of it was read.
@@ -160,6 +162,8 @@ export function statDims(article, { view = 'all', index = 0, reason = null, pct 
 
 /** The address of an article's card picture, or '' when it has none. */
 export function discoverThumbUrl(article) {
+  const wide = article?.thumb_wide;
+  if (typeof wide === 'string' && WIDE_THUMB_PATH_RE.test(wide)) return `${THUMB_ORIGIN}${wide}`;
   const path = article?.thumb;
   return typeof path === 'string' && THUMB_PATH_RE.test(path) ? `${THUMB_ORIGIN}${path}` : '';
 }

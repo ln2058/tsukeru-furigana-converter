@@ -11,7 +11,7 @@ Outputs:
 
 Side Effects:
 - Mutates popup DOM state, shows the toggle shortcut the browser has set (`commands.getAll`), sets language-specific home/pricing/store-review links, requests coalesced page-word refreshes, and sends `reportReadingError` messages.
-- Starts the occasional store-review card (`popup-review`), the Japanese level question (`popup-level`), the Discover tab (`popup-discover`, loaded when first shown), and the occasional word game slip in My Words (`popup-kakurenbo`), and the one-time caption tip (`showCaptionTip` in `popup-settings`).
+- Starts the occasional store-review card (`popup-review`), the Japanese level question (`popup-level`), the Discover tab (`popup-discover`, loaded when first shown), and the one-time caption tip (`showCaptionTip` in `popup-settings`).
 
 Failure Modes:
 - Runtime messaging failures keep the modal open with localized error feedback; raw backend messages are not displayed.
@@ -36,9 +36,8 @@ import { initMyWordsTab, initPageTab, loadMyWords, relativeTime, requestPageWord
 import { initReviewPrompt } from './popup-review.js';
 import { initLevelAsk } from './popup-level.js';
 import { initDiscover, resetDiscover, showDiscover } from './popup-discover.js';
-import { initKakurenboSlip } from './popup-kakurenbo.js';
 import { prefetchSupporterPerks, sentenceAudioOffered, showSupporterView } from './popup-supporter.js';
-import { initPlus, loadPlusPlan, pageAllowanceText, planLink, plusOffered, refreshPageAi, trialEndText } from './popup-plus.js';
+import { initPlus, loadPlusPlan, pageAllowanceText, planLink, plusOffered, refreshPageAi, trialEndText, showOneTimeNote } from './popup-plus.js';
 import { initAnkiCard } from './popup-anki.js';
 import { storeReviewUrl } from './review-prompt.js';
 
@@ -203,7 +202,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initPageTab();
     initAnkiCard();
     // The star, the account card and their links follow the plan on sale.
-    void initPlus({ onPlan: () => { if (supporterStatus) renderSupporterCard(supporterStatus); } });
+    const plus = initPlus({ onPlan: () => { if (supporterStatus) renderSupporterCard(supporterStatus); } });
     // A new level changes how much of each article the reader knows.
     const levelAsk = initLevelAsk({ onChange: () => { requestPageWordsRefresh(); resetDiscover(); } });
     initDiscover({ onChooseLevel: openLevelSetting });
@@ -211,10 +210,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     selectInitialTab();
     // A one-time tip when the tab's video has Japanese captions turned off.
     void showCaptionTip();
-    const reviewPrompt = initReviewPrompt({ store: reviewStore, language: TsukeruI18n.language() });
-    // The word game slip waits for the level question and review card, so only one card shows.
-    void Promise.allSettled([levelAsk, reviewPrompt])
-      .then(() => initKakurenboSlip({ language: TsukeruI18n.language() }));
+    // One card at a time on This page: the level question, else a one-time note, else the review card.
+    void Promise.allSettled([levelAsk, plus])
+      .then(() => showOneTimeNote())
+      .catch((error) => console.warn('Tsukeru: the one-time note could not be shown', error?.message))
+      .then(() => initReviewPrompt({ store: reviewStore, language: TsukeruI18n.language() }));
   } finally {
     document.documentElement.removeAttribute('data-i18n-pending');
   }

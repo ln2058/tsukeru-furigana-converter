@@ -599,7 +599,9 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 .tsukeru-word-tooltip:not(.tsukeru-sheet) .tsukeru-header-row { cursor: move !important; touch-action: none !important; user-select: none !important; -webkit-user-select: none !important; }
 .tsukeru-word-tooltip:not(.tsukeru-sheet) .tsukeru-header-row .tooltip-word-label { cursor: text !important; user-select: text !important; -webkit-user-select: text !important; }
 .tsukeru-word-tooltip.tsukeru-dragging, .tsukeru-word-tooltip.tsukeru-dragging * { cursor: move !important; user-select: none !important; -webkit-user-select: none !important; }
-.tsukeru-word-tooltip .tsukeru-header-right { display: flex !important; align-items: center !important; gap: 2px !important; margin-left: auto !important; flex: 0 0 auto !important; }
+/* The close button keeps the top right corner, so long badges wrap under the word without pushing it down. */
+.tsukeru-word-tooltip .tsukeru-header-row { position: relative !important; padding-right: 32px !important; }
+.tsukeru-word-tooltip .tsukeru-header-right { position: absolute !important; top: 0 !important; right: 0 !important; }
 .tsukeru-word-tooltip .tooltip-badge,
 .tsukeru-word-tooltip .tsukeru-badge-jlpt,
 .tsukeru-word-tooltip .tsukeru-badge-pos,
@@ -1658,6 +1660,14 @@ html.watch-video-root .tsukeru-page-dock,
   height: auto !important;
   overflow: visible !important;
 }
+/* Its fixed width is for the lines without furigana too, so wider readings dropped a line's last
+   character onto a row of its own. A centred box takes the width of its lines instead (YouTube's own
+   max-width still applies) and is centred by itself, not by the margin that goes with the old width. */
+.caption-window[style*="text-align: center"]:not([style*="writing-mode"]):has([data-tsukeru-wrapper="1"]) {
+  width: max-content !important;
+  margin-left: 0 !important;
+  transform: translateX(-50%) !important;
+}
 
 /* A player that draws captions as page text: its box stays in the page (Tsukeru reads it) but hidden,
    while Tsukeru's caption layer shows the same lines (content-caption-layer.js). An unknown player's
@@ -1729,8 +1739,8 @@ button.tsukeru-transcript-line-time:hover { text-decoration: underline !importan
 .tsukeru-caption-second { position: absolute !important; z-index: 2147483000 !important; top: 12px !important; left: 50% !important; box-sizing: border-box !important; max-width: min(80%, 720px) !important; padding: 4px 12px !important; transform: translateX(-50%) !important; border-radius: 4px !important; background: rgba(0, 0, 0, .7) !important; cursor: pointer !important; color: #fff !important; font-family: var(--tsukeru-sans) !important; font-size: 15px !important; line-height: 1.45 !important; text-align: center !important; filter: blur(6px) !important; pointer-events: auto !important; }
 .tsukeru-caption-second[data-placement="window"] { position: fixed !important; }
 .tsukeru-caption-second[hidden] { display: none !important; }
-/* Browsers show their own fullscreen notice or button at the top centre: the line sits below it. */
-:fullscreen .tsukeru-caption-second { top: 110px !important; }
+/* Browsers show their own fullscreen button at the top centre: the line sits below it, but above most faces. */
+:fullscreen .tsukeru-caption-second { top: clamp(64px, 8vh, 96px) !important; }
 .tsukeru-caption-second[data-clear="true"],
 .tsukeru-caption-second:hover,
 .tsukeru-caption-second:focus-visible { filter: none !important; outline: none !important; }

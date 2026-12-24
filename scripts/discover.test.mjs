@@ -65,6 +65,15 @@ for (const browserName of ['chrome', 'firefox']) {
     assert.equal(Discover.discoverThumbUrl(feed.articles[0]), `https://www.ezfurigana.com${good}`);
     assert.equal(Discover.discoverThumbUrl(feed.articles[1]), '');
     assert.equal(Discover.discoverThumbUrl({ thumb: 'https://example.jp/og.jpg' }), '');
+    // The 16:9 picture is used when the feed has one; a path of another kind is not.
+    const wide = '/api/extension/discover/thumb/a1-0123456789abcdef-wide.webp';
+    const [both, wrong] = Discover.normalizeDiscoverFeed({ version: 1, articles: [
+      article('w1', { thumb: good, thumb_wide: wide }),
+      article('w2', { thumb: good, thumb_wide: 'https://example.jp/a1-0123456789abcdef-wide.webp' }),
+    ] }).articles;
+    assert.equal(Discover.discoverThumbUrl(both), `https://www.ezfurigana.com${wide}`);
+    assert.equal(wrong.thumb_wide, '');
+    assert.equal(Discover.discoverThumbUrl(wrong), `https://www.ezfurigana.com${good}`);
   });
 
   test(`${browserName} Discover words take the page-word shape`, () => {

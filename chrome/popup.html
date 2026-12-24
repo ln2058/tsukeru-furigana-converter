@@ -240,12 +240,12 @@
     </section>
 
     <section class="tab-content active" id="page-tab">
-      <aside id="plusNote" class="kakurenbo-slip" aria-labelledby="plusNoteTitle" hidden>
-        <h2 id="plusNoteTitle" class="kakurenbo-slip-title"></h2>
-        <p id="plusNoteText" class="kakurenbo-slip-text"></p>
-        <div class="kakurenbo-slip-actions">
+      <aside id="plusNote" class="popup-note" aria-labelledby="plusNoteTitle" hidden>
+        <h2 id="plusNoteTitle" class="popup-note-title"></h2>
+        <p id="plusNoteText" class="popup-note-text"></p>
+        <div class="popup-note-actions">
           <a id="plusNoteLink" class="primary-link" target="_blank" rel="noopener noreferrer"></a>
-          <button type="button" id="plusNoteClose" class="text-action kakurenbo-slip-later" data-i18n="content_close">Close</button>
+          <button type="button" id="plusNoteClose" class="text-action popup-note-later" data-i18n="content_close">Close</button>
         </div>
       </aside>
       <div class="page-study">
@@ -357,7 +357,8 @@
         <a id="startReviewLink" class="primary-link word-review-strip-action" href="https://www.ezfurigana.com/#review" target="_blank" rel="noopener noreferrer" data-i18n="review_now" hidden>Review now</a>
       </section>
       <section id="ankiCard" class="video-words anki-card" aria-labelledby="ankiCardTitle" hidden>
-        <h2 id="ankiCardTitle" class="section-title"></h2>
+        <button type="button" id="ankiCardClose" class="popup-notice-close anki-card-close" aria-label="Close" data-i18n-aria-label="content_close" hidden>&times;</button>
+        <h2 id="ankiCardTitle" class="popup-note-title"></h2>
         <p id="ankiCardText" class="video-words-note" role="status"></p>
         <div class="anki-card-actions">
           <button type="button" id="ankiCardSend" class="primary-link"></button>
@@ -369,15 +370,6 @@
           <a id="ankiCardHelp" class="text-action" target="_blank" rel="noopener noreferrer" data-i18n="anki_get_connect" hidden>Get AnkiConnect</a>
         </div>
       </section>
-      <aside id="kakurenboSlip" class="kakurenbo-slip" aria-labelledby="kakurenboSlipTitle" hidden>
-        <span class="kakurenbo-slip-tiles" aria-hidden="true"><i data-tile="correct"></i><i data-tile="present"></i><i></i><i data-tile="correct"></i></span>
-        <h2 id="kakurenboSlipTitle" class="kakurenbo-slip-title" data-i18n="kakurenbo_slip_title">Today's かくれんぼ</h2>
-        <p class="kakurenbo-slip-text" data-i18n="kakurenbo_slip_text">A daily word game: find the hidden four-kana word in six tries.</p>
-        <div class="kakurenbo-slip-actions">
-          <a id="kakurenboSlipOpen" class="primary-link" href="https://www.ezfurigana.com/japanese-wordle?from=tsukeru" target="_blank" rel="noopener noreferrer" data-i18n="kakurenbo_slip_play">Play</a>
-          <button type="button" id="kakurenboSlipLater" class="text-action kakurenbo-slip-later" data-i18n="kakurenbo_slip_later">Not now</button>
-        </div>
-      </aside>
       <!-- One card, as on EZFurigana's My Words: the list tabs and search are the header of the word list. -->
       <div class="word-ledger-table">
         <div class="word-ledger-bar">

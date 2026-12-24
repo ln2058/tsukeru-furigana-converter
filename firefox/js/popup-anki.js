@@ -4,13 +4,14 @@ Purpose: "Send to Anki" at the top of My Words: how many cards are new, sending 
 
 Inputs:
 - The background's Anki answers (`ankiStatus`, `ankiSend`, `ankiFile`, `ankiDirect`) and `ankiProgress` messages.
-- Clicks on the card's buttons.
+- Clicks on the card's buttons; `ankiSignInClosed` in local storage.
 
 Outputs:
 - The card's text, progress and result; an .apkg file saved by the browser.
 
 Side Effects:
 - Asks the browser for the optional permission to reach AnkiConnect on this computer, only from the reader's click.
+- Remembers that the sign-in offer was closed. The card comes back once the reader is signed in.
 
 Failure Modes:
 - Every refusal has its own sentence and leaves the cards new; a deck Anki did not take can be saved as a file without using more cards.
@@ -23,8 +24,10 @@ import { planLink } from './popup-plus.js';
 
 const ANKI_ORIGIN = 'http://127.0.0.1/*';
 const ANKI_CONNECT_PAGE = 'https://ankiweb.net/shared/info/2055492159';
+const SIGN_IN_CLOSED_KEY = 'ankiSignInClosed';
 let status = null;
 let busy = false;
+let signInClosed = false;
 
 const el = (id) => document.getElementById(id);
 
@@ -75,8 +78,9 @@ function render(note = '') {
   direct.textContent = status?.direct
     ? t('anki_direct_off', undefined, 'Stop sending to Anki desktop')
     : t('anki_direct_on', undefined, 'Send straight to Anki desktop');
+  el('ankiCardClose').hidden = busy || status?.connected === true;
   card.setAttribute('aria-busy', String(busy));
-  card.hidden = false;
+  card.hidden = signInClosed && status?.connected !== true;
 }
 
 function offerPlus() {
@@ -140,8 +144,16 @@ async function toggleDirect() {
 
 export async function refreshAnkiCard() {
   if (busy) return;
+  const stored = await chrome.storage.local.get(SIGN_IN_CLOSED_KEY).catch(() => ({}));
+  signInClosed = stored?.[SIGN_IN_CLOSED_KEY] === true;
   status = await ask({ action: 'ankiStatus' });
   render();
+}
+
+function closeSignIn() {
+  signInClosed = true;
+  el('ankiCard').hidden = true;
+  chrome.storage.local.set({ [SIGN_IN_CLOSED_KEY]: true }).catch(() => {});
 }
 
 export function initAnkiCard() {
@@ -152,6 +164,7 @@ export function initAnkiCard() {
     else run(status.direct ? 'ankiSend' : 'ankiFile');
   });
   el('ankiCardFile').addEventListener('click', () => run('ankiFile'));
+  el('ankiCardClose').addEventListener('click', closeSignIn);
   el('ankiCardDirect').addEventListener('click', toggleDirect);
   document.querySelector('.tab-btn[data-tab="words"]')?.addEventListener('click', () => { void refreshAnkiCard(); });
   chrome.runtime.onMessage.addListener((message, sender) => {

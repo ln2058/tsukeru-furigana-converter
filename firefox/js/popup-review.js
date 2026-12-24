@@ -17,6 +17,7 @@ Failure Modes:
 Security Notes:
 - Opens only fixed store URLs; stores no page content, words, or ratings.
 */
+import { pageCardShown } from './popup-settings.js';
 import {
   REVIEW_STATE_KEY,
   REVIEW_USAGE_KEY,
@@ -43,8 +44,8 @@ export async function initReviewPrompt({ store, language, now = Date.now() }) {
     return;
   }
   const decision = decideReviewPrompt(stored[REVIEW_USAGE_KEY], stored[REVIEW_STATE_KEY], now);
-  // Never compete with an error or limit notice.
-  if (!decision.show || document.getElementById('status')?.hidden === false) return;
+  // Never compete with an error or limit notice, or another card.
+  if (!decision.show || pageCardShown()) return;
   if (decision.state.lastAskAt !== stored[REVIEW_STATE_KEY]?.lastAskAt) await saveState(decision.state);
 
   let state = decision.state;

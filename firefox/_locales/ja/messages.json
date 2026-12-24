@@ -889,18 +889,6 @@
   "review_prompt_never": {
     "message": "今後表示しない"
   },
-  "kakurenbo_slip_title": {
-    "message": "今日のかくれんぼ"
-  },
-  "kakurenbo_slip_text": {
-    "message": "毎日の言葉当てゲームです。かな四文字の隠れた言葉を六回以内で当てましょう。"
-  },
-  "kakurenbo_slip_play": {
-    "message": "遊ぶ"
-  },
-  "kakurenbo_slip_later": {
-    "message": "あとで"
-  },
   "settings_label_popup_size": {
     "message": "辞書ポップアップの大きさ"
   },
@@ -1192,12 +1180,6 @@
   "discover_known": {
     "message": "知っている単語 $1%"
   },
-  "discover_learning_one": {
-    "message": "学習中の単語：1語"
-  },
-  "discover_learning_many": {
-    "message": "学習中の単語：$1語"
-  },
   "discover_hide": {
     "message": "非表示"
   },
@@ -1257,21 +1239,6 @@
   },
   "discover_streak_keep": {
     "message": "$1：1本最後まで読むと続きます"
-  },
-  "discover_reason_category": {
-    "message": "「$1」をよく読むので"
-  },
-  "discover_reason_source": {
-    "message": "よく読むサイト「$1」から"
-  },
-  "discover_reason_crowd": {
-    "message": "最後まで読む人が多い記事"
-  },
-  "discover_reason_level": {
-    "message": "あなたのレベルにぴったり"
-  },
-  "discover_reason_explore": {
-    "message": "新しいジャンルを試してみよう"
   },
   "discover_card_finished": {
     "message": "読了"

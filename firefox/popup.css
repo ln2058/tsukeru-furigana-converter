@@ -564,14 +564,18 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .discover-note[hidden] { display: none; }
 .discover-retry { margin-top: 6px; }
 .discover-retry[hidden] { display: none; }
-.discover-list { display: grid; gap: 8px; margin: 0; padding: 10px 12px 4px; list-style: none; }
+/* One tray of rows with a 16:9 picture, as on EZFurigana's reading practice page. */
+.discover-list { margin: 10px 12px 4px; padding: 0; overflow: hidden; border: 1px solid var(--paper-edge); border-radius: 4px; background: var(--paper); background-image: url("paper-texture.svg"); list-style: none; }
 .discover-list[hidden] { display: none; }
-.discover-card { position: relative; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); animation: popup-notice-rise 140ms ease-out; transition: border-color .14s ease; }
-.discover-card:hover { border-color: var(--border-strong); }
-.discover-card-link { display: flex; align-items: flex-start; gap: 10px; padding: 9px 32px 9px 9px; border-radius: 4px; color: inherit; text-decoration: none; }
-.discover-card-body { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.discover-card { position: relative; animation: popup-notice-rise 140ms ease-out; }
+.discover-card + .discover-card { border-top: 1px solid var(--border); }
+.discover-card:hover { background: color-mix(in srgb, var(--surface-hover) 60%, transparent); }
+.discover-card-link { display: flex; align-items: center; gap: 11px; min-height: 68px; padding: 10px; color: inherit; text-decoration: none; }
+.discover-card-link:hover .discover-card-title { color: var(--blue-readable); }
+.discover-card-link:focus-visible { outline: 2px solid var(--blue-readable); outline-offset: -2px; box-shadow: none; }
+.discover-card-body { display: grid; flex: 1; gap: 6px; min-width: 0; }
 /* The card picture sits on a tile in the category colour, which shows the site's first letter until the picture loads or when there is none. */
-.discover-card-thumb { --thumb-accent: var(--muted); position: relative; display: grid; flex: none; width: 72px; height: 72px; place-items: center; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--thumb-accent) 20%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--thumb-accent) 28%, transparent); }
+.discover-card-thumb { --thumb-accent: var(--muted); position: relative; display: grid; flex: none; width: 120px; height: 68px; place-items: center; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--thumb-accent) 20%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--thumb-accent) 28%, transparent); }
 .discover-card-thumb-initial { color: color-mix(in srgb, var(--thumb-accent) 70%, var(--ink)); font-size: 26px; font-weight: 700; line-height: 1; }
 .discover-card-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .18s ease; }
 .discover-card-thumb[data-loaded="true"] img { opacity: 1; }
@@ -588,19 +592,19 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .discover-card-thumb[data-category="life_society"] { --thumb-accent: var(--pos-noun); }
 .discover-card-thumb[data-category="stories"] { --thumb-accent: var(--pos-adverb); }
 @media (prefers-reduced-motion: reduce) { .discover-card-thumb img { transition: none; } }
-.discover-card-meta { display: flex; gap: 6px; min-width: 0; overflow: hidden; color: var(--muted); font-family: var(--mono); font-size: 9px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
-.discover-card-source { min-width: 0; overflow: hidden; color: var(--ink); text-overflow: ellipsis; }
-.discover-card-title { display: -webkit-box; overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 700; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.discover-card-excerpt { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 11px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.discover-card-excerpt:empty { display: none; }
-.discover-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font-size: 10px; }
+/* Two lines at most; the hide button sits beside the first. */
+.discover-card-title { display: -webkit-box; overflow: hidden; margin-right: 16px; color: var(--ink); font-size: 13px; font-weight: 700; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* Level, how much the reader knows, minutes, site: one line, and the site is cut first. */
+.discover-card-meta { display: flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; color: var(--muted); font-size: 10px; line-height: 1.4; white-space: nowrap; }
+.discover-card-meta > * { flex: none; }
+.discover-card-meta > .discover-card-source { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.discover-card[data-outcome="finished"] .discover-card-meta { margin-right: 24px; }
 .discover-card-level { padding: 1px 5px; border-radius: 2px; background: color-mix(in srgb, var(--tint) 55%, var(--surface)); color: var(--ink); font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .06em; }
 .discover-card-known { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
 .discover-card-known[data-difficulty="comfortable"] { color: var(--success); }
 .discover-card-known[data-difficulty="stretch"] { color: color-mix(in srgb, var(--star) 70%, var(--ink)); }
-.discover-card-learning { color: var(--blue-readable); font-weight: 600; }
 .discover-card[data-read="true"] .discover-card-title { color: var(--muted); font-weight: 600; }
-.discover-card-hide { position: absolute; top: 5px; right: 5px; display: grid; width: 22px; height: 22px; place-items: center; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--muted); font-size: 15px; line-height: 1; }
+.discover-card-hide { position: absolute; top: 4px; right: 4px; display: grid; width: 22px; height: 22px; place-items: center; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--muted); font-size: 15px; line-height: 1; }
 .discover-card-hide:hover { border-color: var(--border); background: var(--surface-hover); color: var(--text); }
 .discover-card-votes { position: absolute; right: 4px; bottom: 5px; display: grid; gap: 3px; }
 .discover-card-vote { --vote-accent: var(--success); display: grid; width: 24px; height: 24px; place-items: center; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--muted); line-height: 0; transition: color .14s ease, background-color .14s ease, border-color .14s ease; }
@@ -613,8 +617,7 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .discover-recent { margin-top: 6px; }
 .discover-recent[hidden] { display: none; }
 .discover-recent-title { margin: 0; padding: 8px 12px 0; color: var(--muted); font-size: 11px; font-weight: 700; }
-.discover-list-recent { padding-top: 6px; }
-.discover-card-reason { color: var(--blue-readable); font-size: 10px; font-weight: 600; line-height: 1.3; }
+.discover-list-recent { margin-top: 6px; }
 .discover-card-outcome { padding: 1px 5px; border-radius: 2px; background: color-mix(in srgb, var(--success) 18%, var(--surface)); color: var(--success); font-size: 9px; font-weight: 700; }
 .discover-card[data-outcome="skimmed"] .discover-card-outcome { background: var(--surface-hover); color: var(--muted); }
 .discover-card[data-outcome="finished"] .discover-card-title { color: var(--muted); }
@@ -624,18 +627,14 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .discover-reset { color: var(--muted); font-size: 10px; }
 .tab-btn.has-new::after { content: ""; position: absolute; top: 5px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
 /* The word game slip: under the My Words review strip, led by four small tiles. */
-.kakurenbo-slip { display: grid; justify-items: start; gap: 5px; margin: 10px 12px 0; padding: 11px 13px 11px 12px; border: 1px solid var(--paper-edge); border-radius: 4px; background: var(--paper); background-image: url("paper-texture.svg"); animation: popup-notice-rise 140ms ease-out; }
-.kakurenbo-slip[hidden] { display: none; }
-.kakurenbo-slip-tiles { display: flex; gap: 2px; margin-bottom: 2px; }
-.kakurenbo-slip-tiles i { width: 9px; height: 9px; border: 1px solid var(--border); border-radius: 1px; background: var(--surface); }
-.kakurenbo-slip-tiles i[data-tile="correct"] { border-color: var(--success); background: var(--success); }
-.kakurenbo-slip-tiles i[data-tile="present"] { border-color: var(--star); background: var(--star); }
-.kakurenbo-slip-title { margin: 0; color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.25; }
-.kakurenbo-slip-text { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
-.kakurenbo-slip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 5px; }
-.kakurenbo-slip-actions .primary-link { min-height: 30px; }
-.kakurenbo-slip-actions .kakurenbo-slip-later { color: var(--muted); }
-.kakurenbo-slip-actions .kakurenbo-slip-later:hover { color: var(--text); }
+.popup-note { display: grid; justify-items: start; gap: 5px; margin: 12px; padding: 11px 13px 11px 12px; border: 1px solid var(--paper-edge); border-radius: 4px; background: var(--paper); background-image: url("paper-texture.svg"); animation: popup-notice-rise 140ms ease-out; }
+.popup-note[hidden] { display: none; }
+.popup-note-title { margin: 0; color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.25; }
+.popup-note-text { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.popup-note-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 5px; }
+.popup-note-actions .primary-link { min-height: 30px; }
+.popup-note-actions .popup-note-later { color: var(--muted); }
+.popup-note-actions .popup-note-later:hover { color: var(--text); }
 .word-sync-note { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
 .word-sync-note:empty { display: none; }
 .word-sync-note[data-state="synced"]::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--success); vertical-align: 1px; }
@@ -924,7 +923,8 @@ body [lang="ja"] {
 }
 
 /* Words in this video (This page tab): counts for everyone, the list for Supporters (popup-vocab.js). */
-.video-words { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.video-words { margin: 12px 12px 0; padding: 11px 13px 12px 12px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+.video-words[hidden] { display: none; }
 .video-words .section-title { margin: 0 0 4px; }
 .video-words-summary { margin: 0; color: var(--text); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
 .video-words-meter { width: 100%; margin-top: 7px; }
@@ -943,6 +943,12 @@ button.supporter-view-primary { width: 100%; font: inherit; font-weight: 650; cu
 .page-ai-words s { color: var(--muted); }
 .page-ai-now { color: var(--success); font-weight: 650; }
 .page-ai-show { margin-top: 6px; }
-.anki-card { margin: 10px 12px 0; }
-.anki-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 6px; }
+/* One "See Tsukeru Plus" button: while the video card below has it, the AI card goes without. */
+.page-ai:has(+ #videoWordsSlip:not([hidden]) > #videoWordsUpgrade:not([hidden])) > #pageAiLink { display: none; }
+.anki-card { position: relative; }
+.anki-card-close { position: absolute; top: 6px; right: 6px; }
+.anki-card-close[hidden] { display: none; }
+.anki-card:has(> .anki-card-close:not([hidden])) .popup-note-title { padding-right: 24px; }
+.anki-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
+.anki-card-actions:not(:has(> :not([hidden]))) { display: none; }
 .anki-card button.primary-link { border: 0; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }

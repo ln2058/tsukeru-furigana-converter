@@ -1,6 +1,6 @@
 /*
 Module: popup-discover
-Purpose: Show the Discover tab: a closable banner for furigana on video captions (YouTube, Netflix, other sites) at the top, then today's picks (about five articles chosen for this reader, with why each was picked, how many are read and the reading streak; for a beginner or N5 reader, a link to Tadoku's free graded books above them), the last few articles read to the end, and one tap away the full feed filtered by level and category. Each card has its picture (or a tile in its category's colour), its JLPT tag, how much of it the reader knows, and how many of their learning words it has; a finished article's card has like and dislike buttons.
+Purpose: Show the Discover tab: a closable banner for furigana on video captions (YouTube, Netflix, other sites) at the top, then today's picks (about five articles chosen for this reader, with how many are read and the reading streak; for a beginner or N5 reader, a link to Tadoku's free graded books above them), the last few articles read to the end, and one tap away the full feed filtered by level and category. Each card has its 16:9 picture (or a tile in its category's colour), its title, and one line with its JLPT tag, how much of it the reader knows, its reading time and its site; a finished article's card has like and dislike buttons.
 
 Inputs:
 - The Discover feed from the background (`discoverFeed`), the reader's word states (`wordsGetStates`), the vocabulary estimate (`vocabGet`), the stored hidden/opened record, reading history, today's picks, reading days and the website's streak, and popup clicks and scrolling.
@@ -112,17 +112,6 @@ const CATEGORY_LABELS = {
 };
 const categoryLabel = (category) => CATEGORY_LABELS[category]?.() || '';
 
-const REASONS = {
-  category: (reason) => (categoryLabel(reason.category)
-    ? t('discover_reason_category', [categoryLabel(reason.category)], `Because you read ${categoryLabel(reason.category)}`)
-    : ''),
-  source: (reason) => t('discover_reason_source', [reason.name], `From ${reason.name}, a site you read`),
-  crowd: () => t('discover_reason_crowd', undefined, 'Readers often finish this one'),
-  level: () => t('discover_reason_level', undefined, 'A good fit for your level'),
-  explore: () => t('discover_reason_explore', undefined, 'Something new to try'),
-};
-const reasonText = (reason) => (reason && REASONS[reason.kind] ? REASONS[reason.kind](reason) : '');
-
 const STATUS = {
   loading: () => t('discover_loading', undefined, 'Loading articles…'),
   empty: () => t('discover_empty', undefined, 'No articles match these filters.'),
@@ -188,7 +177,8 @@ function span(className, text) {
 
 const outcomeOf = (id) => normalizeHistory(history)[id]?.o || '';
 
-const THUMB_CSS_PX = 72;
+const THUMB_WIDTH = 120;
+const THUMB_HEIGHT = 68;
 
 /** The card's picture, over a tile in the category's colour with the site's first letter, which stays when there is no picture or it fails to load. */
 function thumbnail(article) {
@@ -203,8 +193,8 @@ function thumbnail(article) {
   if (!src) return frame;
   const image = document.createElement('img');
   image.alt = '';
-  image.width = THUMB_CSS_PX;
-  image.height = THUMB_CSS_PX;
+  image.width = THUMB_WIDTH;
+  image.height = THUMB_HEIGHT;
   image.loading = 'lazy';
   image.decoding = 'async';
   // No cookies or referrer go with the picture request.
@@ -275,7 +265,7 @@ function votes(article, dims) {
 }
 
 /** `place`: where the card is shown ({ view, index }), for the anonymous counters. */
-function card({ article, pct, label, learning }, reason = null, place = { view: 'all', index: 0 }) {
+function card({ article, pct, label }, reason = null, place = { view: 'all', index: 0 }) {
   const dims = statDims(article, { ...place, reason, pct });
   const item = document.createElement('li');
   item.className = 'discover-card';
@@ -293,39 +283,29 @@ function card({ article, pct, label, learning }, reason = null, place = { view: 
     openArticle(article, dims);
   });
 
-  const why = reasonText(reason);
-  const meta = span('discover-card-meta', '');
-  meta.append(span('discover-card-source', article.source.name));
-  if (article.category) meta.append(span('', `· ${categoryLabel(article.category)}`));
-  if (article.minutes) meta.append(span('', `· ${t('discover_minutes', [String(article.minutes)], `${article.minutes} min`)}`));
-
   const title = span('discover-card-title', article.title);
   title.lang = 'ja';
-  const excerpt = span('discover-card-excerpt', article.excerpt);
-  excerpt.lang = 'ja';
 
-  const foot = span('discover-card-foot', '');
-  if (outcome === 'finished') foot.append(span('discover-card-outcome', t('discover_card_finished', undefined, 'Read')));
-  else if (outcome === 'skimmed') foot.append(span('discover-card-outcome', t('discover_card_started', undefined, 'Started')));
+  const meta = span('discover-card-meta', '');
+  if (outcome === 'finished') meta.append(span('discover-card-outcome', t('discover_card_finished', undefined, 'Read')));
+  else if (outcome === 'skimmed') meta.append(span('discover-card-outcome', t('discover_card_started', undefined, 'Started')));
   if (article.jlpt) {
     const level = span('discover-card-level', article.jlpt);
     level.dataset.jlpt = article.jlpt.slice(1);
-    foot.append(level);
+    meta.append(level);
   }
   if (typeof pct === 'number') {
     const known = span('discover-card-known', t('discover_known', [String(pct)], `You know ${pct}%`));
     if (label) known.dataset.difficulty = label;
-    foot.append(known);
+    meta.append(known);
   }
-  if (learning > 0) {
-    foot.append(span('discover-card-learning', learning === 1
-      ? t('discover_learning_one', undefined, "1 word you're learning")
-      : t('discover_learning_many', [String(learning)], `${learning} words you're learning`)));
-  }
+  if (article.minutes) meta.append(span('', t('discover_minutes', [String(article.minutes)], `${article.minutes} min`)));
+  const source = span('discover-card-source', article.source.name);
+  source.title = article.source.name;
+  meta.append(source);
 
   const body = span('discover-card-body', '');
-  body.append(meta, title, excerpt, foot);
-  if (why) body.prepend(span('discover-card-reason', why));
+  body.append(title, meta);
   link.append(thumbnail(article), body);
 
   const hide = document.createElement('button');

@@ -872,18 +872,6 @@
   "review_prompt_never": {
     "message": "No volver a preguntar"
   },
-  "kakurenbo_slip_title": {
-    "message": "かくれんぼ de hoy"
-  },
-  "kakurenbo_slip_text": {
-    "message": "Un juego de palabras diario: encuentra la palabra oculta de cuatro kana en seis intentos."
-  },
-  "kakurenbo_slip_play": {
-    "message": "Jugar"
-  },
-  "kakurenbo_slip_later": {
-    "message": "Ahora no"
-  },
   "settings_label_popup_size": {
     "message": "Tamaño de la ventana del diccionario"
   },
@@ -1175,12 +1163,6 @@
   "discover_known": {
     "message": "Conoces el $1 %"
   },
-  "discover_learning_one": {
-    "message": "1 palabra que estás aprendiendo"
-  },
-  "discover_learning_many": {
-    "message": "$1 palabras que estás aprendiendo"
-  },
   "discover_hide": {
     "message": "Ocultar"
   },
@@ -1240,21 +1222,6 @@
   },
   "discover_streak_keep": {
     "message": "$1: lee uno hasta el final para mantenerla"
-  },
-  "discover_reason_category": {
-    "message": "Porque leíste $1"
-  },
-  "discover_reason_source": {
-    "message": "De $1, un sitio que lees"
-  },
-  "discover_reason_crowd": {
-    "message": "Los lectores suelen terminar este"
-  },
-  "discover_reason_level": {
-    "message": "Adecuado para tu nivel"
-  },
-  "discover_reason_explore": {
-    "message": "Algo nuevo para probar"
   },
   "discover_card_finished": {
     "message": "Leído"

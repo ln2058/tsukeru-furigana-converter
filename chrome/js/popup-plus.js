@@ -5,13 +5,13 @@ Purpose: Tsukeru Plus in the popup: which plan its links name, the Plus view (Fr
 Inputs:
 - The background's `getPlusPlan` answer (figures, page characters, connection) and `startPlusTrial`.
 - The active page's `getPageAi` answer (untrusted page text), and `setAiMarks`.
-- `whatsNew`, `firstRun` in local storage and `aiReadings` in synced settings.
+- `whatsNew`, `firstRun` and the usage record (days with furigana) in local storage and `aiReadings` in synced settings.
 
 Outputs:
 - `plusPlan()`, `planLink(placement)`, `renderPlusView()`, `pageAllowanceText()` and `refreshPageAi()` for the popup's other modules.
 
 Side Effects:
-- Starts the trial when the reader presses its button; clears the one-time notes once closed.
+- Starts the trial when the reader presses its button; clears the one-time notes once closed, and the first-run note once furigana has worked.
 - Notes shown offers for the anonymous usage counters (`promptViewed`).
 
 Failure Modes:
@@ -21,7 +21,8 @@ Failure Modes:
 Security Notes:
 - Page words are set as text, bounded in number and length. Links go only to fixed EZFurigana pages.
 */
-import { getActiveTab, showNotice, t } from './popup-settings.js';
+import { getActiveTab, pageCardShown, showNotice, t } from './popup-settings.js';
+import { REVIEW_USAGE_KEY } from './review-prompt.js';
 
 let plan = { perks: null, page: null, status: null };
 let planRequest = null;
@@ -295,12 +296,18 @@ export async function refreshPageAi() {
 
 // ── One-time notes, and the AI switch ────────────────────────────────────────
 
-async function showOneTimeNote() {
+/** The first-run or "What's new" note, unless another card already shows; it then waits for a later opening. */
+export async function showOneTimeNote() {
   const slip = document.getElementById('plusNote');
   if (!slip) return;
-  const stored = await chrome.storage.local.get(['whatsNew', 'firstRun']).catch(() => ({}));
-  const first = stored.firstRun === true;
-  if (!first && stored.whatsNew !== '5.0') return;
+  const stored = await chrome.storage.local.get(['whatsNew', 'firstRun', REVIEW_USAGE_KEY]).catch(() => ({}));
+  let first = stored.firstRun === true;
+  // Someone who has read a page with furigana needs no first steps.
+  if (first && stored[REVIEW_USAGE_KEY]?.activeDays?.length > 0) {
+    first = false;
+    chrome.storage.local.remove('firstRun').catch(() => {});
+  }
+  if ((!first && stored.whatsNew !== '5.0') || pageCardShown()) return;
   const link = document.getElementById('plusNoteLink');
   document.getElementById('plusNoteTitle').textContent = first
     ? t('first_run_title', undefined, 'Welcome to Tsukeru')
@@ -339,5 +346,4 @@ export async function initPlus({ onPlan = () => {} } = {}) {
   onPlan();
   void initAiSwitch();
   void refreshPageAi();
-  void showOneTimeNote();
 }

@@ -889,18 +889,6 @@
   "review_prompt_never": {
     "message": "다시 묻지 않기"
   },
-  "kakurenbo_slip_title": {
-    "message": "오늘의 かくれんぼ"
-  },
-  "kakurenbo_slip_text": {
-    "message": "매일 하는 단어 게임: 숨겨진 가나 네 글자 단어를 여섯 번 안에 맞혀 보세요."
-  },
-  "kakurenbo_slip_play": {
-    "message": "플레이"
-  },
-  "kakurenbo_slip_later": {
-    "message": "다음에"
-  },
   "settings_label_popup_size": {
     "message": "사전 팝업 크기"
   },
@@ -1192,12 +1180,6 @@
   "discover_known": {
     "message": "아는 단어 $1%"
   },
-  "discover_learning_one": {
-    "message": "학습 중인 단어 1개"
-  },
-  "discover_learning_many": {
-    "message": "학습 중인 단어 $1개"
-  },
   "discover_hide": {
     "message": "숨기기"
   },
@@ -1257,21 +1239,6 @@
   },
   "discover_streak_keep": {
     "message": "$1: 한 편을 끝까지 읽으면 이어져요"
-  },
-  "discover_reason_category": {
-    "message": "$1 글을 읽어서"
-  },
-  "discover_reason_source": {
-    "message": "자주 읽는 사이트 $1에서"
-  },
-  "discover_reason_crowd": {
-    "message": "끝까지 읽는 사람이 많은 글"
-  },
-  "discover_reason_level": {
-    "message": "내 레벨에 잘 맞아요"
-  },
-  "discover_reason_explore": {
-    "message": "새로운 분야를 읽어 보세요"
   },
   "discover_card_finished": {
     "message": "읽음"

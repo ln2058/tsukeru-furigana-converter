@@ -889,18 +889,6 @@
   "review_prompt_never": {
     "message": "Don't ask again"
   },
-  "kakurenbo_slip_title": {
-    "message": "Today's かくれんぼ"
-  },
-  "kakurenbo_slip_text": {
-    "message": "A daily word game: find the hidden four-kana word in six tries."
-  },
-  "kakurenbo_slip_play": {
-    "message": "Play"
-  },
-  "kakurenbo_slip_later": {
-    "message": "Not now"
-  },
   "settings_label_popup_size": {
     "message": "Dictionary popup size"
   },
@@ -1192,12 +1180,6 @@
   "discover_known": {
     "message": "You know $1%"
   },
-  "discover_learning_one": {
-    "message": "1 word you're learning"
-  },
-  "discover_learning_many": {
-    "message": "$1 words you're learning"
-  },
   "discover_hide": {
     "message": "Hide"
   },
@@ -1257,21 +1239,6 @@
   },
   "discover_streak_keep": {
     "message": "$1: read one to the end to keep it"
-  },
-  "discover_reason_category": {
-    "message": "Because you read $1"
-  },
-  "discover_reason_source": {
-    "message": "From $1, a site you read"
-  },
-  "discover_reason_crowd": {
-    "message": "Readers often finish this one"
-  },
-  "discover_reason_level": {
-    "message": "A good fit for your level"
-  },
-  "discover_reason_explore": {
-    "message": "Something new to try"
   },
   "discover_card_finished": {
     "message": "Read"

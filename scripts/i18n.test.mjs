@@ -354,8 +354,8 @@ for (const browser of ['chrome', 'firefox']) {
       requestPageWordsRefresh() { assert.fail('Settings reload should not open This page'); },
       storeReviewUrl: (store, language) => `${store}:${language}`,
       initReviewPrompt(options) { reviewPrompts.push(options); },
-      initDiscover() {}, resetDiscover() {}, showDiscover() { assert.fail('Settings reload should not load Discover'); }, initKakurenboSlip() {},
-      prefetchSupporterPerks() {}, showSupporterView() {}, initPlus() {}, initAnkiCard() {},
+      initDiscover() {}, resetDiscover() {}, showDiscover() { assert.fail('Settings reload should not load Discover'); },
+      prefetchSupporterPerks() {}, showSupporterView() {}, initPlus() {}, showOneTimeNote() {}, initAnkiCard() {},
       planLink: (placement) => ({ href: fixture.i18n.websiteUrl(`/pricing?from=tsukeru&placement=${placement}`), label: '' }), plusOffered: () => false,
       t: fixture.i18n.t,
     });
@@ -366,6 +366,8 @@ for (const browser of ['chrome', 'firefox']) {
     assert.equal(root.pending, true);
     catalog.resolve(fixture.catalogs.ko);
     await pending;
+    // The review card waits for the level question and the one-time note.
+    await settle();
     assert.equal(translated, true);
     assert.equal(root.pending, false);
     assert.equal(tabs.find(item => item.active).dataset.tab, 'settings');

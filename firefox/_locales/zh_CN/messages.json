@@ -889,18 +889,6 @@
   "review_prompt_never": {
     "message": "不再询问"
   },
-  "kakurenbo_slip_title": {
-    "message": "今天的かくれんぼ"
-  },
-  "kakurenbo_slip_text": {
-    "message": "每日猜词游戏：在六次之内猜出藏起来的四个假名的词。"
-  },
-  "kakurenbo_slip_play": {
-    "message": "开始玩"
-  },
-  "kakurenbo_slip_later": {
-    "message": "下次再说"
-  },
   "settings_label_popup_size": {
     "message": "词典弹出窗口大小"
   },
@@ -1192,12 +1180,6 @@
   "discover_known": {
     "message": "你认识 $1%"
   },
-  "discover_learning_one": {
-    "message": "有 1 个正在学的单词"
-  },
-  "discover_learning_many": {
-    "message": "有 $1 个正在学的单词"
-  },
   "discover_hide": {
     "message": "隐藏"
   },
@@ -1257,21 +1239,6 @@
   },
   "discover_streak_keep": {
     "message": "$1：读完一篇即可保持"
-  },
-  "discover_reason_category": {
-    "message": "因为你常读$1"
-  },
-  "discover_reason_source": {
-    "message": "来自你常读的网站 $1"
-  },
-  "discover_reason_crowd": {
-    "message": "很多读者读完了这篇"
-  },
-  "discover_reason_level": {
-    "message": "适合你的水平"
-  },
-  "discover_reason_explore": {
-    "message": "试试新领域"
   },
   "discover_card_finished": {
     "message": "已读完"
