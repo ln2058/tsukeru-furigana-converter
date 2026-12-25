@@ -90,22 +90,22 @@
     "message": "Áp dụng cho nội dung mới trên trang"
   },
   "settings_watch_dynamic_hint": {
-    "message": "Thêm furigana khi bài đăng, bình luận và trò chuyện được tải thêm, như trên YouTube và X."
+    "message": "Thêm furigana khi bài đăng, bình luận và tin nhắn chat được tải thêm, như trên YouTube và X."
   },
   "settings_page_dock": {
     "message": "Nút trên trang"
   },
   "settings_page_dock_hidden": {
-    "message": "Hiện lại trên các trang web đã ẩn ($1)"
+    "message": "Hiện lại trên các trang đã ẩn nút ($1)"
   },
   "settings_page_dock_hint": {
     "message": "Nút bật/tắt furigana ở mép trang, cùng Giải thích, Nghe và Sao chép bên cạnh văn bản bạn chọn."
   },
   "settings_show_pitch": {
-    "message": "Luôn hiện trọng âm cao độ"
+    "message": "Luôn hiện trọng âm"
   },
   "settings_show_pitch_hint": {
-    "message": "Khi tắt, trọng âm hiện trong cửa sổ từ điển sau khi bạn phát âm từ."
+    "message": "Khi tắt, trọng âm hiện trong cửa sổ từ điển sau khi bạn nghe phát âm của từ."
   },
   "settings_auto_site": {
     "message": "Luôn thêm furigana trên trang web này"
@@ -138,7 +138,7 @@
     "message": "Furigana lớn hơn"
   },
   "settings_reset_style": {
-    "message": "Đặt lại kiểu"
+    "message": "Đặt lại kiểu hiển thị"
   },
   "settings_label_reading_type": {
     "message": "Kiểu cách đọc"
@@ -747,7 +747,7 @@
     "message": "Vừa sức"
   },
   "page_fit_stretch": {
-    "message": "Thử thách vừa sức"
+    "message": "Có chút thử thách"
   },
   "difficulty_hard": {
     "message": "Khó"
@@ -819,7 +819,7 @@
     "message": "Chưa thêm: có lẽ bạn đã biết từ này."
   },
   "content_held_unlisted": {
-    "message": "Chưa thêm: từ này không có trong danh sách từ của chúng tôi."
+    "message": "Chưa thêm: từ này không có trong danh sách từ của Tsukeru."
   },
   "content_held_name": {
     "message": "Chưa thêm: đây là tên riêng."
@@ -1191,7 +1191,7 @@
     "message": "Luôn miễn phí:"
   },
   "supporter_view_always_free": {
-    "message": "furigana, từ điển, âm thanh từ, Từ của tôi và ôn tập."
+    "message": "furigana, từ điển, nghe phát âm từ, Từ của tôi và ôn tập."
   },
   "supporter_view_solo": {
     "message": "Ủng hộ một nhà phát triển độc lập"
@@ -1347,10 +1347,10 @@
     "message": "Quay lại bài chọn hôm nay"
   },
   "discover_reset": {
-    "message": "Đặt lại những gì Khám phá đã học"
+    "message": "Đặt lại gợi ý của Khám phá"
   },
   "discover_reset_done": {
-    "message": "Xong. Khám phá sẽ học lại từ những gì bạn đọc."
+    "message": "Xong. Khám phá sẽ gợi ý lại từ đầu dựa trên những gì bạn đọc."
   },
   "discover_new_today": {
     "message": "Hôm nay có bài chọn mới"
@@ -1368,7 +1368,7 @@
     "message": "Không hợp với tôi"
   },
   "caption_limit_guest_title": {
-    "message": "Bạn đã dùng hết phần xem thử furigana phụ đề miễn phí."
+    "message": "Bạn đã dùng hết số phút furigana phụ đề miễn phí."
   },
   "caption_limit_guest_text": {
     "message": "Đăng nhập miễn phí để có $1 phút furigana phụ đề mỗi ngày. Video vẫn phát trong khi bạn đăng nhập."
@@ -1389,7 +1389,7 @@
     "message": "Đăng nhập an toàn qua WorkOS"
   },
   "caption_preview_left": {
-    "message": "Còn $1 phút xem thử furigana phụ đề miễn phí"
+    "message": "Còn $1 phút furigana phụ đề miễn phí"
   },
   "caption_time_left": {
     "message": "Hôm nay còn $1 phút furigana phụ đề"
@@ -1407,10 +1407,10 @@
     "message": "Phụ đề video: đã dùng hết $1 phút hôm nay"
   },
   "caption_popup_guest": {
-    "message": "Phụ đề video: còn $1 phút xem thử miễn phí"
+    "message": "Phụ đề video: còn $1 phút miễn phí"
   },
   "caption_popup_guest_done": {
-    "message": "Phụ đề video: đã hết phần xem thử. Đăng nhập miễn phí để có thời gian mỗi ngày."
+    "message": "Phụ đề video: đã hết số phút miễn phí. Đăng nhập miễn phí để có thêm mỗi ngày."
   },
   "supporter_view_captions": {
     "message": "Phụ đề video"
@@ -1425,7 +1425,7 @@
     "message": "Không giới hạn hằng ngày"
   },
   "caption_styled_hint": {
-    "message": "Trình phát này hiển thị phụ đề có kiểu dưới dạng hình ảnh. Hãy tắt phụ đề có kiểu (ASS) trong trình phát để có furigana."
+    "message": "Trình phát này hiển thị phụ đề có định dạng dưới dạng hình ảnh. Hãy tắt phụ đề có định dạng (ASS) trong trình phát để có furigana."
   },
   "caption_tip_track_off": {
     "message": "Video này có phụ đề tiếng Nhật. Hãy bật phụ đề tiếng Nhật trong trình phát (CC) để xem furigana."
@@ -1482,7 +1482,7 @@
     "message": "$1 từ, $2 từ mới với bạn"
   },
   "video_words_partial": {
-    "message": "(đến nay $1% video)"
+    "message": "(mới tính được $1% video)"
   },
   "video_words_sort_hint": {
     "message": "Phân loại vào Từ của tôi trong thẻ Trang này của Tsukeru."
@@ -1647,7 +1647,7 @@
     "message": "Các thẻ này đã được tính, nên lưu hoặc gửi không tốn thêm thẻ."
   },
   "anki_problem_closed": {
-    "message": "Anki không phản hồi. Hãy mở Anki và kiểm tra tiện ích AnkiConnect đã được cài đặt."
+    "message": "Anki không phản hồi. Hãy mở Anki và kiểm tra xem đã cài add-on AnkiConnect chưa."
   },
   "anki_problem_denied": {
     "message": "Anki cần bạn cho phép một lần. Hãy bấm lại nút này và cho phép trong Anki."
@@ -1656,7 +1656,7 @@
     "message": "Bạn đã dùng hết thẻ Anki tháng này."
   },
   "anki_problem_busy": {
-    "message": "Đã tạo quá nhiều bộ thẻ. Hãy thử lại sau."
+    "message": "Bạn vừa tạo quá nhiều bộ thẻ trong thời gian ngắn. Hãy thử lại sau."
   },
   "anki_problem_failed": {
     "message": "Chưa hoàn tất. Các thẻ vẫn còn ở đây; hãy thử lại."
@@ -1710,7 +1710,7 @@
     "message": "Cách đọc được AI kiểm tra"
   },
   "plus_row_ai_text": {
-    "message": "Mô hình AI của riêng chúng tôi đọc cả câu để chọn cách đọc đúng, ví dụ như 人気 (にんき hoặc ひとけ)."
+    "message": "Mô hình AI riêng của Tsukeru đọc cả câu để chọn cách đọc đúng, ví dụ như 人気 (にんき hoặc ひとけ)."
   },
   "plus_cell_ai": {
     "message": "Mọi trang và video"
@@ -1773,7 +1773,7 @@
     "message": "Plus"
   },
   "plus_trial_note": {
-    "message": "Không cần thẻ. Cách đọc được AI kiểm tra có từ gói trả phí."
+    "message": "Không cần thẻ. Cách đọc được AI kiểm tra chỉ có trong gói trả phí."
   },
   "ai_checked": {
     "message": "AI đã kiểm tra"
@@ -1788,19 +1788,19 @@
     "message": "AI đã sửa $1 cách đọc"
   },
   "ai_improved_text": {
-    "message": "Mô hình AI của riêng chúng tôi đã đọc từng câu và sửa các cách đọc này."
+    "message": "Mô hình AI riêng của Tsukeru đã đọc từng câu và sửa các cách đọc này."
   },
   "ai_private": {
-    "message": "Việc kiểm tra này chạy trên máy chủ của chúng tôi. Chúng tôi không gửi văn bản của bạn cho công ty AI bên ngoài để làm việc này."
+    "message": "Việc kiểm tra này chạy trên máy chủ của chúng tôi, không gửi văn bản của bạn cho công ty AI nào bên ngoài."
   },
   "ai_all_fine": {
-    "message": "Mô hình AI của riêng chúng tôi đã kiểm tra các từ có nhiều cách đọc trên trang này. Không cần sửa từ nào."
+    "message": "Mô hình AI riêng của Tsukeru đã kiểm tra các từ có nhiều cách đọc trên trang này. Không cần sửa từ nào."
   },
   "ai_limit_reached": {
     "message": "Đã dùng hết lượt kiểm tra AI hôm nay, nên phần còn lại là cách đọc thông thường."
   },
   "ai_could_check": {
-    "message": "Trang này có $1 từ có nhiều cách đọc. Với Tsukeru Plus, mô hình AI của riêng chúng tôi chọn cách đọc dựa vào câu."
+    "message": "Trang này có $1 từ có nhiều cách đọc. Với Tsukeru Plus, mô hình AI riêng của Tsukeru chọn cách đọc dựa vào câu."
   },
   "ai_show_in_text": {
     "message": "Hiện trong văn bản"

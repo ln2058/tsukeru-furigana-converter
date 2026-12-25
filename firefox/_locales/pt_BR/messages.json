@@ -96,7 +96,7 @@
     "message": "Botões na página"
   },
   "settings_page_dock_hidden": {
-    "message": "Mostrar de novo nos sites ocultos ($1)"
+    "message": "Mostrar de novo nos sites em que foram ocultados ($1)"
   },
   "settings_page_dock_hint": {
     "message": "Um botão de furigana na borda da página, e Explicar, Ouvir e Copiar ao lado do texto selecionado."
@@ -375,7 +375,7 @@
     "message": "Entre para testar o áudio de frases de graça."
   },
   "content_sentence_audio_free_used": {
-    "message": "Você usou o áudio de frases grátis desta semana. Supporters podem continuar ouvindo."
+    "message": "Você já usou todo o áudio de frases grátis desta semana. Supporters podem continuar ouvindo."
   },
   "content_sentence_audio_free_pool": {
     "message": "O áudio de frases grátis de hoje acabou. Volte amanhã ou seja um Supporter para continuar ouvindo."
@@ -411,10 +411,10 @@
     "message": "Entre para testar as explicações de frases de graça."
   },
   "content_explain_free_used": {
-    "message": "Você usou as explicações grátis desta semana. Supporters têm mais todos os dias."
+    "message": "Você já usou todas as explicações grátis desta semana. Supporters têm mais todos os dias."
   },
   "content_explain_limit": {
-    "message": "Você usou as explicações de hoje. Elas voltam amanhã."
+    "message": "Você já usou todas as explicações de hoje. Amanhã tem mais."
   },
   "content_explain_not_available": {
     "message": "As explicações de frases não estão disponíveis para esta conta."
@@ -423,7 +423,7 @@
     "message": "As explicações não estão disponíveis agora. Tente mais tarde."
   },
   "content_sentence_audio_limit": {
-    "message": "Você usou o áudio de frases deste mês. Ele volta no começo do próximo mês."
+    "message": "Você já usou todo o áudio de frases deste mês. No começo do próximo mês tem mais."
   },
   "content_sentence_audio_failed": {
     "message": "O áudio de frases não está disponível agora. Tente mais tarde."
@@ -468,7 +468,7 @@
     "message": "Falha ao aplicar o furigana: $1"
   },
   "shortcut_toggle": {
-    "message": "$1 para ligar ou desligar"
+    "message": "$1 para ativar ou desativar"
   },
   "status_open_supported_page": {
     "message": "Abra uma página http/https ou um arquivo HTML/XHTML local e tente de novo."
@@ -639,7 +639,7 @@
     "message": "Não foi possível salvar a resposta. Esta palavra vai aparecer de novo."
   },
   "review_done": {
-    "message": "Pronto por agora"
+    "message": "Por enquanto é só"
   },
   "review_score": {
     "message": "Você lembrou $1 de $2"
@@ -894,7 +894,7 @@
     "message": "A seleção é longa demais. Selecione até $1 caracteres."
   },
   "content_state_tap_to_hide": {
-    "message": "Clique de novo para ocultar esta palavra de Minhas palavras"
+    "message": "Clique de novo para ocultar esta palavra em Minhas palavras"
   },
   "hidden_words_count": {
     "message": "Ocultas ($1)"
@@ -960,10 +960,10 @@
     "message": "Traduzindo…"
   },
   "dictionary_translation_limit": {
-    "message": "Você usou as traduções do dicionário de hoje. Mostrando em inglês até amanhã."
+    "message": "Você já usou todas as traduções do dicionário por hoje. Mostrando em inglês até amanhã."
   },
   "dictionary_translation_supporter": {
-    "message": "Você usou as traduções grátis do dicionário desta semana. Supporters têm mais todos os dias."
+    "message": "Você já usou todas as traduções grátis do dicionário nesta semana. Supporters têm mais todos os dias."
   },
   "dictionary_translation_pending": {
     "message": "Uma tradução está sendo preparada. Mostrando em inglês."
@@ -1179,7 +1179,7 @@
     "message": "Dicionário no seu idioma"
   },
   "supporter_view_dictionary_desc": {
-    "message": "Os significados no seu idioma em vez de em inglês."
+    "message": "O significado das palavras no seu idioma, não em inglês."
   },
   "supporter_view_dictionary_free": {
     "message": "$1 palavras novas por semana"
@@ -1320,7 +1320,7 @@
     "message": "Aprenda japonês com YouTube, Netflix e anime"
   },
   "discover_video_text": {
-    "message": "Veja furigana nas legendas em japonês e clique em qualquer palavra para consultá-la enquanto assiste. Também funciona em players de outros sites, como cursos on-line."
+    "message": "Veja furigana nas legendas em japonês e clique em qualquer palavra para consultá-la enquanto assiste. Também funciona em players de outros sites, como os de cursos online."
   },
   "discover_video_other": {
     "message": "Outros sites"
@@ -1347,10 +1347,10 @@
     "message": "Voltar à seleção de hoje"
   },
   "discover_reset": {
-    "message": "Apagar o que o Descobrir aprendeu"
+    "message": "Redefinir as recomendações do Descobrir"
   },
   "discover_reset_done": {
-    "message": "Pronto. O Descobrir vai aprender de novo com o que você ler."
+    "message": "Pronto. As recomendações vão se adaptar de novo ao que você ler."
   },
   "discover_new_today": {
     "message": "Nova seleção hoje"
@@ -1368,10 +1368,10 @@
     "message": "Não é para mim"
   },
   "caption_limit_guest_title": {
-    "message": "Sua prévia grátis do furigana em legendas acabou."
+    "message": "Seus minutos grátis de legendas com furigana acabaram."
   },
   "caption_limit_guest_text": {
-    "message": "Entre de graça e tenha $1 minutos de furigana em legendas por dia. O vídeo continua enquanto você entra."
+    "message": "Entre de graça para ter $1 minutos de legendas com furigana por dia. O vídeo continua passando enquanto você faz login."
   },
   "caption_limit_free_title": {
     "message": "Você usou os $1 minutos grátis de hoje."
@@ -1389,13 +1389,13 @@
     "message": "Login seguro pelo WorkOS"
   },
   "caption_preview_left": {
-    "message": "Restam $1 min da sua prévia grátis do furigana em legendas"
+    "message": "Restam $1 min grátis de legendas com furigana"
   },
   "caption_time_left": {
-    "message": "Restam $1 min de furigana em legendas hoje"
+    "message": "Restam $1 min de legendas com furigana hoje"
   },
   "caption_connected_toast": {
-    "message": "Conectado. O furigana em legendas voltou."
+    "message": "Conectado. As legendas voltaram a ter furigana."
   },
   "caption_popup_unlimited": {
     "message": "Legendas de vídeo: sem limite diário"
@@ -1407,10 +1407,10 @@
     "message": "Legendas de vídeo: você usou os $1 min de hoje"
   },
   "caption_popup_guest": {
-    "message": "Legendas de vídeo: restam $1 min da prévia grátis"
+    "message": "Legendas de vídeo: restam $1 min grátis"
   },
   "caption_popup_guest_done": {
-    "message": "Legendas de vídeo: a prévia grátis acabou. Entre de graça para ter minutos todos os dias."
+    "message": "Legendas de vídeo: seus minutos grátis acabaram. Entre de graça para ter mais todos os dias."
   },
   "supporter_view_captions": {
     "message": "Legendas de vídeo"
@@ -1587,7 +1587,7 @@
     "message": "O Tsukeru Plus não tem limite diário em páginas nem legendas, e a IA verifica as leituras."
   },
   "page_limit_note": {
-    "message": "Você usou os caracteres grátis de hoje. O furigana volta amanhã."
+    "message": "Você já usou todos os caracteres grátis de hoje. O furigana volta amanhã."
   },
   "plus_start_trial": {
     "message": "Começar teste grátis"
@@ -1605,10 +1605,10 @@
     "message": "Cartões novos prontos em Minhas palavras: $1."
   },
   "anki_error_closed": {
-    "message": "Abra o Anki neste computador e envie seus cartões novos em Minhas palavras."
+    "message": "Abra o Anki neste computador e depois envie seus cartões novos pela aba Minhas palavras."
   },
   "anki_error_limit": {
-    "message": "Você usou os cartões do Anki deste mês."
+    "message": "Você já usou todos os cartões do Anki deste mês."
   },
   "anki_error_sign_in": {
     "message": "Entre de graça para enviar palavras ao Anki."
@@ -1650,16 +1650,16 @@
     "message": "O Anki não respondeu. Abra o Anki e verifique se o complemento AnkiConnect está instalado."
   },
   "anki_problem_denied": {
-    "message": "O Anki precisa da sua permissão uma vez. Pressione o botão de novo e permita no Anki."
+    "message": "O Anki precisa da sua permissão só uma vez. Clique no botão de novo e permita no Anki."
   },
   "anki_problem_limit": {
-    "message": "Você usou os cartões do Anki deste mês."
+    "message": "Você já usou todos os cartões do Anki deste mês."
   },
   "anki_problem_busy": {
     "message": "Baralhos demais por enquanto. Tente mais tarde."
   },
   "anki_problem_failed": {
-    "message": "Não foi concluído. Seus cartões continuam aqui; tente de novo."
+    "message": "Não foi possível concluir. Seus cartões continuam aqui; tente de novo."
   },
   "anki_left": {
     "message": "Restam $1 de $2 neste mês"
@@ -1755,7 +1755,7 @@
     "message": "O teste grátis já foi usado com outra conta."
   },
   "plus_trial_failed": {
-    "message": "O teste não começou. Tente de novo em instantes."
+    "message": "Não foi possível iniciar o teste. Tente de novo em instantes."
   },
   "plus_lede_supporter": {
     "message": "Tudo isso está incluído no Supporter. Obrigado!"
@@ -1773,7 +1773,7 @@
     "message": "Plus"
   },
   "plus_trial_note": {
-    "message": "Não precisa de cartão. As leituras verificadas por IA começam com um plano pago."
+    "message": "Não precisa de cartão. As leituras verificadas por IA exigem um plano pago."
   },
   "ai_checked": {
     "message": "Verificado por IA"
@@ -1791,7 +1791,7 @@
     "message": "Nosso próprio modelo de IA leu cada frase e corrigiu estas leituras."
   },
   "ai_private": {
-    "message": "Esta verificação é feita no nosso servidor. Seu texto não é enviado para isso a nenhuma empresa de IA externa."
+    "message": "Esta verificação é feita no nosso servidor, sem enviar seu texto a nenhuma empresa de IA externa."
   },
   "ai_all_fine": {
     "message": "Nosso próprio modelo de IA verificou as palavras desta página com mais de uma leitura. Nenhuma precisou mudar."
@@ -1815,7 +1815,7 @@
     "message": "Abra uma página em japonês e clique em Adicionar furigana. Clique em qualquer palavra para ver o significado. O idioma fica em Configurações."
   },
   "whats_new_text": {
-    "message": "Um painel de linhas para vídeos, seus próprios arquivos de legendas e cartões do Anki com um clique. Contas grátis agora têm um limite diário de texto em páginas."
+    "message": "Um painel com as legendas do vídeo, a opção de abrir seus próprios arquivos de legendas e cartões do Anki com um clique. Contas grátis agora têm um limite diário de texto em páginas."
   },
   "first_run_link": {
     "message": "Testar em uma página"

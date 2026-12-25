@@ -96,7 +96,7 @@
     "message": "Botones en la página"
   },
   "settings_page_dock_hidden": {
-    "message": "Volver a mostrar en los sitios ocultos ($1)"
+    "message": "Volver a mostrar en los sitios donde los ocultaste ($1)"
   },
   "settings_page_dock_hint": {
     "message": "Un interruptor de furigana en el borde de la página, y Explicar, Escuchar y Copiar junto al texto que selecciones."
@@ -375,7 +375,7 @@
     "message": "Inicia sesión para probar gratis el audio de frases."
   },
   "content_sentence_audio_free_used": {
-    "message": "Has usado el audio de frases gratis de esta semana. Los Supporters pueden seguir escuchando."
+    "message": "Ya has usado todo el audio de frases gratis de esta semana. Los Supporters pueden seguir escuchando."
   },
   "content_sentence_audio_free_pool": {
     "message": "El audio de frases gratis de hoy se ha agotado. Vuelve mañana o hazte Supporter para seguir escuchando."
@@ -411,10 +411,10 @@
     "message": "Inicia sesión para probar gratis las explicaciones de frases."
   },
   "content_explain_free_used": {
-    "message": "Has usado las explicaciones gratis de esta semana. Los Supporters tienen más cada día."
+    "message": "Ya has usado todas las explicaciones gratis de esta semana. Los Supporters tienen más cada día."
   },
   "content_explain_limit": {
-    "message": "Has usado las explicaciones de hoy. Se renuevan mañana."
+    "message": "Ya has usado todas las explicaciones de hoy. Se renuevan mañana."
   },
   "content_explain_not_available": {
     "message": "Las explicaciones de frases no están disponibles para esta cuenta."
@@ -423,7 +423,7 @@
     "message": "Las explicaciones no están disponibles ahora. Inténtalo más tarde."
   },
   "content_sentence_audio_limit": {
-    "message": "Has usado el audio de frases de este mes. Se renueva a principios del mes que viene."
+    "message": "Ya has usado todo el audio de frases de este mes. Se renueva a principios del mes que viene."
   },
   "content_sentence_audio_failed": {
     "message": "El audio de frases no está disponible ahora. Inténtalo más tarde."
@@ -759,7 +759,7 @@
     "message": "Probablemente conoces estas $1 palabras"
   },
   "sort_hint": {
-    "message": "Pulsa las que conoces."
+    "message": "Haz clic en las que conoces."
   },
   "select_all": {
     "message": "Seleccionar todo"
@@ -894,7 +894,7 @@
     "message": "La selección es demasiado larga. Selecciona hasta $1 caracteres."
   },
   "content_state_tap_to_hide": {
-    "message": "Pulsa otra vez para ocultar esta palabra de Mis palabras"
+    "message": "Haz clic otra vez para ocultar esta palabra en Mis palabras"
   },
   "hidden_words_count": {
     "message": "Ocultas ($1)"
@@ -960,10 +960,10 @@
     "message": "Traduciendo…"
   },
   "dictionary_translation_limit": {
-    "message": "Has usado las traducciones del diccionario de hoy. Se mostrará en inglés hasta mañana."
+    "message": "Hoy ya has usado todas las traducciones del diccionario. Se mostrará en inglés hasta mañana."
   },
   "dictionary_translation_supporter": {
-    "message": "Has usado las traducciones gratis del diccionario de esta semana. Los Supporters tienen más cada día."
+    "message": "Esta semana ya has usado todas las traducciones gratis del diccionario. Los Supporters tienen más cada día."
   },
   "dictionary_translation_pending": {
     "message": "Se está preparando una traducción. Se muestra en inglés."
@@ -1260,13 +1260,13 @@
     "message": "Anime, manga y juegos"
   },
   "discover_category_entertainment_sports": {
-    "message": "Espectáculos y deportes"
+    "message": "Entretenimiento y deportes"
   },
   "discover_category_life_society": {
     "message": "Vida y sociedad"
   },
   "discover_category_stories": {
-    "message": "Cuentos"
+    "message": "Relatos"
   },
   "discover_minutes": {
     "message": "$1 min"
@@ -1308,19 +1308,19 @@
     "message": "Hoy no hay selección nueva. Mira todos los artículos abajo."
   },
   "discover_tadoku_title": {
-    "message": "Cuentos fáciles para empezar"
+    "message": "Relatos fáciles para empezar"
   },
   "discover_tadoku_text": {
     "message": "Tadoku tiene libros cortos gratuitos para principiantes, ordenados por nivel. Empieza en el nivel 0 o 1 y vuelve a estos artículos cuando leer te resulte más fácil."
   },
   "discover_tadoku_open": {
-    "message": "Buscar cuentos fáciles"
+    "message": "Buscar relatos fáciles"
   },
   "discover_video_title": {
     "message": "Aprende japonés con YouTube, Netflix y anime"
   },
   "discover_video_text": {
-    "message": "Ve furigana en los subtítulos en japonés y haz clic en cualquier palabra para buscarla mientras miras. También funciona en reproductores de otros sitios, como cursos en línea."
+    "message": "Lee los subtítulos en japonés con furigana y haz clic en cualquier palabra para buscarla mientras ves el vídeo. También funciona en reproductores de otros sitios, como los de cursos en línea."
   },
   "discover_video_other": {
     "message": "Otros sitios"
@@ -1347,10 +1347,10 @@
     "message": "Volver a la selección de hoy"
   },
   "discover_reset": {
-    "message": "Borrar lo que Descubrir ha aprendido"
+    "message": "Restablecer las recomendaciones de Descubrir"
   },
   "discover_reset_done": {
-    "message": "Listo. Descubrir volverá a aprender de lo que leas."
+    "message": "Listo. Las recomendaciones volverán a adaptarse a lo que leas."
   },
   "discover_new_today": {
     "message": "Nueva selección hoy"
@@ -1368,10 +1368,10 @@
     "message": "No es para mí"
   },
   "caption_limit_guest_title": {
-    "message": "Has usado la vista previa gratuita del furigana en subtítulos."
+    "message": "Has agotado tus minutos gratis de subtítulos con furigana."
   },
   "caption_limit_guest_text": {
-    "message": "Inicia sesión gratis y ten $1 minutos de furigana en subtítulos al día. El vídeo sigue reproduciéndose mientras inicias sesión."
+    "message": "Inicia sesión gratis para tener $1 minutos de subtítulos con furigana al día. El vídeo sigue reproduciéndose mientras inicias sesión."
   },
   "caption_limit_free_title": {
     "message": "Has usado los $1 minutos gratis de hoy."
@@ -1389,13 +1389,13 @@
     "message": "Inicio de sesión seguro con WorkOS"
   },
   "caption_preview_left": {
-    "message": "Quedan $1 min de tu vista previa gratuita del furigana en subtítulos"
+    "message": "Te quedan $1 min gratis de subtítulos con furigana"
   },
   "caption_time_left": {
-    "message": "Quedan $1 min de furigana en subtítulos hoy"
+    "message": "Hoy te quedan $1 min de subtítulos con furigana"
   },
   "caption_connected_toast": {
-    "message": "Conectado. El furigana en subtítulos vuelve a estar activo."
+    "message": "Conectado. Los subtítulos vuelven a tener furigana."
   },
   "caption_popup_unlimited": {
     "message": "Subtítulos de vídeo: sin límite diario"
@@ -1407,10 +1407,10 @@
     "message": "Subtítulos de vídeo: has usado los $1 min de hoy"
   },
   "caption_popup_guest": {
-    "message": "Subtítulos de vídeo: quedan $1 min de vista previa gratuita"
+    "message": "Subtítulos de vídeo: quedan $1 min gratis"
   },
   "caption_popup_guest_done": {
-    "message": "Subtítulos de vídeo: vista previa gratuita agotada. Inicia sesión gratis para tener minutos cada día."
+    "message": "Subtítulos de vídeo: has agotado los minutos gratis. Inicia sesión gratis para tener más cada día."
   },
   "supporter_view_captions": {
     "message": "Subtítulos de vídeo"
@@ -1587,7 +1587,7 @@
     "message": "Tsukeru Plus no tiene límite diario en páginas ni subtítulos, y la IA revisa las lecturas."
   },
   "page_limit_note": {
-    "message": "Has usado los caracteres gratis de hoy. El furigana vuelve mañana."
+    "message": "Ya has usado todos los caracteres gratis de hoy. El furigana vuelve mañana."
   },
   "plus_start_trial": {
     "message": "Empezar prueba gratis"
@@ -1608,7 +1608,7 @@
     "message": "Abre Anki en este ordenador y envía tus tarjetas nuevas desde Mis palabras."
   },
   "anki_error_limit": {
-    "message": "Has usado las tarjetas de Anki de este mes."
+    "message": "Ya has usado todas las tarjetas de Anki de este mes."
   },
   "anki_error_sign_in": {
     "message": "Inicia sesión gratis para enviar palabras a Anki."
@@ -1650,16 +1650,16 @@
     "message": "Anki no respondió. Abre Anki y comprueba que el complemento AnkiConnect esté instalado."
   },
   "anki_problem_denied": {
-    "message": "Anki necesita tu permiso una vez. Pulsa el botón de nuevo y permítelo en Anki."
+    "message": "Anki necesita tu permiso solo una vez. Pulsa el botón de nuevo y permítelo en Anki."
   },
   "anki_problem_limit": {
-    "message": "Has usado las tarjetas de Anki de este mes."
+    "message": "Ya has usado todas las tarjetas de Anki de este mes."
   },
   "anki_problem_busy": {
     "message": "Demasiados mazos por ahora. Inténtalo más tarde."
   },
   "anki_problem_failed": {
-    "message": "No se completó. Tus tarjetas siguen aquí; inténtalo de nuevo."
+    "message": "No se pudo completar. Tus tarjetas siguen aquí; inténtalo de nuevo."
   },
   "anki_left": {
     "message": "Quedan $1 de $2 este mes"
@@ -1752,10 +1752,10 @@
     "message": "Esta cuenta ya ha usado su prueba gratis."
   },
   "plus_trial_used_elsewhere": {
-    "message": "La prueba gratuita ya se usó con otra cuenta."
+    "message": "La prueba gratis ya se ha usado con otra cuenta."
   },
   "plus_trial_failed": {
-    "message": "La prueba no empezó. Inténtalo de nuevo en un momento."
+    "message": "No se pudo iniciar la prueba. Inténtalo de nuevo en un momento."
   },
   "plus_lede_supporter": {
     "message": "Todo esto está incluido en Supporter. ¡Gracias!"
@@ -1773,7 +1773,7 @@
     "message": "Plus"
   },
   "plus_trial_note": {
-    "message": "No necesitas tarjeta. Las lecturas revisadas por IA empiezan con un plan de pago."
+    "message": "No necesitas tarjeta. Las lecturas revisadas por IA requieren un plan de pago."
   },
   "ai_checked": {
     "message": "Revisado por IA"
@@ -1791,13 +1791,13 @@
     "message": "Nuestro propio modelo de IA leyó cada frase y corrigió estas lecturas."
   },
   "ai_private": {
-    "message": "Esta revisión se hace en nuestro servidor. Tu texto no se envía para ello a ninguna empresa de IA externa."
+    "message": "Esta revisión se hace en nuestro servidor, sin enviar tu texto a ninguna empresa de IA externa."
   },
   "ai_all_fine": {
     "message": "Nuestro propio modelo de IA revisó las palabras de esta página con más de una lectura. No hubo que cambiar ninguna."
   },
   "ai_limit_reached": {
-    "message": "Has usado las revisiones por IA de hoy, así que el resto tiene lecturas normales."
+    "message": "Ya has usado todas las revisiones por IA de hoy, así que el resto tiene lecturas normales."
   },
   "ai_could_check": {
     "message": "$1 palabras de esta página tienen más de una lectura. Con Tsukeru Plus, nuestro propio modelo de IA elige la lectura según la frase."
@@ -1815,7 +1815,7 @@
     "message": "Abre una página en japonés y pulsa Añadir furigana. Haz clic en cualquier palabra para ver su significado. El idioma está en Ajustes."
   },
   "whats_new_text": {
-    "message": "Un panel de líneas para vídeos, tus propios archivos de subtítulos y tarjetas de Anki con un clic. Las cuentas gratuitas tienen ahora un límite diario de texto en páginas."
+    "message": "Un panel con los subtítulos del vídeo, la opción de abrir tus propios archivos de subtítulos y tarjetas de Anki con un clic. Las cuentas gratuitas tienen ahora un límite diario de texto en páginas."
   },
   "first_run_link": {
     "message": "Pruébalo en una página"
