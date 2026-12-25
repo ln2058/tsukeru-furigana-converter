@@ -1,11 +1,11 @@
 # Changelog
 
-## 5.0.0 — unreleased
+## 5.0.0 — 2026-12-25
 
 ### Added
 
 - **Tsukeru Plus**: a plan for people who mostly use the extension, with no daily limit on pages and video captions, AI-checked readings, a video's new words in one press, and more Anki cards, explanations and translated meanings. Supporter includes all of it. You can try Plus free for 7 days, without a card. The star in the popup compares it with a free account.
-- **AI-checked readings** (Plus and Supporter, not in the trial): EZFurigana's own AI model reads the sentence to choose between readings, such as にんき or ひとけ for 人気. This page shows which readings it changed and can mark them in the text. Turn it off in Settings.
+- **AI-checked readings** (Plus and Supporter, with some each day in the free trial): EZFurigana's own AI model reads the sentence to choose between readings, such as にんき or ひとけ for 人気. This page shows which readings it changed and can mark them in the text. Turn it off in Settings.
 - **Lines in this video**: a panel in the player with every subtitle line. Click a time to play from there, pause after each line, or repeat one. Drag its title to move it, also outside the video, and a bottom corner to resize it. Once you have marked 50 words Known, lines with just one new word are marked.
 - **Your own subtitle files**: open an SRT, VTT, ASS or TTML file from the Lines panel and shift its timing. The file stays in your browser; only its Japanese lines are sent for furigana.
 - **Second subtitle language** on YouTube and in players with other subtitles: choose the language in the Lines panel under More. The line shows clearly for a few seconds, then blurs until you point at it; click it to keep it clear.
