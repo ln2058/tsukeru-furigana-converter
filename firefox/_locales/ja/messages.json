@@ -1790,7 +1790,7 @@
     "message": "Plus"
   },
   "plus_trial_note": {
-    "message": "カード登録は不要です。読みのAIチェックは有料プランから使えます。"
+    "message": "カード登録は不要です。お試し中も読みのAIチェックを毎日少し使えます。Plusならさらに多く使えます。"
   },
   "ai_checked": {
     "message": "AIチェック済み"
@@ -1815,6 +1815,9 @@
   },
   "ai_limit_reached": {
     "message": "今日のAIチェックを使い切ったため、残りは通常の読みです。"
+  },
+  "ai_limit_trial": {
+    "message": "お試しの今日のAIチェックを使い切ったため、残りは通常の読みです。Plusなら毎日もっと多く使えます。"
   },
   "ai_could_check": {
     "message": "読み方が複数ある単語が$1か所あります。Tsukeru Plusなら、独自のAIモデルが文脈から読みを選びます。"

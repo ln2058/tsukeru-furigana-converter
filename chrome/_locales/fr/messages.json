@@ -1773,7 +1773,7 @@
     "message": "Plus"
   },
   "plus_trial_note": {
-    "message": "Aucune carte requise. Les lectures vérifiées par IA nécessitent une offre payante."
+    "message": "Aucune carte requise. L'essai comprend quelques lectures vérifiées par IA chaque jour, et Plus en comprend beaucoup plus."
   },
   "ai_checked": {
     "message": "Vérifié par IA"
@@ -1798,6 +1798,9 @@
   },
   "ai_limit_reached": {
     "message": "Les vérifications par IA d'aujourd'hui sont épuisées ; le reste a des lectures normales."
+  },
+  "ai_limit_trial": {
+    "message": "Vous avez utilisé les vérifications par IA d'aujourd'hui de votre essai gratuit ; le reste a des lectures normales. Plus en comprend beaucoup plus chaque jour."
   },
   "ai_could_check": {
     "message": "$1 mots de cette page ont plusieurs lectures. Avec Tsukeru Plus, notre propre modèle d'IA choisit la lecture d'après la phrase."

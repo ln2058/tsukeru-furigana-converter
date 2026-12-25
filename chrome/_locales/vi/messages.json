@@ -1773,7 +1773,7 @@
     "message": "Plus"
   },
   "plus_trial_note": {
-    "message": "Không cần thẻ. Cách đọc được AI kiểm tra chỉ có trong gói trả phí."
+    "message": "Không cần thẻ. Bản dùng thử có một số cách đọc được AI kiểm tra mỗi ngày, còn Plus có nhiều hơn hẳn."
   },
   "ai_checked": {
     "message": "AI đã kiểm tra"
@@ -1798,6 +1798,9 @@
   },
   "ai_limit_reached": {
     "message": "Đã dùng hết lượt kiểm tra AI hôm nay, nên phần còn lại là cách đọc thông thường."
+  },
+  "ai_limit_trial": {
+    "message": "Bạn đã dùng hết lượt kiểm tra AI hôm nay của bản dùng thử, nên phần còn lại là cách đọc thông thường. Plus có nhiều hơn hẳn mỗi ngày."
   },
   "ai_could_check": {
     "message": "Trang này có $1 từ có nhiều cách đọc. Với Tsukeru Plus, mô hình AI riêng của Tsukeru chọn cách đọc dựa vào câu."

@@ -1790,7 +1790,7 @@
     "message": "Plus"
   },
   "plus_trial_note": {
-    "message": "카드는 필요 없습니다. AI가 확인한 읽는 법은 유료 요금제부터 제공됩니다."
+    "message": "카드는 필요 없습니다. 체험 중에도 AI가 확인한 읽는 법을 매일 조금씩 이용할 수 있고, Plus에서는 훨씬 더 많이 이용할 수 있습니다."
   },
   "ai_checked": {
     "message": "AI 확인 완료"
@@ -1815,6 +1815,9 @@
   },
   "ai_limit_reached": {
     "message": "오늘의 AI 확인을 모두 사용해 나머지는 일반 읽는 법입니다."
+  },
+  "ai_limit_trial": {
+    "message": "무료 체험의 오늘 AI 확인을 모두 사용해 나머지는 일반 읽는 법입니다. Plus에서는 매일 훨씬 더 많이 이용할 수 있습니다."
   },
   "ai_could_check": {
     "message": "이 페이지에는 읽는 법이 여럿인 단어가 $1개 있습니다. Tsukeru Plus에서는 자체 AI 모델이 문장을 읽고 읽는 법을 고릅니다."

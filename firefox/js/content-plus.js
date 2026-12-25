@@ -94,7 +94,8 @@ function notePageAi(ai) {
     checked: pageAiCounts.checked + (Number(ai.checked) || 0),
     eligible: pageAiCounts.eligible + (Number(ai.eligible) || 0),
     improved: pageAiCounts.improved + (Number(ai.improved) || 0),
-    limitReached: ai.limitReached === true,
+    // A later part of the page with nothing to check does not undo it.
+    limitReached: pageAiCounts.limitReached || ai.limitReached === true,
   };
 }
 

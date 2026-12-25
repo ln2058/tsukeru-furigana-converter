@@ -30,7 +30,7 @@ Security Notes:
 - Sends only the per-worker session ID and the manifest version as identifying headers, plus, on furigana requests, a random day ID replaced each UTC day, a random week ID replaced each ISO week (UTC), the browser UI language's primary subtag, the connection as one of a few plan buckets (`x-extension-plan`: guest, free, trial, plus, supporter or lapsed), and `x-extension-surface: captions` for video caption text; no stable install ID and no account token.
 - The usage counters carry only fixed metric names and fixed dimension values, without cookies, account token, session ID or any identifier.
 - Sends the account token only to account endpoints (the plan check, sentence audio, sentence explanations, and localized dictionary lookups that may create a new entry, which count against the account's allowance; a free account's cache-only lookups too, so its weekly count shows), never with furigana or English dictionary requests.
-- For a Tsukeru Plus or Supporter account, furigana requests carry the AI-reading pass (`x-tsukeru-pass`): the backend issued it, it names no account and changes every day. The account token itself never goes with page text.
+- For a Tsukeru Plus (or its free trial) or Supporter account, furigana requests carry the AI-reading pass (`x-tsukeru-pass`): the backend issued it, it names no account and changes every day. The account token itself never goes with page text.
 - Anki decks send the chosen words with their saved sentences, only when the reader sends cards; responses are bounded.
 - Sentence audio sends one plain sentence of at most 120 characters, only after the reader clicks Play sentence; responses are bounded audio/mpeg.
 - Sentence explanations send one plain sentence of at most 120 characters and the display language, only after the reader clicks Explain; responses are bounded JSON, reduced to bounded plain-text fields.
@@ -443,7 +443,7 @@ function _hasLiveToken(record, now) {
 }
 
 // An AI-reading pass (backend: extension_ai_readings).
-const _AI_PASS_RE = /^p1\.(?:plus|supporter)\.[0-9a-f]{32}\.[0-9]{1,12}\.[0-9a-f]{64}$/;
+const _AI_PASS_RE = /^p1\.(?:trial|plus|supporter)\.[0-9a-f]{32}\.[0-9]{1,12}\.[0-9a-f]{64}$/;
 const _AI_PASS_MARGIN_MS = 5 * 60 * 1000;
 const _AI_PASS_RETRY_MS = 10 * 60 * 1000;
 
@@ -476,9 +476,11 @@ async function aiReadingsWanted() {
 
 /** The pass that lets page text use the AI model, renewed when it runs out; '' without one. */
 export async function aiReadingPass(now = Date.now()) {
-  const live = (record) => (record?.aiPass?.expiresAt * 1000 > now + _AI_PASS_MARGIN_MS ? record.aiPass.token : '');
+  // A trial has a few AI-checked words a day, until it ends.
+  const trialOver = (record) => Boolean(record?.trialUntil) && record.trialUntil * 1000 <= now;
+  const live = (record) => (!trialOver(record) && record?.aiPass?.expiresAt * 1000 > now + _AI_PASS_MARGIN_MS ? record.aiPass.token : '');
   const record = await _readSupporter();
-  if (record?.plan !== 'supporter' || record.trialUntil || !_hasLiveToken(record, now)) return '';
+  if (record?.plan !== 'supporter' || trialOver(record) || !_hasLiveToken(record, now)) return '';
   if (live(record)) return live(record);
   // Ask at most every ten minutes, so a server without the model is not asked for each batch.
   if (now - _aiPassAskedAt < _AI_PASS_RETRY_MS) return '';

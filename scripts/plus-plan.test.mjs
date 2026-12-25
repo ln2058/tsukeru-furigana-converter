@@ -74,7 +74,7 @@ for (const browser of ['chrome', 'firefox']) {
     assert.equal((await api.admitPage(PAGE_B, clock.now)).open, false, 'the first days are given once');
   });
 
-  test(`${browser} the AI pass goes with page text only for a paid plan, and the account token never does`, async () => {
+  test(`${browser} the AI pass goes with page text only for a paid plan or a running trial, and the account token never does`, async () => {
     const now = Math.floor(Date.now() / 1000);
     const token = `v2.${'a'.repeat(32)}.1.${now + 86400}.${'b'.repeat(64)}`;
     const aiPass = `p1.plus.${'c'.repeat(32)}.${now + 20000}.${'d'.repeat(64)}`;
@@ -110,6 +110,12 @@ globalThis.api = { handleFuriganaRequest, extensionPlan };`, sandbox);
     assert.equal(plus.plan, 'plus');
     const trial = await run({ plan: 'supporter', tier: 'plus', trial_until: now + 86400, ai_pass: null });
     assert.equal(trial.plan, 'trial', 'a trial is counted apart from paid Plus');
+    assert.equal(trial.pass, undefined, 'a server that gives trials no pass');
+    const trialPass = aiPass.replace('.plus.', '.trial.');
+    const taste = await run({ plan: 'supporter', tier: 'plus', trial_until: now + 86400, ai_pass: { token: trialPass, expires_at: now + 20000 } });
+    assert.equal(taste.pass, trialPass);
+    const ended = await run({ plan: 'supporter', tier: 'plus', trial_until: now - 10, ai_pass: { token: trialPass, expires_at: now + 20000 } });
+    assert.equal(ended.pass, undefined);
     assert.deepEqual(plain(plus.result.ai), { active: true, checked: 1, eligible: 2, improved: 1, limitReached: false });
     assert.equal(plus.result.sentChars, 1);
     assert.deepEqual(plus.kept, ['h:本|hiragana|0|ai'], 'checked readings are kept apart');

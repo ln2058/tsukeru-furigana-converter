@@ -238,7 +238,7 @@ export function renderPlusView(entry = 'header') {
   const canTry = guest || (connected && status.trialAvailable);
   trial.hidden = paid || !canTry;
   note.hidden = trial.hidden;
-  note.textContent = t('plus_trial_note', undefined, 'No card needed. AI-checked readings start with a paid plan.');
+  note.textContent = t('plus_trial_note', undefined, 'No card needed. The trial includes some AI-checked readings each day, and Plus includes many more.');
   trial.textContent = t('plus_start_trial', undefined, 'Start free trial');
   trial.onclick = () => {
     // The trial belongs to an account: a guest signs in on the Plus page and starts it there.
@@ -286,8 +286,10 @@ export async function refreshPageAi() {
   }
   const counts = answer?.counts;
   const active = counts?.active === true;
+  // The day's AI words ran out before this page: say so instead of "AI checked".
+  const usedUp = active && counts.limitReached === true && !counts.checked && !answer.words?.length;
   // Nothing was sent, no word had two readings, or there is no plan to name: say nothing.
-  if (!counts || (!active && !(counts.eligible > 0 && plusOffered())) || (active && !counts.checked && !answer.words?.length)) {
+  if (!counts || (!active && !(counts.eligible > 0 && plusOffered())) || (active && !usedUp && !counts.checked && !answer.words?.length)) {
     pill.hidden = true;
     openPageAi(false);
     return;
@@ -297,7 +299,7 @@ export async function refreshPageAi() {
   const show = document.getElementById('pageAiShow');
   const link = document.getElementById('pageAiLink');
   const words = active && Array.isArray(answer.words) ? answer.words.slice(0, 60) : [];
-  document.getElementById('pageAiLabel').textContent = !active
+  document.getElementById('pageAiLabel').textContent = !active || usedUp
     ? t('ai_readings', undefined, 'AI-checked readings')
     : words.length
       ? (words.length === 1
@@ -309,7 +311,14 @@ export async function refreshPageAi() {
     : words.length
       ? t('ai_improved_text', undefined, 'Our own AI model read each sentence and corrected these readings.')
       : t('ai_all_fine', undefined, 'Our own AI model checked the words here that can be read more than one way. No changes were needed.');
-  if (active && counts.limitReached) text.textContent += ` ${t('ai_limit_reached', undefined, "Today's AI checks are used, so the rest has normal readings.")}`;
+  // A trial has only a small daily taste, so its note says what Plus adds.
+  const trialOver = active && counts.limitReached === true && Boolean(plan.status?.trialUntil);
+  if (active && counts.limitReached) {
+    const limit = trialOver
+      ? t('ai_limit_trial', undefined, "You've used today's AI checks from your free trial, so the rest has normal readings. Plus includes many more each day.")
+      : t('ai_limit_reached', undefined, "Today's AI checks are used, so the rest has normal readings.");
+    text.textContent = usedUp ? limit : `${text.textContent} ${limit}`;
+  }
   list.replaceChildren(...words.map(aiWordItem));
   list.hidden = !words.length;
   show.hidden = list.hidden;
@@ -320,7 +329,7 @@ export async function refreshPageAi() {
     show.setAttribute('aria-pressed', String(on));
     await chrome.tabs.sendMessage(tab.id, { action: 'setAiMarks', on }, { frameId: 0 }).catch(() => {});
   };
-  link.hidden = active;
+  link.hidden = active && !(trialOver && plusOffered());
   const offer = planLink('extension_ai');
   link.href = offer.href;
   link.textContent = offer.label;
@@ -367,7 +376,7 @@ async function initAiSwitch() {
   const row = document.getElementById('aiReadingsRow');
   const toggle = document.getElementById('aiReadings');
   if (!row || !toggle) return;
-  const paid = plan.status?.state === 'supporter' && !plan.status.trialUntil && Boolean(plan.perks?.aiWords);
+  const paid = plan.status?.state === 'supporter' && Boolean(plan.perks?.aiWords);
   row.hidden = !paid;
   const stored = await chrome.storage.sync.get({ aiReadings: true }).catch(() => ({ aiReadings: true }));
   toggle.checked = stored.aiReadings !== false;

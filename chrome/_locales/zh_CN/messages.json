@@ -1790,7 +1790,7 @@
     "message": "Plus"
   },
   "plus_trial_note": {
-    "message": "无需银行卡。AI 检查读音从付费方案开始提供。"
+    "message": "无需银行卡。试用期间每天可体验少量 AI 检查读音，Plus 则多得多。"
   },
   "ai_checked": {
     "message": "AI 已检查"
@@ -1815,6 +1815,9 @@
   },
   "ai_limit_reached": {
     "message": "今天的 AI 检查次数已用完，其余部分为普通读音。"
+  },
+  "ai_limit_trial": {
+    "message": "今天试用的 AI 检查次数已用完，其余部分为普通读音。使用 Plus，每天可检查的次数多得多。"
   },
   "ai_could_check": {
     "message": "本页有 $1 个单词有多种读音。使用 Tsukeru Plus，我们自己的 AI 模型会根据句子选择读音。"

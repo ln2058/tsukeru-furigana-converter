@@ -1773,7 +1773,7 @@
     "message": "Plus"
   },
   "plus_trial_note": {
-    "message": "Não precisa de cartão. As leituras verificadas por IA exigem um plano pago."
+    "message": "Não precisa de cartão. O teste inclui algumas leituras verificadas por IA por dia, e o Plus inclui muito mais."
   },
   "ai_checked": {
     "message": "Verificado por IA"
@@ -1798,6 +1798,9 @@
   },
   "ai_limit_reached": {
     "message": "As verificações por IA de hoje acabaram, então o resto tem leituras normais."
+  },
+  "ai_limit_trial": {
+    "message": "Você já usou as verificações por IA de hoje do seu teste grátis, então o resto tem leituras normais. O Plus inclui muito mais por dia."
   },
   "ai_could_check": {
     "message": "$1 palavras aqui têm mais de uma leitura. Com o Tsukeru Plus, nosso próprio modelo de IA escolhe a leitura de acordo com a frase."

@@ -196,7 +196,7 @@ globalThis.show = showOneTimeNote;`, sandbox);
   });
 
   test(`${browser} AI-checked readings are a pill, and their details and offer wait for a click`, async () => {
-    const open = async ({ counts, words = [] }) => {
+    const open = async ({ counts, words = [], status = null }) => {
       const { elements, document } = page(['pageAi', 'pageAiLabel', 'pageAiPanel', 'pageAiText', 'pageAiWords', 'pageAiShow', 'pageAiLink'], []);
       for (const element of Object.values(elements)) {
         const attributes = {};
@@ -214,7 +214,7 @@ globalThis.show = showOneTimeNote;`, sandbox);
           runtime: {
             sendMessage: async (message) => {
               if (message.action === 'promptViewed') noted.push(message.placement);
-              return { success: true, perks: { offered: true, aiWords: 100 } };
+              return { success: true, perks: { offered: true, aiWords: 100 }, status };
             },
           },
           tabs: { sendMessage: async () => ({ counts, words }) },
@@ -237,6 +237,18 @@ globalThis.show = showOneTimeNote;`, sandbox);
     assert.deepEqual([paid.pageAiLabel.textContent, paid.pageAiLink.hidden], ['1 reading corrected by AI', true]);
     assert.equal((await open({ counts: { active: true, checked: 9 } })).pageAiLabel.textContent, 'AI checked');
     assert.equal((await open({ counts: { active: true, checked: 0 } })).pageAi.hidden, true);
+
+    const trial = { state: 'supporter', tier: 'plus', trialUntil: 2000000000 };
+    const fresh = await open({ counts: { active: true, checked: 9 }, status: trial });
+    assert.equal(fresh.pageAiLink.hidden, true, 'no offer while the trial still has checks');
+    const over = await open({ counts: { active: true, checked: 9, limitReached: true }, status: trial });
+    assert.deepEqual([over.pageAiLabel.textContent, over.pageAiLink.hidden], ['AI checked', false]);
+    assert.match(over.pageAiText.textContent, /No changes were needed\. You've used today's AI checks from your free trial/);
+    const later = await open({ counts: { active: true, checked: 0, limitReached: true }, status: trial });
+    assert.deepEqual([later.pageAi.hidden, later.pageAiLabel.textContent, later.pageAiLink.hidden], [false, 'AI-checked readings', false]);
+    assert.match(later.pageAiText.textContent, /^You've used today's AI checks/, 'nothing here was checked, so it does not say so');
+    const plus = await open({ counts: { active: true, checked: 0, limitReached: true }, status: { state: 'supporter', tier: 'plus' } });
+    assert.deepEqual([plus.pageAiLink.hidden, plus.pageAiText.textContent], [true, "Today's AI checks are used, so the rest has normal readings."]);
   });
 
   test(`${browser} the review card waits while another card shows`, () => {
