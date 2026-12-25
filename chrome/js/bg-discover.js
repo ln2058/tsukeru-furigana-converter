@@ -24,7 +24,7 @@ Security Notes:
 - Page addresses are kept only in session storage, to tell an article's pages apart; nothing with an address, title or reading history leaves the browser. The counts carry only an article ID and a kind, and the counters only a fixed name and short fixed dimension values (the backend keeps only its allowlisted ones), without cookies or any identifier.
 */
 import './discover-reading.js';
-import { articleFeatures, calendarDay, noteOutcome, noteVote, normalizeHistory, DISCOVER_HISTORY_KEY } from './discover-rank.js';
+import { articleFeatures, calendarDay, combinedStreak, noteOutcome, noteVote, normalizeHistory, DISCOVER_HISTORY_KEY } from './discover-rank.js';
 import { statDims } from './discover.js';
 import { discoverArticle, postDiscoverEvents } from './bg-api.js';
 
@@ -345,6 +345,12 @@ export function noteDiscoverEvent(id, kind, now = Date.now(), dims = null) {
 export async function discoverReadDays() {
   const days = await read('local', READ_DAYS_KEY, []);
   return (Array.isArray(days) ? days : []).filter((day) => typeof day === 'string' && DAY_RE.test(day)).slice(-MAX_READ_DAYS);
+}
+
+/** The reader's streak now: the website's, this browser's reading days, and `reviewDays` finished in the popup. */
+export async function streakWith(reviewDays) {
+  const stored = await chrome.storage.local.get([SITE_STREAK_KEY]);
+  return combinedStreak(stored[SITE_STREAK_KEY], [...await discoverReadDays(), ...reviewDays], calendarDay(Date.now()));
 }
 
 /** The website's streak from its sync snapshot ({ count, day }); a missing or malformed one changes nothing. */

@@ -349,7 +349,7 @@ for (const browser of ['chrome', 'firefox']) {
       history: { replaceState() {} },
       applyI18nToPopupDom() { translated = true; assert.equal(root.lang, 'ko'); },
       initLocaleSelect() {}, initThemeToggle() {}, closeReportModal() {}, showCaptionTip: async () => {},
-      initSettingsForm() {}, initMyWordsTab() {}, initPageTab() {}, initLevelAsk() {},
+      initSettingsForm() {}, initMyWordsTab() {}, initWordReview() {}, initPageTab() {}, initLevelAsk() {},
       loadMyWords() { assert.fail('Settings reload should not load My Words'); },
       requestPageWordsRefresh() { assert.fail('Settings reload should not open This page'); },
       storeReviewUrl: (store, language) => `${store}:${language}`,

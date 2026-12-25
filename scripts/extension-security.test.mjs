@@ -185,6 +185,40 @@ for (const browser of ['chrome', 'firefox']) {
     })).success, true);
   });
 
+  test(`${browser} only the popup can start or answer a review`, async () => {
+    const stored = {};
+    const sandbox = {
+      URL, console, Date, syncPart: async () => ({}), applySyncPart: async () => {},
+      discoverReadDays: async () => [], noteSiteStreak: async () => {}, streakWith: async (days) => ({ count: days.length, today: true }),
+      chrome: {
+        runtime: { id: 'extension-id', getURL: (path) => `chrome-extension://extension-id/${path}` },
+        action: { async setBadgeText() {}, async setBadgeBackgroundColor() {} },
+        storage: { local: { async get() { return structuredClone(stored); }, async set(values) { Object.assign(stored, structuredClone(values)); }, async remove() {} } },
+      },
+    };
+    vm.runInNewContext(read(browser, 'js/word-rules.js'), sandbox);
+    vm.runInNewContext(withoutModules(read(browser, 'js/bg-words.js')), sandbox);
+    const popup = { id: 'extension-id', url: 'chrome-extension://extension-id/popup.html' };
+    const page = { id: 'extension-id', url: 'https://example.com/', tab: { id: 1 } };
+    const ask = (message, sender) => sandbox.handleWordsMessage(message, sender);
+    await ask({ action: 'wordsSetState', word: '優秀', reading: 'ゆうしゅう', state: 'learning' }, page);
+    assert.equal((await ask({ action: 'wordsReviewStart' }, page)).success, false);
+    assert.equal((await ask({ action: 'wordsReviewAnswer', id: '優秀\u0000ゆうしゅう', remembered: true }, page)).success, false);
+
+    const { review } = await ask({ action: 'wordsReviewStart' }, popup);
+    assert.equal(review.record.word, '優秀');
+    assert.equal(review.total, 1);
+    // Not the word being asked: nothing is recorded.
+    assert.equal((await ask({ action: 'wordsReviewAnswer', id: '別\u0000べつ', remembered: true }, popup)).success, false);
+    const done = await ask({ action: 'wordsReviewAnswer', id: review.record.id, remembered: true }, popup);
+    assert.equal(done.success, true);
+    assert.equal(done.review.record, null);
+    assert.equal(done.streak.count, 1);
+    // Stored before the popup hears of it, so closing the popup loses nothing.
+    assert.equal(stored[`w:${encodeURIComponent(review.record.id)}`].step, 1);
+    assert.equal((await ask({ action: 'wordsReviewAnswer', id: review.record.id, remembered: true }, popup)).success, false);
+  });
+
   test(`${browser} manifest and bridge restrict sync and network access to www HTTPS`, () => {
     const manifest = JSON.parse(read(browser, 'manifest.json'));
     assert.deepEqual(manifest.host_permissions, ['https://www.ezfurigana.com/*']);

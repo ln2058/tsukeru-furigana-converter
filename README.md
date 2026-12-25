@@ -32,7 +32,7 @@ Version **5.0.0** adds Tsukeru Plus, AI-checked readings, a panel with every lin
 - Explain the word's sentence in your display language with an EZFurigana account (a few times a week on a free account). The explanation is kept with the word in My Words.
 - Add furigana automatically on sites you choose in Settings.
 - Browse **Words in this text** and jump back to a word on the page. Numbers with the same counter are grouped together, such as 2024年 and 1998年 under 〜年.
-- Keep **Learning** and **Known** lists in My Words, see how many words are due, and review them on EZFurigana.
+- Keep **Learning** and **Known** lists in My Words, see how many words are due, and review them in the popup or on EZFurigana.
 - Hide readings in **Study mode**. Click a word to reveal its reading, then click again to see its meaning.
 - Hide furigana for Known words, or turn this off in Settings.
 - Send new words to Anki on your computer (through [AnkiConnect](https://ankiweb.net/shared/info/2055492159)) or save them as an Anki file, or download a list as a CSV file.
@@ -62,7 +62,7 @@ The extension sends text in bounded batches to the [EZFurigana](https://www.ezfu
 
 Looking up a new kanji word, or revealing its reading in Study mode, adds it to Learning. Words already marked Known keep that state. You can change a word between Learning and Known in the dictionary tooltip or popup.
 
-My Words shows how many words are due for review, with a link to review them on EZFurigana. Known words have their furigana hidden by default. Turn off **Hide furigana for known words** in Settings if you prefer to keep the readings visible.
+When words are due, My Words asks up to seven of them, one at a time: choose the reading, or type it once you nearly know the word. EZFurigana has more kinds of questions, and reviews words written only in kana. Known words have their furigana hidden by default. Turn off **Hide furigana for known words** in Settings if you prefer to keep the readings visible.
 
 When you upgrade, words from the old saved vocabulary list move into Learning automatically. Words already in My Words keep their state. Single-kana entries stay in the old storage because My Words does not track them.
 
@@ -74,7 +74,7 @@ Words written only in kana, such as こんにちは and テレビ, are tracked t
 
 Open a page on [EZFurigana](https://www.ezfurigana.com) to sync My Words with the website. The extension exchanges word records with that page in your browser. Its sync code does not make network requests. See the [EZFurigana privacy policy](https://www.ezfurigana.com/privacy) for how the website handles those records.
 
-The website manages review schedules. After it merges the extension's changes, the extension adopts the website's word list and schedule. Words removed on the website are removed from the extension too. Changes you make in the extension while a sync is running are kept for the next exchange.
+Reviews in the popup follow the same schedule as the website's. Each answer is saved in the extension at once and joins the website's schedule, streak and answer counts at the next sync; if a word was reviewed in both places, the later review counts. After the website merges the extension's changes, the extension adopts its word list and schedule. Words removed on the website are removed from the extension too. Changes you make in the extension while a sync is running are kept for the next exchange.
 
 When you are signed in on EZFurigana, the page also connects the extension to your account, and the site confirms the first time. Settings shows the connection and plan. The account (free or Supporter) gets a token that the extension keeps in local storage and sends with plan checks, sentence audio, sentence explanations, and dictionary translations that may create a new entry (a free account's other translation lookups too, so its weekly count shows); the server checks the current plan on each use. If the connection expires, **Reconnect** renews it.
 

@@ -1,15 +1,15 @@
 /*
 Module: word-rules
-Purpose: Hold the My Words rules shared by the background store, content scripts, and popup: word identity (kana-only words of two or more kana count as content words, with the word as their reading), Learning/Known/hidden/removal changes, "Review first" picks (at most 20), easy words that are added only on a lookup on a later day, review counts, migration of the retired saved-word list, and the merge rules for syncing with EZFurigana.
+Purpose: Hold the My Words rules shared by the background store, content scripts, and popup: word identity (kana-only words of two or more kana count as content words, with the word as their reading), Learning/Known/hidden/removal changes, "Review first" picks (at most 20), easy words that are added only on a lookup on a later day, review counts, the popup's own reviews (which words a session asks, and the schedule after each answer, as on EZFurigana), migration of the retired saved-word list, and the merge rules for syncing with EZFurigana.
 
 Inputs:
 - Word, reading, sentence, JLPT level, and state values from page lookups and popup actions.
-- An in-memory word store (at most 5,000 learning and 20,000 known or ignored words, as on EZFurigana), retired `vocabulary` entries, and record snapshots from the EZFurigana page with the local day of its last finished review session.
-- Caller-supplied times in milliseconds.
+- An in-memory word store (at most 5,000 learning and 20,000 known or ignored words, as on EZFurigana), retired `vocabulary` entries, and record snapshots from the EZFurigana page with the local day of its last finished review session and its daily goal.
+- Caller-supplied times in milliseconds, and a random source for spreading due dates.
 
 Outputs:
 - `globalThis.TsukeruWords`: identity helpers, store mutations, summaries, the toolbar badge count, and sync payloads.
-- Dirty-key sets on the store that tell the caller which records, removals, and metadata to persist (metadata includes the held words looked up once, easy or unlisted: at most 300 word ids with the local day).
+- Dirty-key sets on the store that tell the caller which records, removals, and metadata to persist (metadata includes the held words looked up once, easy or unlisted: at most 300 word ids with the local day; the review session under way; and answers and finished sessions per day for two weeks).
 
 Side Effects:
 - None outside the store object passed in; storage and messaging belong to the callers.
@@ -48,6 +48,25 @@ Security Notes:
   const IMPORT_DUE_PER_DAY = 20;
   // Words in one EZFurigana review session (REVIEW_SESSION_WORDS in its word-progress.js).
   const SESSION_WORDS = 7;
+  // The review schedule, as in EZFurigana's word-progress.js: days until the next
+  // review after each right answer, a miss moves a word back LAPSE_STEPS and asks
+  // again after RETRY_MS, and longer intervals are spread by up to FUZZ.
+  const INTERVAL_DAYS = [0, 1, 3, 7, 16];
+  const LAST_STEP = INTERVAL_DAYS.length - 1;
+  const LAPSE_STEPS = 2;
+  const RETRY_MS = 10 * 60 * 1000;
+  const FUZZ_FROM_DAYS = 3;
+  const FUZZ = 0.1;
+  // New words: at most the daily goal start each day (EZFurigana sends the reader's),
+  // and at most NEW_PER_SESSION join a session with enough due words to fill it.
+  const DAILY_GOALS = [5, 10, 20];
+  const DAILY_GOAL = 10;
+  const NEW_PER_SESSION = 3;
+  // At most this many "Review first" words go ahead of the others in a session.
+  const REVIEW_FIRST_PER_SESSION = 3;
+  // A missed word comes back in its session at most this many times.
+  const MAX_RETRIES = 2;
+  const REVIEW_LOG_DAYS = 14;
   // "Review first": at most this many Learning words at once, as on EZFurigana.
   const REVIEW_FIRST_MAX = 20;
   // Held words (easy or unlisted) looked up once: at most this many ids with that day, in the store's metadata.
@@ -749,17 +768,188 @@ Security Notes:
 
   /**
    * The toolbar badge: the words due now, at most one review session's worth,
-   * and none once today's session is finished on EZFurigana (the rest wait
-   * for tomorrow, as the streak does).
+   * and none once today's session is finished, here or on EZFurigana (the rest
+   * wait for tomorrow, as the streak does).
    */
   function badgeCount(store, at) {
     if (store.meta.reviewedDay === dayKey(at)) return 0;
     return Math.min(summarize(store, at).due, SESSION_WORDS);
   }
 
+  /* ---------- reviews in the popup ---------- */
+
+  /**
+   * The step where remembering a word makes it Known: a word never missed at
+   * its 7-day review, one missed at least once at its 16-day review.
+   */
+  function finalStep(record) {
+    return (record?.lapses || 0) > 0 ? LAST_STEP : LAST_STEP - 1;
+  }
+
+  /** When a word at `step` is next due, spreading longer intervals a little. */
+  function nextDue(at, step, random) {
+    const days = Math.max(INTERVAL_DAYS[step], 1);
+    const spread = days >= FUZZ_FROM_DAYS ? 1 + (random() * 2 - 1) * FUZZ : 1;
+    return at + Math.round(days * spread * DAY_MS);
+  }
+
+  /**
+   * Apply one review answer, with EZFurigana's rules (gradeWord there). A word
+   * remembered again after a miss in the same session (`relearn`) keeps its
+   * lowered step. `reviewPending` marks a schedule the website has not taken yet.
+   */
+  function gradeWord(store, id, remembered, at, { relearn = false, random = Math.random } = {}) {
+    const existing = store.records[id];
+    if (!existing || existing.state !== 'learning') return null;
+    const record = { ...existing, lastReviewedAt: at, updatedAt: at, reviewPending: true };
+    // Counts against today's new words; set only on a word's first review.
+    if (!existing.lastReviewedAt) record.introducedAt = at;
+    const step = Math.min(existing.step || 0, LAST_STEP);
+    if (remembered && relearn) {
+      record.dueAt = nextDue(at, step, random);
+    } else if (remembered && step >= finalStep(existing)) {
+      record.state = 'known';
+      record.knownAt = at;
+      record.changedAt = at;
+      delete record.priorityAt;
+    } else if (remembered) {
+      record.step = step + 1;
+      record.dueAt = nextDue(at, record.step, random);
+    } else {
+      record.step = Math.max(0, step - LAPSE_STEPS);
+      record.lapses = (existing.lapses || 0) + 1;
+      record.lapsedAt = at;
+      record.dueAt = at + RETRY_MS;
+    }
+    putRecord(store, record);
+    return record;
+  }
+
+  /**
+   * The hiragana reading the popup can ask a word for, or ''. A kana-only word
+   * has no reading to ask, so EZFurigana reviews those.
+   */
+  function askableReading(record) {
+    const reading = toHiragana(record?.reading || '');
+    return KANJI_RE.test(record?.word || '') && /^[ぁ-ゖー]+$/.test(reading) ? reading : '';
+  }
+
+  /**
+   * The due words the popup's next session asks, as EZFurigana picks them
+   * (sessionWords there): up to REVIEW_FIRST_PER_SESSION "Review first" words
+   * lead, then the longest due, with up to NEW_PER_SESSION new words, or more
+   * where reviews leave room, while today's new words last.
+   */
+  function sessionWords(store, at, limit = SESSION_WORDS) {
+    const records = Object.values(store.records);
+    const due = records.filter((record) => isDue(record, at) && askableReading(record))
+      .sort((a, b) => timeOf(a.dueAt) - timeOf(b.dueAt));
+    const first = due.filter((record) => record.priorityAt).slice(0, REVIEW_FIRST_PER_SESSION);
+    const ordered = [...first, ...due.filter((record) => !first.includes(record))];
+    const reviews = ordered.filter((record) => record.lastReviewedAt);
+    const fresh = ordered.filter((record) => !record.lastReviewedAt);
+    const today = dayKey(at);
+    const started = records.filter((record) => record.introducedAt && dayKey(record.introducedAt) === today).length;
+    const goal = DAILY_GOALS.includes(store.meta.dailyGoal) ? store.meta.dailyGoal : DAILY_GOAL;
+    const newCount = Math.min(fresh.length, Math.max(0, goal - started), Math.max(NEW_PER_SESSION, limit - reviews.length));
+    const reviewCount = Math.min(reviews.length, limit - Math.min(newCount, NEW_PER_SESSION));
+    return [...reviews.slice(0, reviewCount), ...fresh.slice(0, Math.min(newCount, limit - reviewCount))].map((record) => record.id);
+  }
+
+  function setMeta(store, values) {
+    store.meta = { ...store.meta, ...values };
+    store.metaDirty = true;
+  }
+
+  /** The stored session of today, without words that no longer need asking (removed, marked, or reviewed on EZFurigana). */
+  function storedSession(store, at) {
+    const session = store.meta.review;
+    if (!session || typeof session !== 'object' || session.day !== dayKey(at) || !Array.isArray(session.queue)) return null;
+    const queue = session.queue.filter((entry) => {
+      const record = store.records[entry?.id];
+      if (!record || record.state !== 'learning') return false;
+      // A missed word is asked again unless it was reviewed elsewhere since.
+      return entry.missedAt ? record.lastReviewedAt === entry.missedAt : isDue(record, at);
+    });
+    const done = Math.max(0, Number(session.done) || 0);
+    return { ...session, queue, done, right: Math.max(0, Number(session.right) || 0), total: done + queue.filter((entry) => !entry.missedAt).length };
+  }
+
+  /**
+   * The popup's review session: the one under way today, else a new one while
+   * words are due, else null. After today's session another starts only with
+   * `more` (the reader asked), as the badge and streak count one a day.
+   */
+  function startReview(store, at, { more = false } = {}) {
+    const stored = storedSession(store, at);
+    if (stored && stored.done > 0 && stored.queue.length) return stored;
+    if (!more && store.meta.reviewedDay === dayKey(at)) return null;
+    const ids = sessionWords(store, at);
+    if (!ids.length) return null;
+    const session = { day: dayKey(at), queue: ids.map((id) => ({ id })), done: 0, right: 0, total: ids.length };
+    if (JSON.stringify(store.meta.review) !== JSON.stringify(session)) setMeta(store, { review: session });
+    return session;
+  }
+
+  /** Per-day { answers, sessions, firstAt } of the popup's reviews, the last REVIEW_LOG_DAYS days. */
+  function reviewLog(store) {
+    const log = store.meta.reviewLog;
+    return log && typeof log === 'object' && !Array.isArray(log) ? log : {};
+  }
+
+  /** The days with a review session finished in the popup; each counts for the streak. */
+  function reviewedDays(meta) {
+    return Object.entries(reviewLog({ meta: meta || {} }))
+      .filter(([day, entry]) => DAY_KEY_RE.test(day) && entry?.sessions > 0)
+      .map(([day]) => day)
+      .sort();
+  }
+
+  /**
+   * Record the answer to the session's current word. An answer for any other
+   * word (a second popup, a repeated message) is refused, so none counts twice.
+   * A missed word joins the end of the queue. Returns { record, session }.
+   */
+  function answerReview(store, id, remembered, at, { random = Math.random } = {}) {
+    const session = storedSession(store, at);
+    const entry = session?.queue[0];
+    if (!entry || entry.id !== id) return { record: null, session };
+    const record = gradeWord(store, id, remembered, at, { relearn: Boolean(entry.missedAt), random });
+    if (!record) return { record: null, session };
+    const queue = session.queue.slice(1);
+    const retries = entry.retries || 0;
+    if (!remembered && retries < MAX_RETRIES) queue.push({ id, missedAt: at, retries: retries + 1 });
+    const next = {
+      day: session.day,
+      queue,
+      done: session.done + (entry.missedAt ? 0 : 1),
+      right: session.right + (!entry.missedAt && remembered ? 1 : 0),
+      total: session.total,
+    };
+    const today = dayKey(at);
+    const log = { ...reviewLog(store) };
+    const counted = log[today] || { answers: 0, sessions: 0, firstAt: at };
+    log[today] = { ...counted, answers: counted.answers + 1, sessions: counted.sessions + (queue.length ? 0 : 1) };
+    Object.keys(log).sort().slice(0, -REVIEW_LOG_DAYS).forEach((day) => delete log[day]);
+    setMeta(store, { review: next, reviewLog: log, ...(queue.length ? {} : { reviewedDay: today }) });
+    return { record, session: next };
+  }
+
   /* ---------- sync with EZFurigana ---------- */
 
-  function pushable(record) {
+  /** The schedule the reader's last answer left, for a word reviewed in this browser. */
+  function reviewOf(record) {
+    return {
+      step: record.step || 0,
+      dueAt: timeOf(record.dueAt),
+      lastReviewedAt: record.lastReviewedAt,
+      introducedAt: record.introducedAt || 0,
+      lapses: record.lapses || 0,
+      lapsedAt: record.lapsedAt || 0,
+    };
+  }
+
+  function pushable(record, { full = false } = {}) {
     return {
       word: record.word,
       reading: record.reading,
@@ -774,21 +964,29 @@ Security Notes:
       sentences: (record.sentences || []).slice(0, MAX_SENTENCES),
       ...(record.sentenceReadings ? { sentenceReadings: record.sentenceReadings } : {}),
       ...(record.explanation ? { explanation: record.explanation } : {}),
+      // The page keeps the later review, so sending one again changes nothing; older pages ignore it.
+      ...(record.lastReviewedAt && (record.reviewPending || full) ? { review: reviewOf(record) } : {}),
     };
   }
 
   /**
    * What to send the page: words changed since the last exchange, or every
    * word when the page's store is new or was cleared (a different store id).
+   * A page that takes reviews (`reviews`) also gets those an older page was
+   * sent but could not take.
    */
-  function buildOutbox(store, storeId, at) {
+  function buildOutbox(store, storeId, at, { reviews = false } = {}) {
     const full = !storeId || storeId !== store.meta.storeId;
     const since = full ? -1 : timeOf(store.meta.pushedThrough);
     return {
       startedAt: at,
       full,
-      changes: Object.values(store.records).filter((record) => record.updatedAt > since).map(pushable),
+      changes: Object.values(store.records)
+        .filter((record) => record.updatedAt > since || (reviews && record.reviewPending))
+        .map((record) => pushable(record, { full })),
       removed: Object.values(store.removed).filter((gone) => gone.removedAt > since),
+      // Totals per day; the page adds only what is new.
+      reviewDays: Object.entries(reviewLog(store)).map(([day, entry]) => ({ day, ...entry })),
     };
   }
 
@@ -808,7 +1006,11 @@ Security Notes:
     const explanation = cleanExplanation(row.explanation);
     // Older EZFurigana pages send no review-first time.
     const priorityAt = row.state === 'learning' ? timeOf(row.priorityAt) : 0;
+    const lapses = Number.parseInt(row.lapses, 10);
+    const introducedAt = timeOf(row.introducedAt);
     return {
+      ...(lapses > 0 ? { lapses: Math.min(lapses, 1000) } : {}),
+      ...(introducedAt ? { introducedAt } : {}),
       ...(explanation ? { explanation } : {}),
       ...(priorityAt ? { priorityAt } : {}),
       ...identity,
@@ -828,7 +1030,23 @@ Security Notes:
   }
 
   const SYNCED_FIELDS = ['state', 'count', 'sentences', 'sentenceReadings', 'explanation', 'step', 'dueAt', 'firstSeenAt',
-    'lastSeenAt', 'lastReviewedAt', 'knownAt', 'changedAt', 'level', 'priorityAt'];
+    'lastSeenAt', 'lastReviewedAt', 'knownAt', 'changedAt', 'level', 'priorityAt', 'lapses', 'introducedAt', 'reviewPending'];
+
+  /**
+   * The page's record, with this browser's review kept when the page is too old
+   * to have taken it (`reviews` false) and has no later review or choice of its
+   * own; it is sent again until a page takes it. Older pages also leave out the
+   * misses, which a word needs for its last step.
+   */
+  function withLocalReview(record, local, reviews) {
+    if (reviews || !local) return record;
+    const mine = local.lastReviewedAt || 0;
+    const next = { ...record };
+    if (local.lapses) next.lapses = local.lapses;
+    if (local.introducedAt) next.introducedAt = local.introducedAt;
+    if (!local.reviewPending || record.lastReviewedAt > mine || record.changedAt > mine) return next;
+    return { ...next, step: local.step, dueAt: local.dueAt, lastReviewedAt: mine, reviewPending: true };
+  }
 
   /** The page's record with this browser's readings for sentences the page sent none for. */
   function withLocalReadings(record, local) {
@@ -858,9 +1076,10 @@ Security Notes:
    * review schedule and, after the merge, every word's state. Records this
    * browser changed while the exchange ran are kept and sent next time.
    * Words the page no longer has were removed there. Returns whether any
-   * record changed.
+   * record changed. `reviews` says the page has taken the reviews sent with
+   * the outbox (withLocalReview), and `dailyGoal` is the reader's.
    */
-  function mergeSnapshot(store, rows, { startedAt, storeId, at, reviewedDay = null }) {
+  function mergeSnapshot(store, rows, { startedAt, storeId, at, reviewedDay = null, reviews = false, dailyGoal = 0 }) {
     const incoming = new Map();
     (Array.isArray(rows) ? rows : []).slice(0, MAX_RECORDS).forEach((row) => {
       const record = snapshotRecord(row);
@@ -870,7 +1089,7 @@ Security Notes:
     incoming.forEach((page, id) => {
       const local = store.records[id];
       if (local && local.updatedAt > startedAt) return;
-      const record = withLocalReadings(page, local);
+      const record = withLocalReview(withLocalReadings(page, local), local, reviews);
       if (local && sameSynced(local, record)) return;
       putRecord(store, {
         ...record,
@@ -890,8 +1109,11 @@ Security Notes:
       if (store.removed[id].removedAt <= startedAt) clearRemoval(store, id);
     });
     store.meta = { ...store.meta, pushedThrough: startedAt, storeId: storeId || null, lastSyncAt: at };
-    // Older EZFurigana pages send no review day; keep the one we have.
-    if (typeof reviewedDay === 'string' && DAY_KEY_RE.test(reviewedDay)) store.meta.reviewedDay = reviewedDay;
+    // Older EZFurigana pages send no review day; keep the one we have, and a later one of the popup's own.
+    if (typeof reviewedDay === 'string' && DAY_KEY_RE.test(reviewedDay) && reviewedDay > (store.meta.reviewedDay || '')) {
+      store.meta.reviewedDay = reviewedDay;
+    }
+    if (DAILY_GOALS.includes(dailyGoal)) store.meta.dailyGoal = dailyGoal;
     store.metaDirty = true;
     return changed;
   }
@@ -900,6 +1122,9 @@ Security Notes:
     DAY_MS,
     REVIEW_FIRST_MAX,
     SESSION_WORDS,
+    INTERVAL_DAYS,
+    answerReview,
+    askableReading,
     badgeCount,
     dayKey,
     MAX_RECORDS,
@@ -909,6 +1134,8 @@ Security Notes:
     createStore,
     fitSentence,
     isWordOnlySentence,
+    finalStep,
+    gradeWord,
     identityForPair,
     identityForWordInfo,
     kanaOnlyWord,
@@ -922,6 +1149,9 @@ Security Notes:
     shownReadings,
     removeState,
     removeWord,
+    reviewedDays,
+    sessionWords,
+    startReview,
     cleanExplanation,
     setDefinition,
     setExplanation,

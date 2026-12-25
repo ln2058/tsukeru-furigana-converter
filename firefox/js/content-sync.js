@@ -1,6 +1,6 @@
 /*
 Module: content-sync
-Purpose: Keep My Words and the vocabulary estimate in step with EZFurigana while one of its pages is open: send the words changed in the extension (and the chosen level and reading evidence) to the page, then hand the page's full record list and estimate to the background. Also collect the signed-in account's extension token (free or Supporter) for the background.
+Purpose: Keep My Words and the vocabulary estimate in step with EZFurigana while one of its pages is open: send the words changed or reviewed in the extension (and the chosen level and reading evidence) to the page, then hand the page's full record list and estimate to the background. Also collect the signed-in account's extension token (free or Supporter) for the background.
 
 Inputs:
 - Window messages from the EZFurigana page on this origin (ready with its store id, changed, snapshot, and supporter once checkout has activated Supporter).
@@ -24,7 +24,7 @@ Failure Modes:
 
 Security Notes:
 - Runs only on https://www.ezfurigana.com pages (manifest match) and posts only to that origin.
-- Word sync carries only words, readings, states, schedule times, and short sentences from the reader's lists, plus the chosen level, counts per difficulty, the days a Discover article was read to the end, and the website's streak; nothing is sent to a server.
+- Word sync carries only words, readings, states, schedule times, and short sentences from the reader's lists, plus the chosen level, counts per difficulty, the days a Discover article was read to the end, review answers and sessions per day, the daily goal, and the website's streak; nothing is sent to a server.
 - Only a SHA-256 digest of the CSRF cookie is kept (tab session storage) to notice an account change; the cookie itself is never stored or posted.
 - The account token goes straight to the background and is never posted to the page window.
 */
@@ -39,6 +39,8 @@ Security Notes:
 
   let pageReady = false;
   let storeId = null;
+  // Whether the page takes the popup's reviews; older pages do not say so.
+  let pageReviews = false;
   let exchange = null;
   let runAgain = false;
   let timer = null;
@@ -69,7 +71,7 @@ Security Notes:
     }
     exchange = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, startedAt: 0, timeout: null };
     try {
-      const outbox = await chrome.runtime.sendMessage({ action: 'wordsSyncStart', storeId });
+      const outbox = await chrome.runtime.sendMessage({ action: 'wordsSyncStart', storeId, reviews: pageReviews });
       if (!outbox?.success) throw new Error('The word store did not answer');
       exchange.startedAt = outbox.startedAt;
       exchange.timeout = setTimeout(endExchange, EXCHANGE_TIMEOUT_MS);
@@ -81,6 +83,8 @@ Security Notes:
         estimate: outbox.estimate || {},
         // Days a Discover article was read to the end; they join the website's streak.
         readDays: Array.isArray(outbox.readDays) ? outbox.readDays : [],
+        // Answers and sessions finished in the popup, per day.
+        reviewDays: Array.isArray(outbox.reviewDays) ? outbox.reviewDays : [],
       });
     } catch (error) {
       console.warn('Tsukeru: word sync could not start', error?.message);
@@ -102,6 +106,9 @@ Security Notes:
         reviewedDay: typeof data.reviewedDay === 'string' ? data.reviewedDay.slice(0, 10) : null,
         // The website's streak ({ count, day }); older pages send none.
         streak: data.streak && typeof data.streak === 'object' ? { count: data.streak.count, day: data.streak.day } : null,
+        // Whether the page has taken the popup's reviews; until then the extension keeps its own schedule.
+        reviews: data.reviews === true,
+        dailyGoal: Number.isInteger(data.dailyGoal) ? data.dailyGoal : 0,
       });
     } catch (error) {
       console.warn('Tsukeru: word sync could not finish', error?.message);
@@ -116,6 +123,7 @@ Security Notes:
     if (!data || typeof data !== 'object' || data.source !== 'ezfurigana' || data.protocol !== PROTOCOL) return;
     if (data.type === 'ready') {
       storeId = typeof data.storeId === 'string' ? data.storeId : null;
+      pageReviews = data.reviews === true;
       pageReady = true;
       schedule(0);
     } else if (data.type === 'changed') {

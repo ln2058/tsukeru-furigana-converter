@@ -508,6 +508,72 @@ a.vocab-action-btn { display: inline-flex; align-items: center; text-decoration:
 .word-review-strip-copy { display: grid; gap: 4px; min-width: 0; }
 .word-review-strip-title { margin: 0; color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1.2; }
 .word-review-strip-meta { margin: 0; color: var(--muted); font-family: var(--mono); font-size: 9px; font-variant-numeric: tabular-nums; letter-spacing: .06em; text-transform: uppercase; }
+.word-review-strip:focus, .word-review:focus { outline: none; }
+.word-review-strip[hidden], .word-review-strip [hidden], .word-review[hidden], .word-review [hidden] { display: none; }
+.word-review-strip-after { display: grid; justify-items: end; gap: 5px; }
+.word-review-strip-after:not(:has(> :not([hidden]))) { display: none; }
+/* Today's review is done: a green check, and the score as a sentence. */
+.word-review-strip[data-done="true"] .word-review-strip-title::before { display: inline-block; width: 6px; height: 11px; margin: 0 9px 2px 3px; border-right: 2.5px solid var(--success); border-bottom: 2.5px solid var(--success); content: ""; transform: rotate(45deg); }
+.word-review-strip[data-done="true"] .word-review-strip-meta { font-family: var(--sans); font-size: 12px; letter-spacing: normal; line-height: 1.4; text-transform: none; white-space: pre-line; }
+
+.quiet-button { flex: 0 0 auto; min-height: 28px; margin: 0; padding: 4px 11px; border: 1px solid var(--blue-border); border-radius: 3px; background: transparent; color: var(--blue-readable); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.quiet-button:hover { border-color: var(--blue); background: var(--blue-soft); }
+
+/* The review question, as EZFurigana's review card: the word is the biggest thing, answers are keys on a panel. */
+.word-review { margin: 12px 12px 0; padding: 9px 13px 12px; border: 1px solid var(--paper-edge); border-radius: 4px; background: var(--paper); background-image: url("paper-texture.svg"); }
+.word-review-head { display: flex; align-items: center; gap: 8px; }
+.word-review-title { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--ink); font-size: 13px; font-weight: 650; line-height: 1.35; }
+.word-review-progress { flex: none; color: var(--muted); font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.word-review .word-review-close { position: static; flex: 0 0 26px; width: 26px; height: 26px; margin: 0 -7px 0 -2px; }
+.word-review-body { display: grid; justify-items: center; margin: 2px 0 11px; text-align: center; }
+.word-review-body p { max-width: 100%; margin: 0; }
+/* These lines keep their height while empty, so the answer never moves the buttons. */
+.word-review-reading { min-height: 20px; color: var(--ink); font-size: 14px; line-height: 20px; }
+.word-review-term { position: relative; color: var(--text); font-size: 30px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.word-review-listen { position: absolute; top: 50%; left: calc(100% + 8px); transform: translateY(-50%); }
+.word-review-listen .word-ledger-listen { margin: 0; }
+.word-review-body .word-review-sentence { display: -webkit-box; overflow: hidden; margin-top: 5px; color: var(--muted); font-size: 12.5px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.word-review-sentence mark.context-highlight { border-radius: 2px; background: color-mix(in srgb, var(--star) 28%, transparent); color: inherit; }
+.word-review-body .word-review-hint { min-height: 18px; margin-top: 7px; overflow: hidden; color: var(--muted); font-size: 12px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.word-review[data-answered="true"] .word-review-hint { color: var(--text); }
+.word-review-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.word-review-choice { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 42px; margin: 0; padding: 6px 9px 6px 8px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface); color: var(--text); font-size: 15px; font-weight: 400; line-height: 1.25; text-align: left; transition: border-color 140ms ease, background-color 140ms ease; }
+.word-review-choice span { min-width: 0; overflow-wrap: anywhere; }
+.word-review-choice:enabled:hover { border-color: var(--blue); background: var(--surface-hover); }
+.word-review-choice kbd { position: relative; display: grid; flex: 0 0 21px; width: 21px; height: 21px; place-items: center; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 3px; background: var(--paper); color: var(--muted); font-family: var(--mono); font-size: 11px; }
+.word-review-choice:disabled { opacity: .5; cursor: default; }
+.word-review-choice[data-result] { opacity: 1; }
+.word-review-choice[data-result="correct"] { border-color: var(--success); background: color-mix(in srgb, var(--success) 15%, var(--surface)); box-shadow: inset 3px 0 0 var(--success); }
+.word-review-choice[data-result="wrong"] { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, var(--surface)); box-shadow: inset 3px 0 0 var(--error); animation: word-review-miss 380ms ease-out; }
+.word-review-choice[data-result] kbd { border-bottom-width: 1px; color: transparent; }
+.word-review-choice[data-result="correct"] kbd { border-color: var(--success); background: var(--success); }
+.word-review-choice[data-result="wrong"] kbd { border-color: var(--error); background: var(--error); }
+.word-review-choice[data-result="correct"] kbd::after { position: absolute; top: 3px; left: 7px; width: 5px; height: 9px; border-right: 2px solid var(--paper); border-bottom: 2px solid var(--paper); content: ""; transform: rotate(45deg); }
+.word-review-choice[data-result="wrong"] kbd::before,
+.word-review-choice[data-result="wrong"] kbd::after { position: absolute; top: 9px; left: 4px; width: 12px; height: 2px; border-radius: 1px; background: var(--paper); content: ""; transform: rotate(45deg); }
+.word-review-choice[data-result="wrong"] kbd::after { transform: rotate(-45deg); }
+.word-review-typed { display: flex; gap: 7px; }
+.word-review-typed .quiet-button { min-height: 42px; padding: 4px 14px; }
+.word-review-typed .quiet-button:disabled { opacity: .5; cursor: default; }
+.word-review-input { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 42px; margin: 0; padding: 6px 11px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface); color: var(--text); font-size: 16px; }
+.word-review-input[data-result="correct"] { border-color: var(--success); background: color-mix(in srgb, var(--success) 15%, var(--surface)); box-shadow: inset 3px 0 0 var(--success); }
+.word-review-input[data-result="wrong"] { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, var(--surface)); box-shadow: inset 3px 0 0 var(--error); }
+.word-review-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; margin-top: 10px; }
+.word-review-result { flex: 1 1 auto; min-width: 0; }
+.word-review-result p { margin: 0; }
+.word-review-verdict { font-size: 13px; font-weight: 700; line-height: 1.35; }
+.word-review[data-result="correct"] .word-review-verdict { color: var(--success); }
+.word-review-note { color: var(--muted); font-size: 11px; line-height: 1.35; }
+.word-review:not([data-answered="true"]) .word-review-result { display: none; }
+.word-review-foot .text-action { margin: 0 auto; font-size: 12px; }
+.word-review-continue { flex: none; width: auto; margin: 0; border-top: 0; border-right: 0; border-left: 0; }
+.word-review-continue:disabled { opacity: .7; }
+/* The lists show readings: from the second word on they wait until the review ends. */
+.tab-content[data-reviewing="true"] > :not(.word-review) { display: none; }
+.tab-content[data-reviewing="ending"] { pointer-events: none; }
+.word-ledger-row[data-asked="true"] :is(.word-ledger-reading, .word-ledger-listen) { visibility: hidden; }
+@keyframes word-review-miss { 15% { transform: translateX(-5px); } 30% { transform: translateX(4px); } 50% { transform: translateX(-3px); } 70% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .word-review-choice { transition: none; } .word-review-choice[data-result="wrong"] { animation: none; } }
 /* Store-review request: the same paper slip as the review strip, marked with the Supporter star colour. */
 .review-prompt { display: grid; justify-items: start; gap: 5px; margin: 12px 12px 0; padding: 12px 13px 11px 11px; border: 1px solid var(--paper-edge); border-left: 3px solid var(--star); border-radius: 4px; background: var(--paper); background-image: url("paper-texture.svg"); animation: popup-notice-rise 140ms ease-out; }
 .review-prompt[hidden] { display: none; }

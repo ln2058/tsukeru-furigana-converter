@@ -617,6 +617,51 @@
   "review_nothing_yet": {
     "message": "まだ復習する単語はありません"
   },
+  "review_remember": {
+    "message": "この単語、覚えていますか？"
+  },
+  "review_choose_reading": {
+    "message": "読みを選んでください"
+  },
+  "review_type_reading": {
+    "message": "読みを入力してください"
+  },
+  "review_typed_placeholder": {
+    "message": "かな または ローマ字"
+  },
+  "review_dont_know": {
+    "message": "わからない"
+  },
+  "review_check": {
+    "message": "答え合わせ"
+  },
+  "review_correct": {
+    "message": "正解"
+  },
+  "review_answer": {
+    "message": "正解：$1"
+  },
+  "review_comes_back": {
+    "message": "この単語は、この復習の中でもう一度出てきます。"
+  },
+  "review_now_known": {
+    "message": "「覚えた」に移りました"
+  },
+  "review_not_saved": {
+    "message": "回答を保存できませんでした。この単語はもう一度出題されます。"
+  },
+  "review_done": {
+    "message": "今回の復習は完了です"
+  },
+  "review_score": {
+    "message": "$2語中$1語を覚えていました"
+  },
+  "review_more": {
+    "message": "さらに$1語を復習"
+  },
+  "review_more_ways": {
+    "message": "ほかの方法で復習"
+  },
   "review_now": {
     "message": "今すぐ復習"
   },

@@ -34,6 +34,11 @@ function loadFile(tag, attributes) {
 
 const openSheet = () => (globalThis.dictionaryTooltip?.classList.contains('show') ? globalThis.dictionaryTooltip : null);
 
+/** Whether a saved word's dictionary entry covers the list. */
+export function savedWordOpen() {
+  return Boolean(openSheet());
+}
+
 function closeOnOutsideClick(event) {
   const sheet = openSheet();
   const target = event.target;

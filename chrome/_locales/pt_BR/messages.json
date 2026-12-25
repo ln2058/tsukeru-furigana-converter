@@ -605,6 +605,51 @@
   "review_nothing_yet": {
     "message": "Nada para revisar ainda"
   },
+  "review_remember": {
+    "message": "Você se lembra desta palavra?"
+  },
+  "review_choose_reading": {
+    "message": "Escolha a leitura"
+  },
+  "review_type_reading": {
+    "message": "Digite a leitura"
+  },
+  "review_typed_placeholder": {
+    "message": "かな ou romaji"
+  },
+  "review_dont_know": {
+    "message": "Não sei"
+  },
+  "review_check": {
+    "message": "Verificar"
+  },
+  "review_correct": {
+    "message": "Correto"
+  },
+  "review_answer": {
+    "message": "Resposta: $1"
+  },
+  "review_comes_back": {
+    "message": "Ela vai aparecer de novo nesta revisão."
+  },
+  "review_now_known": {
+    "message": "Agora você já sabe esta palavra"
+  },
+  "review_not_saved": {
+    "message": "Não foi possível salvar a resposta. Esta palavra vai aparecer de novo."
+  },
+  "review_done": {
+    "message": "Pronto por agora"
+  },
+  "review_score": {
+    "message": "Você lembrou $1 de $2"
+  },
+  "review_more": {
+    "message": "Revisar mais $1"
+  },
+  "review_more_ways": {
+    "message": "Mais formas de revisar"
+  },
   "review_now": {
     "message": "Revisar agora"
   },

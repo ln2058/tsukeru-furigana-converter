@@ -11,7 +11,7 @@ Outputs:
 
 Side Effects:
 - Mutates popup DOM state, shows the toggle shortcut the browser has set (`commands.getAll`), sets language-specific home/pricing/store-review links, requests coalesced page-word refreshes, and sends `reportReadingError` messages.
-- Starts the occasional store-review card (`popup-review`), the Japanese level question (`popup-level`), the Discover tab (`popup-discover`, loaded when first shown), and the one-time caption tip (`showCaptionTip` in `popup-settings`).
+- Starts the occasional store-review card (`popup-review`), the Japanese level question (`popup-level`), the Discover tab (`popup-discover`, loaded when first shown), the review card in My Words (`popup-word-review`), and the one-time caption tip (`showCaptionTip` in `popup-settings`).
 
 Failure Modes:
 - Runtime messaging failures keep the modal open with localized error feedback; raw backend messages are not displayed.
@@ -39,6 +39,7 @@ import { initDiscover, resetDiscover, showDiscover } from './popup-discover.js';
 import { prefetchSupporterPerks, sentenceAudioOffered, showSupporterView } from './popup-supporter.js';
 import { initPlus, loadPlusPlan, pageAllowanceText, planLink, plusOffered, refreshPageAi, trialEndText, showOneTimeNote } from './popup-plus.js';
 import { initAnkiCard } from './popup-anki.js';
+import { initWordReview } from './popup-word-review.js';
 import { storeReviewUrl } from './review-prompt.js';
 
 // ── Tab navigation ────────────────────────────────────────────────────────────
@@ -199,6 +200,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     initSettingsForm();
     initMyWordsTab();
+    initWordReview();
     initPageTab();
     initAnkiCard();
     // The star, the account card and their links follow the plan on sale.

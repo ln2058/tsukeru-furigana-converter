@@ -1,6 +1,6 @@
 /*
 Module: popup-vocab
-Purpose: Power the popup's My Words tab (review strip; one card with the Learning / Known tabs and, for lists over 30 words, a search icon as its header, the words to review first leading Learning; under it the sync line with Hidden (n), Clear list and Export, as on EZFurigana's My Words) and This page tab (Study mode switch, JLPT profile meter, how much of the page the reader knows with its difficulty, the words they probably know, and Words in this text with Learning / Known switches), styled after EZFurigana's My Words and result panel.
+Purpose: Power the popup's My Words tab (review strip, which popup-word-review replaces with a question while words are due; one card with the Learning / Known tabs and, for lists over 30 words, a search icon as its header, the words to review first leading Learning; under it the sync line with Hidden (n), Clear list and Export, as on EZFurigana's My Words) and This page tab (Study mode switch, JLPT profile meter, how much of the page the reader knows with its difficulty, the words they probably know, and Words in this text with Learning / Known switches), styled after EZFurigana's My Words and result panel.
 
 Inputs:
 - The resolved UI language and website routes from the shared i18n helper.
@@ -107,7 +107,7 @@ function levelTag(level) {
 }
 
 /** A sentence with the word marked, written as text nodes. */
-function renderSentence(target, sentence, word) {
+export function renderSentence(target, sentence, word) {
   target.replaceChildren();
   const parts = word ? sentence.split(word) : [sentence];
   parts.forEach((part, index) => {
@@ -121,7 +121,7 @@ function renderSentence(target, sentence, word) {
   });
 }
 
-function cardSentence(record) {
+export function cardSentence(record) {
   // Sentences saved before word-only ones were left out are not shown.
   const sentences = (Array.isArray(record.sentences) ? record.sentences : [])
     .filter((sentence) => !globalThis.TsukeruWords?.isWordOnlySentence(sentence, record.word));
@@ -232,7 +232,37 @@ function definitionFromData(data) {
   return wordRules()?.withoutReadings(text) ?? text;
 }
 
+/** A saved word's first meaning, looked up and kept when it has none yet; '' when there is none to show. */
+export async function savedMeaning(record) {
+  let definition = record.definition || '';
+  if (!definition) {
+    try {
+      definition = definitionFromData(await lookupDefinition(record.word, record.reading));
+    } catch (_) {
+      // Offline or over a limit: the answer shows without a meaning.
+      return '';
+    }
+    if (definition) sendWords({ action: 'wordsSetDefinition', word: record.word, reading: record.reading, definition });
+  }
+  return definition.split(' | ')[0].trim();
+}
+
 // ── My Words tab ──────────────────────────────────────────────────────────────
+
+// popup-word-review's { load, render }, and the word it is asking, whose reading the lists leave out.
+let reviewHook = null;
+let askedWord = '';
+
+export function setReviewHook(hook) {
+  reviewHook = hook;
+}
+
+export function setAskedWord(id) {
+  askedWord = id;
+  document.querySelectorAll('.word-ledger-row').forEach((row) => {
+    row.dataset.asked = String(Boolean(id) && row.dataset.id === id);
+  });
+}
 
 export const VOCABULARY_PAGE_SIZE = 40;
 const LISTS = ['learning', 'known'];
@@ -343,7 +373,7 @@ export function playWordAudio(word, reading, button) {
 }
 
 // Sits beside the reading, away from the buttons that change the word.
-function listenButton(record) {
+export function listenButton(record) {
   const label = t('content_play_pronunciation', undefined, 'Play pronunciation');
   const button = document.createElement('button');
   button.type = 'button';
@@ -470,6 +500,8 @@ function buildLedgerRow(record) {
   const row = document.createElement('li');
   row.className = 'word-ledger-row';
   row.dataset.state = record.state;
+  row.dataset.id = record.id;
+  row.dataset.asked = String(Boolean(askedWord) && record.id === askedWord);
 
   const term = document.createElement('div');
   term.className = 'word-ledger-term';
@@ -696,12 +728,13 @@ function renderStrip(summary) {
 
 /** Known and learning words against each JLPT level's kanji vocabulary, as on the website. */
 export async function loadMyWords({ keepRows = false } = {}) {
-  const response = await sendWords({ action: 'wordsList' });
+  const [response] = await Promise.all([sendWords({ action: 'wordsList' }), reviewHook?.load()]);
   wordRecords = response?.success && Array.isArray(response.records) ? response.records : [];
   wordSummary = response?.success ? response.summary : null;
   renderStrip(wordSummary);
   selectList(selectedList, { rows: keepRows ? Math.max(vocabularyRenderedCount, VOCABULARY_PAGE_SIZE) : VOCABULARY_PAGE_SIZE });
   renderHidden({ keepRows });
+  reviewHook?.render({ records: wordRecords });
 }
 
 async function fillMissingDefinitions(records) {

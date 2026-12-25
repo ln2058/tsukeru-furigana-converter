@@ -605,6 +605,51 @@
   "review_nothing_yet": {
     "message": "Aún no hay nada que repasar"
   },
+  "review_remember": {
+    "message": "¿Recuerdas esta palabra?"
+  },
+  "review_choose_reading": {
+    "message": "Elige la lectura"
+  },
+  "review_type_reading": {
+    "message": "Escribe la lectura"
+  },
+  "review_typed_placeholder": {
+    "message": "かな o romaji"
+  },
+  "review_dont_know": {
+    "message": "No lo sé"
+  },
+  "review_check": {
+    "message": "Comprobar"
+  },
+  "review_correct": {
+    "message": "Correcto"
+  },
+  "review_answer": {
+    "message": "Respuesta: $1"
+  },
+  "review_comes_back": {
+    "message": "Volverá a salir en este repaso."
+  },
+  "review_now_known": {
+    "message": "Ya te sabes esta palabra"
+  },
+  "review_not_saved": {
+    "message": "No se pudo guardar la respuesta. Esta palabra volverá a salir."
+  },
+  "review_done": {
+    "message": "Listo por ahora"
+  },
+  "review_score": {
+    "message": "Has recordado $1 de $2"
+  },
+  "review_more": {
+    "message": "Repasar $1 más"
+  },
+  "review_more_ways": {
+    "message": "Más formas de repasar"
+  },
   "review_now": {
     "message": "Repasar ahora"
   },

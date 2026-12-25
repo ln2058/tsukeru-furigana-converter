@@ -617,6 +617,51 @@
   "review_nothing_yet": {
     "message": "还没有需要复习的单词"
   },
+  "review_remember": {
+    "message": "还记得这个单词吗？"
+  },
+  "review_choose_reading": {
+    "message": "选择读音"
+  },
+  "review_type_reading": {
+    "message": "输入读音"
+  },
+  "review_typed_placeholder": {
+    "message": "かな 或罗马字"
+  },
+  "review_dont_know": {
+    "message": "不知道"
+  },
+  "review_check": {
+    "message": "检查"
+  },
+  "review_correct": {
+    "message": "正确"
+  },
+  "review_answer": {
+    "message": "答案：$1"
+  },
+  "review_comes_back": {
+    "message": "这个词稍后还会再出现。"
+  },
+  "review_now_known": {
+    "message": "这个单词已掌握"
+  },
+  "review_not_saved": {
+    "message": "答案未能保存，这个单词会再次出现。"
+  },
+  "review_done": {
+    "message": "本次复习完成"
+  },
+  "review_score": {
+    "message": "$2 个单词，记住了 $1 个"
+  },
+  "review_more": {
+    "message": "再复习 $1 个"
+  },
+  "review_more_ways": {
+    "message": "更多复习方式"
+  },
   "review_now": {
     "message": "立即复习"
   },

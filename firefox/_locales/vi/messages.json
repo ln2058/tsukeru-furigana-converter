@@ -605,6 +605,51 @@
   "review_nothing_yet": {
     "message": "Chưa có gì để ôn"
   },
+  "review_remember": {
+    "message": "Bạn còn nhớ từ này không?"
+  },
+  "review_choose_reading": {
+    "message": "Chọn cách đọc"
+  },
+  "review_type_reading": {
+    "message": "Nhập cách đọc"
+  },
+  "review_typed_placeholder": {
+    "message": "かな hoặc romaji"
+  },
+  "review_dont_know": {
+    "message": "Không nhớ"
+  },
+  "review_check": {
+    "message": "Kiểm tra"
+  },
+  "review_correct": {
+    "message": "Chính xác"
+  },
+  "review_answer": {
+    "message": "Đáp án: $1"
+  },
+  "review_comes_back": {
+    "message": "Từ này sẽ còn quay lại trong lượt ôn này."
+  },
+  "review_now_known": {
+    "message": "Bạn đã thuộc từ này"
+  },
+  "review_not_saved": {
+    "message": "Không lưu được câu trả lời. Từ này sẽ được hỏi lại."
+  },
+  "review_done": {
+    "message": "Xong lượt ôn này"
+  },
+  "review_score": {
+    "message": "Bạn nhớ $1/$2 từ"
+  },
+  "review_more": {
+    "message": "Ôn thêm $1 từ"
+  },
+  "review_more_ways": {
+    "message": "Thêm cách ôn tập"
+  },
   "review_now": {
     "message": "Ôn ngay"
   },

@@ -59,6 +59,8 @@ const RECENT_SIZE = 5;
 // Written by bg-discover.
 const READ_DAYS_KEY = 'discoverReadDays';
 const SITE_STREAK_KEY = 'discoverSiteStreak';
+// My Words' metadata (bg-words), read for the days a review was finished in the popup.
+const WORDS_META_KEY = 'wordsMeta';
 
 let loading = null;
 let entries = [];
@@ -86,7 +88,7 @@ async function send(message) {
 
 async function readStored() {
   try {
-    return await chrome.storage.local.get([DISCOVER_STATE_KEY, DISCOVER_HISTORY_KEY, DISCOVER_DAILY_KEY, READ_DAYS_KEY, SITE_STREAK_KEY]);
+    return await chrome.storage.local.get([DISCOVER_STATE_KEY, DISCOVER_HISTORY_KEY, DISCOVER_DAILY_KEY, READ_DAYS_KEY, SITE_STREAK_KEY, WORDS_META_KEY]);
   } catch (_) {
     return {};
   }
@@ -348,8 +350,15 @@ function renderList() {
   renderMore();
 }
 
+/** Days in a row with an article read to the end or a finished review, here or on EZFurigana. */
+function currentStreak() {
+  const readDays = Array.isArray(lastStored[READ_DAYS_KEY]) ? lastStored[READ_DAYS_KEY] : [];
+  const reviewed = globalThis.TsukeruWords?.reviewedDays(lastStored[WORDS_META_KEY]) || [];
+  return combinedStreak(lastStored[SITE_STREAK_KEY], [...readDays, ...reviewed], calendarDay(Date.now()));
+}
+
 function renderStreak() {
-  const streak = combinedStreak(lastStored[SITE_STREAK_KEY], lastStored[READ_DAYS_KEY], calendarDay(Date.now()));
+  const streak = currentStreak();
   const line = byId('discoverStreak');
   line.hidden = streak.count <= 0;
   if (streak.count <= 0) return;
@@ -491,7 +500,7 @@ async function load() {
     return { article, pct: share?.pct ?? null, label: share?.label ?? null, learning };
   });
   await ensureDaily(Date.now());
-  const streak = combinedStreak(lastStored[SITE_STREAK_KEY], lastStored[READ_DAYS_KEY], calendarDay(Date.now()));
+  const streak = currentStreak();
   void send({ action: 'discoverNote', kind: 'tab', dims: { streak: streakBand(streak.count), reader_level: readerLevel } });
   byId('discoverLevelNote').hidden = hasLevel;
   markTab(false);

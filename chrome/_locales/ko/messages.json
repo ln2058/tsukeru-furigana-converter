@@ -617,6 +617,51 @@
   "review_nothing_yet": {
     "message": "아직 복습할 단어가 없습니다"
   },
+  "review_remember": {
+    "message": "이 단어 기억나세요?"
+  },
+  "review_choose_reading": {
+    "message": "읽기를 고르세요"
+  },
+  "review_type_reading": {
+    "message": "읽기를 입력하세요"
+  },
+  "review_typed_placeholder": {
+    "message": "かな 또는 로마자"
+  },
+  "review_dont_know": {
+    "message": "모르겠어요"
+  },
+  "review_check": {
+    "message": "확인"
+  },
+  "review_correct": {
+    "message": "정답"
+  },
+  "review_answer": {
+    "message": "정답: $1"
+  },
+  "review_comes_back": {
+    "message": "이 단어는 이번 복습에서 다시 나와요."
+  },
+  "review_now_known": {
+    "message": "이제 아는 단어예요"
+  },
+  "review_not_saved": {
+    "message": "답을 저장하지 못했어요. 이 단어는 다시 나와요."
+  },
+  "review_done": {
+    "message": "이번 복습 완료"
+  },
+  "review_score": {
+    "message": "$2개 중 $1개를 기억했어요"
+  },
+  "review_more": {
+    "message": "$1개 더 복습"
+  },
+  "review_more_ways": {
+    "message": "다른 방법으로 복습"
+  },
   "review_now": {
     "message": "지금 복습"
   },

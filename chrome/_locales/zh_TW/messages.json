@@ -617,6 +617,51 @@
   "review_nothing_yet": {
     "message": "目前沒有需要複習的單字"
   },
+  "review_remember": {
+    "message": "還記得這個單字嗎？"
+  },
+  "review_choose_reading": {
+    "message": "選擇讀音"
+  },
+  "review_type_reading": {
+    "message": "輸入讀音"
+  },
+  "review_typed_placeholder": {
+    "message": "かな 或羅馬字"
+  },
+  "review_dont_know": {
+    "message": "不知道"
+  },
+  "review_check": {
+    "message": "檢查"
+  },
+  "review_correct": {
+    "message": "正確"
+  },
+  "review_answer": {
+    "message": "答案：$1"
+  },
+  "review_comes_back": {
+    "message": "這個詞稍後還會再出現。"
+  },
+  "review_now_known": {
+    "message": "這個單字已掌握"
+  },
+  "review_not_saved": {
+    "message": "答案未能儲存，這個單字會再次出現。"
+  },
+  "review_done": {
+    "message": "本次複習完成"
+  },
+  "review_score": {
+    "message": "$2 個單字，記住了 $1 個"
+  },
+  "review_more": {
+    "message": "再複習 $1 個"
+  },
+  "review_more_ways": {
+    "message": "更多複習方式"
+  },
   "review_now": {
     "message": "立即複習"
   },

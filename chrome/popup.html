@@ -361,12 +361,43 @@
     </section>
 
     <section class="tab-content" id="words-tab">
-      <section id="wordReviewStrip" class="word-review-strip" data-due="false" aria-live="polite">
+      <!-- The due words, asked one after another in this place (popup-word-review.js). -->
+      <section id="wordReview" class="word-review" tabindex="-1" aria-labelledby="wordReviewTitle" hidden>
+        <div class="word-review-head">
+          <h2 id="wordReviewTitle" class="word-review-title" data-i18n="review_remember">Do you remember this word?</h2>
+          <span id="wordReviewProgress" class="word-review-progress"></span>
+          <button type="button" id="wordReviewClose" class="popup-notice-close word-review-close" aria-label="Close" data-i18n-aria-label="content_close">&times;</button>
+        </div>
+        <div class="word-review-body">
+          <p id="wordReviewReading" class="word-review-reading" lang="ja"></p>
+          <p class="word-review-term"><span id="wordReviewWord" lang="ja"></span><span id="wordReviewListen" class="word-review-listen"></span></p>
+          <p id="wordReviewSentence" class="word-review-sentence" lang="ja" hidden></p>
+          <p id="wordReviewHint" class="word-review-hint"></p>
+        </div>
+        <div id="wordReviewChoices" class="word-review-choices" role="group" aria-labelledby="wordReviewHint" hidden></div>
+        <form id="wordReviewTyped" class="word-review-typed" novalidate hidden>
+          <input id="wordReviewInput" class="word-review-input" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-labelledby="wordReviewHint" placeholder="かな or romaji" data-i18n-placeholder="review_typed_placeholder">
+          <button type="submit" id="wordReviewCheck" class="quiet-button" data-i18n="review_check" disabled>Check</button>
+        </form>
+        <div class="word-review-foot">
+          <div class="word-review-result" role="status">
+            <p id="wordReviewVerdict" class="word-review-verdict"></p>
+            <p id="wordReviewNote" class="word-review-note"></p>
+          </div>
+          <button type="button" id="wordReviewDontKnow" class="text-action" data-i18n="review_dont_know">I don't know</button>
+          <button type="button" id="wordReviewContinue" class="primary-link word-review-continue" data-i18n="content_explain_continue" hidden>Continue</button>
+        </div>
+      </section>
+      <section id="wordReviewStrip" class="word-review-strip" data-due="false" tabindex="-1" aria-live="polite">
         <div class="word-review-strip-copy">
           <p id="wordReviewStripTitle" class="word-review-strip-title" data-i18n="review_nothing_yet">Nothing to review yet</p>
           <p id="wordReviewStripMeta" class="word-review-strip-meta"></p>
         </div>
         <a id="startReviewLink" class="primary-link word-review-strip-action" href="https://www.ezfurigana.com/#review" target="_blank" rel="noopener noreferrer" data-i18n="review_now" hidden>Review now</a>
+        <div class="word-review-strip-after">
+          <button type="button" id="reviewMoreBtn" class="quiet-button" hidden></button>
+          <a id="reviewWaysLink" class="text-action" target="_blank" rel="noopener noreferrer" data-i18n="review_more_ways" hidden>More ways to review</a>
+        </div>
       </section>
       <section id="ankiCard" class="video-words anki-card" tabindex="-1" aria-labelledby="ankiCardTitle" hidden>
         <button type="button" id="ankiCardClose" class="popup-notice-close anki-card-close" aria-label="Close" data-i18n-aria-label="content_close" hidden>&times;</button>

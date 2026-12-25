@@ -1,15 +1,15 @@
 /*
 Module: bg-words
-Purpose: Own the My Words store in the background: load and persist word records, move the retired saved-word list into Learning, answer word requests from content scripts and the popup, run the EZFurigana sync exchange, and keep the toolbar badge showing how many words are due for review.
+Purpose: Own the My Words store in the background: load and persist word records, move the retired saved-word list into Learning, answer word requests from content scripts and the popup, run the popup's reviews, run the EZFurigana sync exchange, and keep the toolbar badge showing how many words are due for review.
 
 Inputs:
-- Word messages from content scripts and the popup (capture, with the word's frequency band, JLPT level and whether it has a dictionary entry, so that a word the reader probably knows or one on no word list waits for a lookup on a later day and one without an entry is not added; state, including hiding a word; Review first; definition, a sentence explanation, removal, listing).
+- Word messages from content scripts and the popup (capture, with the word's frequency band, JLPT level and whether it has a dictionary entry, so that a word the reader probably knows or one on no word list waits for a lookup on a later day and one without an entry is not added; state, including hiding a word; Review first; definition, a sentence explanation, removal, listing; the popup's review session and its answers).
 - Sync messages from the content script on EZFurigana pages (outbox request and the page's record snapshot, each with the vocabulary estimate part that bg-vocab owns, the Discover reading days and the website's streak that bg-discover owns).
 - `chrome.storage.local` word records, removals, sync metadata, and the retired `vocabulary` list.
 
 Outputs:
 - Message responses with word states, records, summaries, and sync payloads (the outbox carries bg-vocab's level and evidence).
-- Toolbar badge text: the learning words due now, at most one review session (7), and nothing once today's session is finished on EZFurigana.
+- Toolbar badge text: the learning words due now, at most one review session (7), and nothing once today's session is finished in the popup or on EZFurigana.
 
 Side Effects:
 - Writes one `chrome.storage.local` key per word (`w:`), per pending removal (`wr:`), and `wordsMeta`; removes or trims the retired `vocabulary` key after migrating it.
@@ -22,12 +22,12 @@ Failure Modes:
 Security Notes:
 - This module is the only writer, so concurrent tabs cannot overwrite each other's changes.
 - Sync is accepted only from this extension's content script on https://www.ezfurigana.com (default port), in the page itself and not a frame.
-- The whole list, and removing from it, are answered only to the popup and the background, never to a web page's tab.
+- The whole list, removing from it, and reviews are answered only to the popup and the background, never to a web page's tab.
 - Records hold no page URLs; nothing here sends words over the network.
 */
 import './word-rules.js';
 import { applySyncPart, chosenLevel, currentEstimate, syncPart } from './bg-vocab.js';
-import { discoverReadDays, noteSiteStreak } from './bg-discover.js';
+import { discoverReadDays, noteSiteStreak, streakWith } from './bg-discover.js';
 
 const Words = globalThis.TsukeruWords;
 // Loaded by bg-vocab.js.
@@ -216,15 +216,34 @@ export function isEzfuriganaSender(sender) {
 
 const WORD_ACTIONS = new Set([
   'wordsGetStates', 'wordsList', 'wordsCapture', 'wordsSetState', 'wordsSetReviewFirst', 'wordsSetDefinition', 'wordsSetExplanation',
-  'wordsRemove', 'wordsClear', 'wordsAddMany', 'wordsSyncStart', 'wordsSyncFinish',
+  'wordsRemove', 'wordsClear', 'wordsAddMany', 'wordsReviewStart', 'wordsReviewAnswer', 'wordsSyncStart', 'wordsSyncFinish',
 ]);
 
-// The whole list, and removing from it, are for the popup and the background only.
-const POPUP_WORD_ACTIONS = new Set(['wordsList', 'wordsRemove', 'wordsClear']);
+// The whole list, removing from it, and reviews are for the popup and the background only.
+const POPUP_WORD_ACTIONS = new Set(['wordsList', 'wordsRemove', 'wordsClear', 'wordsReviewStart', 'wordsReviewAnswer']);
 
 /** Whether a message comes from a web page's tab. The popup can itself be open in a tab, so its address decides. */
 function fromWebPage(sender) {
   return Boolean(sender?.tab) && !String(sender.url || '').startsWith(chrome.runtime.getURL(''));
+}
+
+/**
+ * What the popup shows of a review session: the word to ask now (with whether
+ * it was missed earlier in the session), how far along it is, and how many
+ * more words another session today would ask.
+ */
+function reviewView(store, session) {
+  const at = Date.now();
+  const entry = session?.queue[0];
+  return {
+    record: entry ? store.records[entry.id] || null : null,
+    again: Boolean(entry?.missedAt),
+    done: session?.done || 0,
+    total: session?.total || 0,
+    right: session?.right || 0,
+    finishedToday: store.meta.reviewedDay === Words.dayKey(at),
+    more: entry ? 0 : Words.sessionWords(store, at).length,
+  };
 }
 
 export function isWordsAction(action) {
@@ -305,10 +324,25 @@ export async function handleWordsMessage(message, sender) {
       const count = await update((store, at) => Words.removeState(store, message.state, at));
       return { success: true, count };
     }
+    case 'wordsReviewStart': {
+      const review = await update((store, at) => reviewView(store, Words.startReview(store, at, { more: message.more === true })));
+      return { success: true, review };
+    }
+    case 'wordsReviewAnswer': {
+      const { graded, comesBack, meta, review } = await update((store, at) => {
+        const result = Words.answerReview(store, text(message.id), message.remembered === true, at);
+        const comesBack = Boolean(result.record && result.session.queue.some((entry) => entry.id === result.record.id));
+        return { graded: result.record, comesBack, meta: store.meta, review: reviewView(store, result.session) };
+      });
+      // Null when this word was not the one being asked: nothing was recorded.
+      if (!graded) return { success: false, review };
+      const streak = review.record ? null : await streakWith(Words.reviewedDays(meta)).catch(() => null);
+      return { success: true, state: graded.state, comesBack, review, streak };
+    }
     case 'wordsSyncStart': {
       if (!isEzfuriganaSender(sender)) return { success: false };
       const storeId = text(message.storeId, 100) || null;
-      const outbox = await update((store, at) => Words.buildOutbox(store, storeId, at));
+      const outbox = await update((store, at) => Words.buildOutbox(store, storeId, at, { reviews: message.reviews === true }));
       return { success: true, ...outbox, estimate: await syncPart(), readDays: await discoverReadDays().catch(() => []) };
     }
     case 'wordsSyncFinish': {
@@ -317,7 +351,9 @@ export async function handleWordsMessage(message, sender) {
       if (!Number.isFinite(startedAt) || startedAt <= 0 || !Array.isArray(message.records)) return { success: false };
       const storeId = text(message.storeId, 100) || null;
       const reviewedDay = typeof message.reviewedDay === 'string' ? message.reviewedDay : null;
-      const changed = await update((store, at) => Words.mergeSnapshot(store, message.records, { startedAt, storeId, at, reviewedDay }));
+      const changed = await update((store, at) => Words.mergeSnapshot(store, message.records, {
+        startedAt, storeId, at, reviewedDay, reviews: message.reviews === true, dailyGoal: message.dailyGoal,
+      }));
       // Older EZFurigana pages send no estimate.
       await applySyncPart(message.estimate);
       // The website's streak, which the popup joins with Discover reading days.
