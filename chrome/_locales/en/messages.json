@@ -99,8 +99,11 @@
   "settings_page_dock": {
     "message": "Page buttons"
   },
+  "settings_page_dock_hidden": {
+    "message": "Show again on hidden sites ($1)"
+  },
   "settings_page_dock_hint": {
-    "message": "Furigana on/off, Listen and Explain at the bottom right of pages with furigana."
+    "message": "A furigana switch at the edge of the page, and Explain, Listen and Copy beside text you select."
   },
   "settings_show_pitch": {
     "message": "Always show pitch accent"
@@ -118,7 +121,7 @@
     "message": "Sites with automatic furigana"
   },
   "settings_auto_sites_empty": {
-    "message": "Turn on the switch under Apply to add the site you're on."
+    "message": "Turn on the switch at the bottom of this window to add the site you're on."
   },
   "settings_auto_site_remove": {
     "message": "Remove $1"
@@ -283,16 +286,13 @@
     "message": "Export failed: $1"
   },
   "actions_apply": {
-    "message": "Apply"
-  },
-  "actions_clear": {
-    "message": "Clear"
+    "message": "Add furigana"
   },
   "actions_applying": {
     "message": "Adding..."
   },
-  "actions_applied": {
-    "message": "Applied"
+  "actions_update": {
+    "message": "Update furigana"
   },
   "actions_apply_again": {
     "message": "Apply again with the current settings"
@@ -612,7 +612,7 @@
     "message": "No words on this page yet"
   },
   "page_words_empty_hint": {
-    "message": "Apply furigana to see the words in this text"
+    "message": "Add furigana to see the words in this text"
   },
   "review_nothing_yet": {
     "message": "Nothing to review yet"
@@ -732,7 +732,7 @@
     "message": "$1 new"
   },
   "profile_coverage": {
-    "message": "You know $1%"
+    "message": "You know $1% of this page"
   },
   "level_ask_prompt": {
     "message": "What's your Japanese level?"
@@ -758,8 +758,8 @@
   "difficulty_comfortable": {
     "message": "Comfortable"
   },
-  "difficulty_stretch": {
-    "message": "Stretch"
+  "page_fit_stretch": {
+    "message": "A good challenge"
   },
   "difficulty_hard": {
     "message": "Hard"
@@ -794,6 +794,9 @@
   "known_readings_hidden": {
     "message": "Furigana hidden for $1 known words"
   },
+  "page_group_new": {
+    "message": "New to you"
+  },
   "show_all_words": {
     "message": "Show all $1 words"
   },
@@ -802,6 +805,15 @@
   },
   "learn_again_word": {
     "message": "Learn $1 again"
+  },
+  "row_known": {
+    "message": "I know this"
+  },
+  "row_again": {
+    "message": "Learn again"
+  },
+  "row_remove": {
+    "message": "Remove"
   },
   "mark_known_word": {
     "message": "I know $1"
@@ -857,17 +869,38 @@
   "content_dock_listen": {
     "message": "Listen to the selected text"
   },
-  "content_dock_explain": {
-    "message": "Explain the selected text"
+  "content_dock_selection": {
+    "message": "Buttons beside selected text"
   },
-  "content_dock_collapse": {
-    "message": "Hide these buttons"
+  "content_dock_move_left": {
+    "message": "Move to the left edge"
   },
-  "content_dock_expand": {
-    "message": "Show Tsukeru buttons"
+  "content_dock_move_right": {
+    "message": "Move to the right edge"
   },
-  "content_dock_select_hint": {
-    "message": "Select Japanese text on the page first, up to $1 characters."
+  "content_dock_hide_site": {
+    "message": "Hide on this site"
+  },
+  "content_dock_turn_off": {
+    "message": "Turn off page buttons"
+  },
+  "content_dock_gone": {
+    "message": "You can bring the page buttons back in Tsukeru’s settings."
+  },
+  "content_dock_copy_furigana": {
+    "message": "Copy with furigana"
+  },
+  "content_dock_level_less": {
+    "message": "Less furigana"
+  },
+  "content_dock_level_more": {
+    "message": "More furigana"
+  },
+  "content_dock_copy": {
+    "message": "Copy without furigana"
+  },
+  "content_dock_copied": {
+    "message": "Copied"
   },
   "content_dock_too_long": {
     "message": "That selection is too long. Select up to $1 characters."
@@ -1135,9 +1168,6 @@
   "supporter_view_sign_in_explain": {
     "message": "Sign in for free to start explaining sentences."
   },
-  "supporter_view_col_free": {
-    "message": "Free account"
-  },
   "supporter_view_col_supporter": {
     "message": "Supporter"
   },
@@ -1147,11 +1177,8 @@
   "supporter_view_audio_desc": {
     "message": "Hear a sentence read aloud by a natural Japanese voice."
   },
-  "supporter_view_audio_free": {
-    "message": "$1 new sentences a week"
-  },
-  "supporter_view_audio_supporter": {
-    "message": "About $1 new sentences a month"
+  "supporter_view_audio_month": {
+    "message": "About $1 a month"
   },
   "supporter_view_explain": {
     "message": "Explain a sentence"
@@ -1182,12 +1209,6 @@
   },
   "supporter_view_always_free": {
     "message": "furigana, the dictionary, word audio, My Words and review."
-  },
-  "supporter_view_website_label": {
-    "message": "On EZFurigana too:"
-  },
-  "supporter_view_website": {
-    "message": "bigger files, more PDF, OCR and ebook downloads, and AI-checked readings for longer texts."
   },
   "supporter_view_solo": {
     "message": "Support a solo developer"
@@ -1630,8 +1651,11 @@
   "anki_none_new": {
     "message": "No new cards. Words you look up become cards here."
   },
+  "anki_new_one": {
+    "message": "1 word ready for Anki"
+  },
   "anki_new_cards": {
-    "message": "$1 new cards"
+    "message": "$1 words ready for Anki"
   },
   "anki_waiting": {
     "message": "$1 cards are ready"
@@ -1661,7 +1685,7 @@
     "message": "Send to Anki"
   },
   "anki_save_file": {
-    "message": "Save Anki file"
+    "message": "Save file"
   },
   "anki_direct_off": {
     "message": "Stop sending to Anki desktop"
@@ -1715,10 +1739,10 @@
     "message": "$1 characters a day"
   },
   "plus_row_words": {
-    "message": "A video's new words"
+    "message": "New words from a video"
   },
   "plus_row_words_text": {
-    "message": "Add them all to My Words or Anki, each with its line."
+    "message": "Add them all to My Words or Anki at once, each with the subtitle it came from."
   },
   "plus_cell_first_words": {
     "message": "First $1 words"
@@ -1774,8 +1798,11 @@
   "ai_readings": {
     "message": "AI-checked readings"
   },
+  "ai_improved_one": {
+    "message": "1 reading corrected by AI"
+  },
   "ai_improved_count": {
-    "message": "$1 improved"
+    "message": "$1 readings corrected by AI"
   },
   "ai_improved_text": {
     "message": "Our own AI model read each sentence and corrected these readings."
@@ -1802,7 +1829,7 @@
     "message": "What's new in Tsukeru 5.0"
   },
   "first_run_text": {
-    "message": "Open a Japanese page and press Apply. Click any word for its meaning. Your language is in Settings."
+    "message": "Open a Japanese page and press Add furigana. Click any word for its meaning. Your language is in Settings."
   },
   "whats_new_text": {
     "message": "A Lines panel for videos, your own subtitle files, and one-press Anki cards. Free accounts now have a daily limit on page text."

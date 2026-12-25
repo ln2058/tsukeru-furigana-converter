@@ -99,8 +99,11 @@
   "settings_page_dock": {
     "message": "ページのボタン"
   },
+  "settings_page_dock_hidden": {
+    "message": "非表示にしたサイトで再び表示（$1）"
+  },
   "settings_page_dock_hint": {
-    "message": "ふりがなを付けたページの右下に、ふりがなの表示/非表示、読み上げ、解説のボタンを出します。"
+    "message": "ページの端にふりがなの切り替えボタンを、選んだ文のそばに解説、読み上げ、コピーのボタンを出します。"
   },
   "settings_show_pitch": {
     "message": "アクセントを常に表示"
@@ -118,7 +121,7 @@
     "message": "自動でふりがなを付けるサイト"
   },
   "settings_auto_sites_empty": {
-    "message": "「ふりがなを付ける」の下のスイッチをオンにすると、開いているサイトを追加できます。"
+    "message": "画面下の「常に付ける」スイッチをオンにすると、開いているサイトを追加できます。"
   },
   "settings_auto_site_remove": {
     "message": "$1 を削除"
@@ -285,14 +288,11 @@
   "actions_apply": {
     "message": "ふりがなを付ける"
   },
-  "actions_clear": {
-    "message": "ふりがなを消す"
-  },
   "actions_applying": {
     "message": "ふりがなを追加中..."
   },
-  "actions_applied": {
-    "message": "追加済み"
+  "actions_update": {
+    "message": "ふりがなを更新"
   },
   "actions_apply_again": {
     "message": "現在の設定でもう一度ふりがなを付ける"
@@ -732,7 +732,7 @@
     "message": "未登録：$1語"
   },
   "profile_coverage": {
-    "message": "覚えた単語の割合：$1%"
+    "message": "このページの単語の$1%を知っています"
   },
   "level_ask_prompt": {
     "message": "日本語のレベルは？"
@@ -758,8 +758,8 @@
   "difficulty_comfortable": {
     "message": "楽に読める"
   },
-  "difficulty_stretch": {
-    "message": "少し背伸び"
+  "page_fit_stretch": {
+    "message": "ちょうどいい手ごたえ"
   },
   "difficulty_hard": {
     "message": "難しい"
@@ -794,6 +794,9 @@
   "known_readings_hidden": {
     "message": "覚えた$1語のふりがなは非表示です"
   },
+  "page_group_new": {
+    "message": "新しい単語"
+  },
   "show_all_words": {
     "message": "$1語をすべて表示"
   },
@@ -802,6 +805,15 @@
   },
   "learn_again_word": {
     "message": "$1をもう一度学習する"
+  },
+  "row_known": {
+    "message": "覚えた"
+  },
+  "row_again": {
+    "message": "もう一度学習"
+  },
+  "row_remove": {
+    "message": "リストから外す"
   },
   "mark_known_word": {
     "message": "$1を「覚えた」にする"
@@ -857,17 +869,38 @@
   "content_dock_listen": {
     "message": "選んだ文を読み上げる"
   },
-  "content_dock_explain": {
-    "message": "選んだ文を解説する"
+  "content_dock_selection": {
+    "message": "選んだ文のそばにボタンを表示"
   },
-  "content_dock_collapse": {
-    "message": "ボタンをしまう"
+  "content_dock_move_left": {
+    "message": "左端に移動"
   },
-  "content_dock_expand": {
-    "message": "Tsukeruのボタンを表示"
+  "content_dock_move_right": {
+    "message": "右端に移動"
   },
-  "content_dock_select_hint": {
-    "message": "先にページの日本語を選んでください（$1文字まで）。"
+  "content_dock_hide_site": {
+    "message": "このサイトでは表示しない"
+  },
+  "content_dock_turn_off": {
+    "message": "ページのボタンをオフにする"
+  },
+  "content_dock_gone": {
+    "message": "ページのボタンは、Tsukeruの設定からもう一度表示できます。"
+  },
+  "content_dock_copy_furigana": {
+    "message": "ふりがな付きでコピー"
+  },
+  "content_dock_level_less": {
+    "message": "ふりがなを減らす"
+  },
+  "content_dock_level_more": {
+    "message": "ふりがなを増やす"
+  },
+  "content_dock_copy": {
+    "message": "ふりがななしでコピー"
+  },
+  "content_dock_copied": {
+    "message": "コピーしました"
   },
   "content_dock_too_long": {
     "message": "選んだ部分が長すぎます。$1文字までにしてください。"
@@ -1135,9 +1168,6 @@
   "supporter_view_sign_in_explain": {
     "message": "無料でログインすると、文の解説を試せます。"
   },
-  "supporter_view_col_free": {
-    "message": "無料アカウント"
-  },
   "supporter_view_col_supporter": {
     "message": "サポーター"
   },
@@ -1147,11 +1177,8 @@
   "supporter_view_audio_desc": {
     "message": "自然な日本語の音声で、文を読み上げます。"
   },
-  "supporter_view_audio_free": {
-    "message": "新しい文を週$1文"
-  },
-  "supporter_view_audio_supporter": {
-    "message": "新しい文を月に約$1文"
+  "supporter_view_audio_month": {
+    "message": "月約$1回"
   },
   "supporter_view_explain": {
     "message": "文の解説"
@@ -1182,12 +1209,6 @@
   },
   "supporter_view_always_free": {
     "message": "ふりがな、辞書、単語の音声、マイ単語、復習。"
-  },
-  "supporter_view_website_label": {
-    "message": "EZFuriganaでも："
-  },
-  "supporter_view_website": {
-    "message": "より大きなファイル、PDF・OCR・電子書籍のダウンロード回数の追加、長い文章での読みのAIチェック。"
   },
   "supporter_view_solo": {
     "message": "個人開発者を応援できます"
@@ -1630,8 +1651,11 @@
   "anki_none_new": {
     "message": "新しいカードはありません。調べた単語がここでカードになります。"
   },
+  "anki_new_one": {
+    "message": "Ankiに送れる単語が1語"
+  },
   "anki_new_cards": {
-    "message": "新しいカード$1枚"
+    "message": "Ankiに送れる単語が$1語"
   },
   "anki_waiting": {
     "message": "$1枚のカードの準備ができています"
@@ -1661,7 +1685,7 @@
     "message": "Ankiに送る"
   },
   "anki_save_file": {
-    "message": "Ankiファイルを保存"
+    "message": "ファイルを保存"
   },
   "anki_direct_off": {
     "message": "デスクトップ版Ankiへの送信をやめる"
@@ -1718,7 +1742,7 @@
     "message": "動画の新しい単語"
   },
   "plus_row_words_text": {
-    "message": "その字幕といっしょに、まとめてマイ単語やAnkiに追加できます。"
+    "message": "単語が出てきた字幕も一緒に、まとめてマイ単語やAnkiに追加できます。"
   },
   "plus_cell_first_words": {
     "message": "最初の$1語"
@@ -1774,8 +1798,11 @@
   "ai_readings": {
     "message": "読みのAIチェック"
   },
+  "ai_improved_one": {
+    "message": "AIが読みを1か所修正"
+  },
   "ai_improved_count": {
-    "message": "$1か所を修正"
+    "message": "AIが読みを$1か所修正"
   },
   "ai_improved_text": {
     "message": "独自のAIモデルが文を読み、次の読みを修正しました。"

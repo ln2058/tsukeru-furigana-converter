@@ -95,8 +95,11 @@
   "settings_page_dock": {
     "message": "Nút trên trang"
   },
+  "settings_page_dock_hidden": {
+    "message": "Hiện lại trên các trang web đã ẩn ($1)"
+  },
   "settings_page_dock_hint": {
-    "message": "Bật/tắt furigana, Nghe và Giải thích ở góc dưới bên phải của trang có furigana."
+    "message": "Nút bật/tắt furigana ở mép trang, cùng Giải thích, Nghe và Sao chép bên cạnh văn bản bạn chọn."
   },
   "settings_show_pitch": {
     "message": "Luôn hiện trọng âm cao độ"
@@ -114,7 +117,7 @@
     "message": "Trang web có furigana tự động"
   },
   "settings_auto_sites_empty": {
-    "message": "Bật công tắc bên dưới Áp dụng để thêm trang web bạn đang xem."
+    "message": "Bật công tắc ở cuối cửa sổ để thêm trang web bạn đang xem."
   },
   "settings_auto_site_remove": {
     "message": "Xóa $1"
@@ -279,16 +282,13 @@
     "message": "Xuất không thành công: $1"
   },
   "actions_apply": {
-    "message": "Áp dụng"
-  },
-  "actions_clear": {
-    "message": "Xóa"
+    "message": "Thêm furigana"
   },
   "actions_applying": {
     "message": "Đang thêm..."
   },
-  "actions_applied": {
-    "message": "Đã áp dụng"
+  "actions_update": {
+    "message": "Cập nhật furigana"
   },
   "actions_apply_again": {
     "message": "Áp dụng lại với cài đặt hiện tại"
@@ -600,7 +600,7 @@
     "message": "Trang này chưa có từ nào"
   },
   "page_words_empty_hint": {
-    "message": "Áp dụng furigana để xem các từ trong văn bản này"
+    "message": "Thêm furigana để xem các từ trong văn bản này"
   },
   "review_nothing_yet": {
     "message": "Chưa có gì để ôn"
@@ -720,7 +720,7 @@
     "message": "$1 từ mới"
   },
   "profile_coverage": {
-    "message": "Bạn biết $1%"
+    "message": "Bạn biết $1% từ trên trang này"
   },
   "level_ask_prompt": {
     "message": "Trình độ tiếng Nhật của bạn?"
@@ -746,8 +746,8 @@
   "difficulty_comfortable": {
     "message": "Vừa sức"
   },
-  "difficulty_stretch": {
-    "message": "Hơi khó"
+  "page_fit_stretch": {
+    "message": "Thử thách vừa sức"
   },
   "difficulty_hard": {
     "message": "Khó"
@@ -782,6 +782,9 @@
   "known_readings_hidden": {
     "message": "Đã ẩn furigana của $1 từ đã biết"
   },
+  "page_group_new": {
+    "message": "Từ mới"
+  },
   "show_all_words": {
     "message": "Hiện tất cả $1 từ"
   },
@@ -790,6 +793,15 @@
   },
   "learn_again_word": {
     "message": "Học lại $1"
+  },
+  "row_known": {
+    "message": "Đã biết"
+  },
+  "row_again": {
+    "message": "Học lại"
+  },
+  "row_remove": {
+    "message": "Xóa khỏi danh sách"
   },
   "mark_known_word": {
     "message": "Tôi biết $1"
@@ -845,17 +857,38 @@
   "content_dock_listen": {
     "message": "Nghe văn bản đã chọn"
   },
-  "content_dock_explain": {
-    "message": "Giải thích văn bản đã chọn"
+  "content_dock_selection": {
+    "message": "Nút bên cạnh văn bản đã chọn"
   },
-  "content_dock_collapse": {
-    "message": "Ẩn các nút này"
+  "content_dock_move_left": {
+    "message": "Chuyển sang mép trái"
   },
-  "content_dock_expand": {
-    "message": "Hiện các nút Tsukeru"
+  "content_dock_move_right": {
+    "message": "Chuyển sang mép phải"
   },
-  "content_dock_select_hint": {
-    "message": "Trước tiên hãy chọn văn bản tiếng Nhật trên trang, tối đa $1 ký tự."
+  "content_dock_hide_site": {
+    "message": "Ẩn trên trang web này"
+  },
+  "content_dock_turn_off": {
+    "message": "Tắt các nút trên trang"
+  },
+  "content_dock_gone": {
+    "message": "Bạn có thể bật lại các nút trong phần cài đặt của Tsukeru."
+  },
+  "content_dock_copy_furigana": {
+    "message": "Sao chép kèm furigana"
+  },
+  "content_dock_level_less": {
+    "message": "Ít furigana hơn"
+  },
+  "content_dock_level_more": {
+    "message": "Nhiều furigana hơn"
+  },
+  "content_dock_copy": {
+    "message": "Sao chép không kèm furigana"
+  },
+  "content_dock_copied": {
+    "message": "Đã sao chép"
   },
   "content_dock_too_long": {
     "message": "Đoạn đã chọn quá dài. Hãy chọn tối đa $1 ký tự."
@@ -1118,9 +1151,6 @@
   "supporter_view_sign_in_explain": {
     "message": "Đăng nhập miễn phí để bắt đầu giải thích câu."
   },
-  "supporter_view_col_free": {
-    "message": "Tài khoản miễn phí"
-  },
   "supporter_view_col_supporter": {
     "message": "Supporter"
   },
@@ -1130,11 +1160,8 @@
   "supporter_view_audio_desc": {
     "message": "Nghe một câu được đọc bằng giọng tiếng Nhật tự nhiên."
   },
-  "supporter_view_audio_free": {
-    "message": "$1 câu mới mỗi tuần"
-  },
-  "supporter_view_audio_supporter": {
-    "message": "Khoảng $1 câu mới mỗi tháng"
+  "supporter_view_audio_month": {
+    "message": "Khoảng $1 mỗi tháng"
   },
   "supporter_view_explain": {
     "message": "Giải thích một câu"
@@ -1165,12 +1192,6 @@
   },
   "supporter_view_always_free": {
     "message": "furigana, từ điển, âm thanh từ, Từ của tôi và ôn tập."
-  },
-  "supporter_view_website_label": {
-    "message": "Cả trên EZFurigana:"
-  },
-  "supporter_view_website": {
-    "message": "tệp lớn hơn, nhiều lượt tải PDF, OCR và sách điện tử hơn, cùng cách đọc được AI kiểm tra cho văn bản dài hơn."
   },
   "supporter_view_solo": {
     "message": "Ủng hộ một nhà phát triển độc lập"
@@ -1613,8 +1634,11 @@
   "anki_none_new": {
     "message": "Không có thẻ mới. Những từ bạn tra sẽ thành thẻ ở đây."
   },
+  "anki_new_one": {
+    "message": "1 từ sẵn sàng cho Anki"
+  },
   "anki_new_cards": {
-    "message": "$1 thẻ mới"
+    "message": "$1 từ sẵn sàng cho Anki"
   },
   "anki_waiting": {
     "message": "$1 thẻ đã sẵn sàng"
@@ -1644,7 +1668,7 @@
     "message": "Gửi sang Anki"
   },
   "anki_save_file": {
-    "message": "Lưu tệp Anki"
+    "message": "Lưu tệp"
   },
   "anki_direct_off": {
     "message": "Ngừng gửi sang Anki trên máy tính"
@@ -1701,7 +1725,7 @@
     "message": "Từ mới trong video"
   },
   "plus_row_words_text": {
-    "message": "Thêm tất cả vào Từ của tôi hoặc Anki, mỗi từ kèm dòng phụ đề."
+    "message": "Thêm tất cả cùng lúc vào Từ của tôi hoặc Anki, kèm câu phụ đề có từ đó."
   },
   "plus_cell_first_words": {
     "message": "$1 từ đầu tiên"
@@ -1757,8 +1781,11 @@
   "ai_readings": {
     "message": "Cách đọc được AI kiểm tra"
   },
+  "ai_improved_one": {
+    "message": "AI đã sửa 1 cách đọc"
+  },
   "ai_improved_count": {
-    "message": "Đã cải thiện $1"
+    "message": "AI đã sửa $1 cách đọc"
   },
   "ai_improved_text": {
     "message": "Mô hình AI của riêng chúng tôi đã đọc từng câu và sửa các cách đọc này."
@@ -1785,7 +1812,7 @@
     "message": "Có gì mới trong Tsukeru 5.0"
   },
   "first_run_text": {
-    "message": "Mở một trang tiếng Nhật rồi bấm Áp dụng. Bấm vào từ bất kỳ để xem nghĩa. Ngôn ngữ nằm trong Cài đặt."
+    "message": "Mở một trang tiếng Nhật rồi bấm Thêm furigana. Bấm vào từ bất kỳ để xem nghĩa. Ngôn ngữ nằm trong Cài đặt."
   },
   "whats_new_text": {
     "message": "Bảng dòng phụ đề cho video, tệp phụ đề của riêng bạn và thẻ Anki chỉ với một lần bấm. Tài khoản miễn phí nay có giới hạn hằng ngày cho văn bản trên trang."

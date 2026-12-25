@@ -607,6 +607,7 @@ if (!window.__TSUKERU_LOADED__) {
 
     if (request.action === 'updateWordDisplay') {
       if (isFuriganaActive) applyWordDisplaySettings(request.settings || {});
+      refreshPageDock();
       sendResponse({ ok: true });
     }
 

@@ -99,8 +99,11 @@
   "settings_page_dock": {
     "message": "페이지 버튼"
   },
+  "settings_page_dock_hidden": {
+    "message": "숨긴 사이트에서 다시 표시($1)"
+  },
   "settings_page_dock_hint": {
-    "message": "후리가나를 단 페이지 오른쪽 아래에 후리가나 켜기/끄기, 읽기, 설명 버튼을 표시합니다."
+    "message": "페이지 가장자리에 후리가나 켜기/끄기 버튼을, 선택한 문장 옆에 설명, 읽기, 복사 버튼을 표시합니다."
   },
   "settings_show_pitch": {
     "message": "악센트 항상 표시"
@@ -118,7 +121,7 @@
     "message": "후리가나를 자동으로 추가하는 사이트"
   },
   "settings_auto_sites_empty": {
-    "message": "'적용' 아래의 스위치를 켜면 지금 보고 있는 사이트를 추가할 수 있습니다."
+    "message": "아래쪽의 ‘항상 추가’ 스위치를 켜면 지금 보고 있는 사이트를 추가할 수 있습니다."
   },
   "settings_auto_site_remove": {
     "message": "$1 삭제"
@@ -283,16 +286,13 @@
     "message": "내보내기 실패: $1"
   },
   "actions_apply": {
-    "message": "적용"
-  },
-  "actions_clear": {
-    "message": "지우기"
+    "message": "후리가나 추가"
   },
   "actions_applying": {
     "message": "추가 중..."
   },
-  "actions_applied": {
-    "message": "적용됨"
+  "actions_update": {
+    "message": "후리가나 업데이트"
   },
   "actions_apply_again": {
     "message": "현재 설정으로 다시 적용"
@@ -612,7 +612,7 @@
     "message": "이 페이지에 아직 단어가 없습니다"
   },
   "page_words_empty_hint": {
-    "message": "후리가나를 적용하면 이 글의 단어가 표시됩니다"
+    "message": "후리가나를 추가하면 이 글의 단어가 표시됩니다"
   },
   "review_nothing_yet": {
     "message": "아직 복습할 단어가 없습니다"
@@ -732,7 +732,7 @@
     "message": "새 단어 $1개"
   },
   "profile_coverage": {
-    "message": "아는 단어 $1%"
+    "message": "이 페이지 단어의 $1%를 알고 있습니다"
   },
   "level_ask_prompt": {
     "message": "일본어 레벨은 어느 정도인가요?"
@@ -758,8 +758,8 @@
   "difficulty_comfortable": {
     "message": "편하게 읽음"
   },
-  "difficulty_stretch": {
-    "message": "약간 도전"
+  "page_fit_stretch": {
+    "message": "도전하기 좋은 수준"
   },
   "difficulty_hard": {
     "message": "어려움"
@@ -794,6 +794,9 @@
   "known_readings_hidden": {
     "message": "아는 단어 $1개의 후리가나가 숨겨집니다"
   },
+  "page_group_new": {
+    "message": "새 단어"
+  },
   "show_all_words": {
     "message": "단어 $1개 모두 보기"
   },
@@ -802,6 +805,15 @@
   },
   "learn_again_word": {
     "message": "$1 다시 학습"
+  },
+  "row_known": {
+    "message": "아는 단어예요"
+  },
+  "row_again": {
+    "message": "다시 학습"
+  },
+  "row_remove": {
+    "message": "목록에서 빼기"
   },
   "mark_known_word": {
     "message": "$1 아는 단어로 표시"
@@ -857,17 +869,38 @@
   "content_dock_listen": {
     "message": "선택한 문장 읽기"
   },
-  "content_dock_explain": {
-    "message": "선택한 문장 설명하기"
+  "content_dock_selection": {
+    "message": "선택한 문장 옆에 버튼 표시"
   },
-  "content_dock_collapse": {
-    "message": "버튼 접기"
+  "content_dock_move_left": {
+    "message": "왼쪽 가장자리로 이동"
   },
-  "content_dock_expand": {
-    "message": "Tsukeru 버튼 표시"
+  "content_dock_move_right": {
+    "message": "오른쪽 가장자리로 이동"
   },
-  "content_dock_select_hint": {
-    "message": "먼저 페이지에서 일본어를 선택하세요($1자까지)."
+  "content_dock_hide_site": {
+    "message": "이 사이트에서 숨기기"
+  },
+  "content_dock_turn_off": {
+    "message": "페이지 버튼 끄기"
+  },
+  "content_dock_gone": {
+    "message": "페이지 버튼은 Tsukeru 설정에서 다시 켤 수 있습니다."
+  },
+  "content_dock_copy_furigana": {
+    "message": "후리가나와 함께 복사"
+  },
+  "content_dock_level_less": {
+    "message": "후리가나 줄이기"
+  },
+  "content_dock_level_more": {
+    "message": "후리가나 늘리기"
+  },
+  "content_dock_copy": {
+    "message": "후리가나 없이 복사"
+  },
+  "content_dock_copied": {
+    "message": "복사했습니다"
   },
   "content_dock_too_long": {
     "message": "선택한 부분이 너무 깁니다. $1자까지 선택하세요."
@@ -1135,9 +1168,6 @@
   "supporter_view_sign_in_explain": {
     "message": "무료로 로그인하면 문장 설명을 써 볼 수 있습니다."
   },
-  "supporter_view_col_free": {
-    "message": "무료 계정"
-  },
   "supporter_view_col_supporter": {
     "message": "서포터"
   },
@@ -1147,11 +1177,8 @@
   "supporter_view_audio_desc": {
     "message": "자연스러운 일본어 음성으로 문장을 읽어 줍니다."
   },
-  "supporter_view_audio_free": {
-    "message": "새 문장 주 $1개"
-  },
-  "supporter_view_audio_supporter": {
-    "message": "새 문장 월 약 $1개"
+  "supporter_view_audio_month": {
+    "message": "월 약 $1회"
   },
   "supporter_view_explain": {
     "message": "문장 설명"
@@ -1182,12 +1209,6 @@
   },
   "supporter_view_always_free": {
     "message": "후리가나, 사전, 단어 발음, 내 단어, 복습."
-  },
-  "supporter_view_website_label": {
-    "message": "EZFurigana에서도:"
-  },
-  "supporter_view_website": {
-    "message": "더 큰 파일, 더 많은 PDF·OCR·전자책 다운로드, 긴 글의 AI 읽는 법 확인."
   },
   "supporter_view_solo": {
     "message": "1인 개발자를 응원할 수 있습니다"
@@ -1630,8 +1651,11 @@
   "anki_none_new": {
     "message": "새 카드가 없습니다. 찾아본 단어가 여기에서 카드가 됩니다."
   },
+  "anki_new_one": {
+    "message": "Anki로 보낼 수 있는 단어 1개"
+  },
   "anki_new_cards": {
-    "message": "새 카드 $1장"
+    "message": "Anki로 보낼 수 있는 단어 $1개"
   },
   "anki_waiting": {
     "message": "카드 $1장이 준비되었습니다"
@@ -1661,7 +1685,7 @@
     "message": "Anki로 보내기"
   },
   "anki_save_file": {
-    "message": "Anki 파일 저장"
+    "message": "파일 저장"
   },
   "anki_direct_off": {
     "message": "데스크톱 Anki로 보내기 중지"
@@ -1718,7 +1742,7 @@
     "message": "동영상의 새 단어"
   },
   "plus_row_words_text": {
-    "message": "자막 문장과 함께 모두 내 단어나 Anki에 추가합니다."
+    "message": "단어가 나온 자막과 함께 내 단어나 Anki에 한꺼번에 추가할 수 있습니다."
   },
   "plus_cell_first_words": {
     "message": "처음 $1개"
@@ -1774,8 +1798,11 @@
   "ai_readings": {
     "message": "AI가 확인한 읽는 법"
   },
+  "ai_improved_one": {
+    "message": "AI가 읽는 법 1개 수정"
+  },
   "ai_improved_count": {
-    "message": "$1개 수정"
+    "message": "AI가 읽는 법 $1개 수정"
   },
   "ai_improved_text": {
     "message": "자체 AI 모델이 문장을 읽고 다음 읽는 법을 고쳤습니다."
@@ -1802,7 +1829,7 @@
     "message": "Tsukeru 5.0의 새로운 기능"
   },
   "first_run_text": {
-    "message": "일본어 페이지를 열고 ‘적용’을 누르세요. 단어를 클릭하면 뜻이 나옵니다. 표시 언어는 설정에 있습니다."
+    "message": "일본어 페이지를 열고 ‘후리가나 추가’을 누르세요. 단어를 클릭하면 뜻이 나옵니다. 표시 언어는 설정에 있습니다."
   },
   "whats_new_text": {
     "message": "동영상 자막 목록, 내 자막 파일 열기, 한 번에 만드는 Anki 카드가 추가되었습니다. 무료 계정에는 이제 페이지 글자 수의 하루 제한이 있습니다."

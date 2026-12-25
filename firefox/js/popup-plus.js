@@ -8,7 +8,7 @@ Inputs:
 - `whatsNew`, `firstRun` and the usage record (days with furigana) in local storage and `aiReadings` in synced settings.
 
 Outputs:
-- `plusPlan()`, `planLink(placement)`, `renderPlusView()`, `pageAllowanceText()` and `refreshPageAi()` for the popup's other modules.
+- `plusPlan()`, `planLink(placement)`, `renderPlusView()`, the plan table and notes the Supporter view shares (`planTable()`, `planRowNote()`, `orderPlusRows()`, `videoWordsRow()`), `pageAllowanceText()` and `refreshPageAi()` for the popup's other modules.
 
 Side Effects:
 - Starts the trial when the reader presses its button; clears the one-time notes once closed, and the first-run note once furigana has worked.
@@ -88,6 +88,17 @@ export function trialEndText(trialUntil) {
 
 // ── The Plus view ────────────────────────────────────────────────────────────
 
+/** A video's new words: the same row for Plus and for Supporter, which both have all of them. */
+export function videoWordsRow() {
+  return {
+    id: 'words',
+    title: t('plus_row_words', undefined, 'New words from a video'),
+    text: t('plus_row_words_text', undefined, 'Add them all to My Words or Anki at once, each with the subtitle it came from.'),
+    free: t('plus_cell_first_words', ['5'], 'First 5 words'),
+    plus: t('plus_cell_all_words', undefined, 'All of them'),
+  };
+}
+
 /** The rows of the view; each has a free and a Plus cell, or null while its feature is off. */
 export function plusRows(perks) {
   if (!perks) return [];
@@ -112,13 +123,7 @@ export function plusRows(perks) {
       free: t('supporter_view_captions_free', [count(perks.captions.free)], `${count(perks.captions.free)} min a day`),
       plus: t('supporter_view_captions_supporter', undefined, 'No daily limit'),
     },
-    {
-      id: 'words',
-      title: t('plus_row_words', undefined, "A video's new words"),
-      text: t('plus_row_words_text', undefined, 'Add them all to My Words or Anki, each with its line.'),
-      free: t('plus_cell_first_words', ['5'], 'First 5 words'),
-      plus: t('plus_cell_all_words', undefined, 'All of them'),
-    },
+    videoWordsRow(),
     perks.anki && {
       id: 'anki',
       title: t('plus_row_anki', undefined, 'Anki cards'),
@@ -147,8 +152,8 @@ export function orderPlusRows(rows, language) {
   return [...rows].sort((a, b) => rank(a) - rank(b));
 }
 
-/** The plans side by side, a feature a row; a Supporter sees only what they have. */
-function plusTable(rows, supporter) {
+/** The plans side by side, a feature a row (`free` and `plus` cells), the paid plan named `paidName`; with `paidOnly`, only what it has. */
+export function planTable(rows, { paidName, paidOnly = false }) {
   const table = node('table', 'plus-table');
   const line = (tag, title, free, plus) => {
     const row = node('tr');
@@ -159,12 +164,12 @@ function plusTable(rows, supporter) {
     };
     const head = tag === 'thead';
     row.append(head ? node('td') : cell('plus-table-title', title, 'row'));
-    if (!supporter) row.append(cell('plus-table-free', free, head && 'col'));
+    if (!paidOnly) row.append(cell('plus-table-free', free, head && 'col'));
     row.append(cell('plus-table-plus', plus, head && 'col'));
     return row;
   };
   const head = node('thead');
-  head.append(line('thead', '', t('plus_col_free', undefined, 'Free'), t('plus_col', undefined, 'Plus')));
+  head.append(line('thead', '', t('plus_col_free', undefined, 'Free'), paidName));
   const body = node('tbody');
   body.append(...rows.map((row) => line('tbody', row.title, row.free, row.plus)));
   table.append(head, body);
@@ -172,7 +177,7 @@ function plusTable(rows, supporter) {
 }
 
 /** Under the table: what a row's short title leaves out. */
-function plusRowNote(row) {
+export function planRowNote(row) {
   const note = node('p', 'supporter-view-note');
   note.append(node('strong', '', row.title), node('br'), row.text);
   return note;
@@ -217,10 +222,15 @@ export function renderPlusView(entry = 'header') {
   host.dataset.figures = 'shown';
   host.dataset.plan = supporter ? 'supporter' : 'free';
   const rows = orderPlusRows(plusRows(perks), TsukeruI18n.language());
-  host.replaceChildren(plusTable(rows, supporter), ...rows.filter((row) => row.text).map(plusRowNote));
-  document.querySelectorAll('.supporter-view-website-note, #supporterViewSolo').forEach((element) => { element.hidden = true; });
+  host.replaceChildren(
+    planTable(rows, { paidName: t('plus_col', undefined, 'Plus'), paidOnly: supporter }),
+    ...rows.filter((row) => row.text).map(planRowNote),
+  );
+  document.getElementById('supporterViewSolo').hidden = true;
 
   const action = document.getElementById('supporterViewAction');
+  // The Supporter view may have moved it to the top.
+  action.parentElement.append(action);
   const trial = document.getElementById('plusViewTrial');
   const note = document.getElementById('plusViewTrialNote');
   const connected = status?.state === 'free';
@@ -290,7 +300,9 @@ export async function refreshPageAi() {
   document.getElementById('pageAiLabel').textContent = !active
     ? t('ai_readings', undefined, 'AI-checked readings')
     : words.length
-      ? t('ai_improved_count', [count(words.length)], `${count(words.length)} improved`)
+      ? (words.length === 1
+        ? t('ai_improved_one', undefined, '1 reading corrected by AI')
+        : t('ai_improved_count', [count(words.length)], `${count(words.length)} readings corrected by AI`))
       : t('ai_checked', undefined, 'AI checked');
   text.textContent = !active
     ? t('ai_could_check', [count(counts.eligible)], `${count(counts.eligible)} words here can be read more than one way. With Tsukeru Plus, our own AI model chooses the reading from the sentence.`)

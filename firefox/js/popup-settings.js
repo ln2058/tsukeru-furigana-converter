@@ -49,7 +49,7 @@ export const DEFAULT_SETTINGS = {
   popupSize: 'medium',
   // Pitch marks in the dictionary popup: always, or only once the word is played.
   showPitch: false,
-  // The page dock (furigana on/off, Listen, Explain) on pages with furigana.
+  // The page dock (the ふ tab, and Explain, Listen and Copy beside selected text) on pages with furigana.
   pageDock: true,
 };
 
@@ -497,6 +497,22 @@ async function initAutoSites({ onListed = () => {} } = {}) {
   render();
 }
 
+/** The page dock's hidden sites (its "Hide on this site"), and showing it on all of them again. */
+async function initPageDockSites() {
+  const button = document.getElementById('pageDockShowSites');
+  if (!button) return;
+  const render = (sites) => {
+    const count = Array.isArray(sites) ? sites.length : 0;
+    button.hidden = count === 0;
+    button.textContent = t('settings_page_dock_hidden', [String(count)], `Show again on hidden sites (${count})`);
+  };
+  button.addEventListener('click', async () => {
+    await chrome.storage.sync.remove('pageDockHiddenSites').catch(() => {});
+    render((await chrome.storage.sync.get({ pageDockHiddenSites: [] })).pageDockHiddenSites);
+  });
+  render((await chrome.storage.sync.get({ pageDockHiddenSites: [] })).pageDockHiddenSites);
+}
+
 // ── Level filter and ruby size ────────────────────────────────────────────────
 
 // As on EZFurigana: JLPT 5 is "All kanji", 6 is "Beyond N1"; school grades run 2-8,
@@ -646,6 +662,7 @@ function clampRubySize(value) {
 export async function initSettingsForm() {
   const applyBtn = document.getElementById('applyBtn');
   const clearBtn = document.getElementById('clearBtn');
+  const againBtn = document.getElementById('againBtn');
   const furiganaTypeGroup = document.getElementById('furiganaType');
   const romajiMenu = document.getElementById('romajiMenu');
   const levelRows = document.getElementById('levelRows');
@@ -675,6 +692,8 @@ export async function initSettingsForm() {
   const previewReading = document.getElementById('rubyPreviewReading');
   let rateLimitInterval = null;
   let pageApplied = false;
+  // A setting changed that only processing the page again can show.
+  let pageStale = false;
   let level = normalizeLevel(DEFAULT_SETTINGS);
   let furiganaType = DEFAULT_SETTINGS.furiganaType;
   let romajiStyle = DEFAULT_SETTINGS.romajiStyle;
@@ -684,16 +703,30 @@ export async function initSettingsForm() {
   let rubyWeight = DEFAULT_SETTINGS.rubyWeight;
   let popupSize = DEFAULT_SETTINGS.popupSize;
 
-  // The buttons show whether this page has furigana: Applied / Clear once applied, Apply / Clear otherwise.
+  /**
+   * One button for the page: Add furigana, or Hide furigana once it shows, with a small
+   * Apply again beside it. After a change that needs the page processed again, Update furigana leads.
+   */
   function showPageState(applied) {
     pageApplied = applied;
-    applyBtn.classList.toggle('secondary', applied);
-    applyBtn.classList.toggle('is-done', applied);
-    clearBtn.classList.toggle('secondary', !applied);
-    applyBtn.textContent = applied
-      ? t('actions_applied', undefined, 'Applied')
-      : t('actions_apply', undefined, 'Apply');
-    applyBtn.title = applied ? t('actions_apply_again', undefined, 'Apply again with the current settings') : '';
+    if (!applied) pageStale = false;
+    const busy = applyBtn.hasAttribute('aria-busy');
+    const buttons = [applyBtn, clearBtn, againBtn];
+    const pressed = buttons.find((button) => button === document.activeElement);
+    applyBtn.hidden = !busy && applied && !pageStale;
+    clearBtn.hidden = busy || !applied;
+    againBtn.hidden = busy || !applied || pageStale;
+    applyBtn.textContent = busy
+      ? t('actions_applying', undefined, 'Adding...')
+      : pageStale ? t('actions_update', undefined, 'Update furigana') : t('actions_apply', undefined, 'Add furigana');
+    // The button just pressed may be gone: keep the keyboard on the one that took its place.
+    if (pressed?.hidden) buttons.find((button) => !button.hidden)?.focus();
+  }
+
+  function markPageStale() {
+    if (!pageApplied) return;
+    pageStale = true;
+    showPageState(true);
   }
 
   // Firefox for Android shows the popup full screen over the page (see popup-theme-init.js).
@@ -702,14 +735,8 @@ export async function initSettingsForm() {
   }
 
   function setApplyBusy(busy) {
-    if (busy) {
-      applyBtn.setAttribute('aria-busy', 'true');
-      applyBtn.classList.remove('is-done');
-      applyBtn.textContent = t('actions_applying', undefined, 'Adding...');
-      return;
-    }
-    if (!applyBtn.hasAttribute('aria-busy')) return;
-    applyBtn.removeAttribute('aria-busy');
+    if (busy) applyBtn.setAttribute('aria-busy', 'true');
+    else applyBtn.removeAttribute('aria-busy');
     showPageState(pageApplied);
   }
 
@@ -925,6 +952,7 @@ export async function initSettingsForm() {
       renderFuriganaType();
       renderAppearance();
       saveSettings();
+      markPageStale();
     },
   });
   // Open tooltips pick the new size up through chrome.storage.onChanged.
@@ -949,6 +977,7 @@ export async function initSettingsForm() {
   watchDynamicCheckbox.addEventListener('change', saveSettings);
   // Pages show or remove the dock through chrome.storage.onChanged.
   pageDockCheckbox.addEventListener('change', saveSettings);
+  initPageDockSites().catch(() => {});
   showPitchCheckbox.addEventListener('change', saveSettings);
   // Switching on the open tab's site also adds furigana to it now.
   initAutoSites({ onListed: () => { if (!pageApplied) applyFuriganaToPage(); } });
@@ -1002,6 +1031,11 @@ export async function initSettingsForm() {
   applyBtn.addEventListener('click', async () => {
     await applyFuriganaToPage();
   });
+  againBtn.addEventListener('click', async () => {
+    await applyFuriganaToPage();
+  });
+  // AI-checked readings (popup-plus.js) are chosen while the page is processed.
+  document.getElementById('aiReadings')?.addEventListener('change', markPageStale);
   clearBtn.addEventListener('click', async () => {
     await clearFuriganaFromPage();
   });
@@ -1009,7 +1043,7 @@ export async function initSettingsForm() {
     const once = document.getElementById('status')?.dataset.once;
     if (once === CAPTION_TIP_DONE_KEY) chrome.storage.local.set({ [CAPTION_TIP_DONE_KEY]: true }).catch(() => {});
     hideNotice({ dismissed: true });
-    (applyBtn.disabled ? clearBtn : applyBtn).focus();
+    [applyBtn, clearBtn].find((button) => !button.hidden && !button.disabled)?.focus();
   });
 
   async function applyFuriganaToPage() {
@@ -1052,6 +1086,7 @@ export async function initSettingsForm() {
       }
       if (response?.ok) {
         pageApplied = true;
+        pageStale = false;
         announce(response.captionsOnly
           ? t('status_captions_only', undefined, "This page has no Japanese text of its own. Furigana will show in the video's Japanese captions.")
           : response.pending

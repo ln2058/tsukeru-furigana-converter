@@ -1240,20 +1240,17 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
   .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-dropdown-toggle,
   .tsukeru-word-tooltip.tsukeru-sheet .tsukeru-sense-more-toggle { font-size: 12px !important; }
 }
-/* Page dock (content-dock.js): furigana on/off, Listen and Explain for the
-   selected text, as one bar of the website's metal keys at the bottom right
-   (the account page's feedback icon), with its panel above. */
+/* Page dock (content-dock.js): a small ふ tab at the screen edge that turns furigana on and
+   off, with Study mode and a menu while it is pointed at; a pill beside selected text; and the
+   panel with its explanation. Each part places itself in the window; the root only holds them. */
 .tsukeru-page-dock {
   position: fixed !important;
-  right: 24px !important;
-  bottom: 24px !important;
+  top: 0 !important;
+  left: 0 !important;
   z-index: 2147483645 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-end !important;
-  gap: 8px !important;
-  width: auto !important;
-  height: auto !important;
+  display: block !important;
+  width: 0 !important;
+  height: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -1266,59 +1263,27 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
   letter-spacing: normal !important;
   direction: ltr !important;
   text-align: left !important;
-  pointer-events: none !important;
+  --tsukeru-dock-shadow: 0 2px 8px rgba(24, 36, 44, .16);
 }
-.tsukeru-page-dock > * { pointer-events: auto !important; }
 .tsukeru-page-dock *,
 .tsukeru-page-dock *::before,
 .tsukeru-page-dock *::after { box-sizing: border-box !important; }
-.tsukeru-page-dock .tsukeru-hidden,
-.tsukeru-page-dock .tsukeru-dock-button.tsukeru-hidden,
-.tsukeru-page-dock .tsukeru-dock-count.tsukeru-hidden,
-.tsukeru-page-dock[data-collapsed="true"] .tsukeru-dock-bar,
-.tsukeru-page-dock[data-collapsed="true"] .tsukeru-dock-panel,
-.tsukeru-page-dock:not([data-collapsed="true"]) .tsukeru-dock-launcher { display: none !important; }
 
-.tsukeru-page-dock .tsukeru-dock-bar,
-.tsukeru-page-dock .tsukeru-dock-launcher {
-  border: 1px solid var(--tsukeru-border-strong) !important;
-  border-radius: 6px !important;
-  background: linear-gradient(180deg, var(--tsukeru-metal-highlight), var(--tsukeru-metal)) !important;
-  box-shadow: inset 0 1px 0 var(--tsukeru-metal-highlight), inset 0 -1px 0 var(--tsukeru-metal-shadow), var(--tsukeru-toast-shadow) !important;
-}
-.tsukeru-page-dock .tsukeru-dock-bar {
-  display: flex !important;
-  align-items: stretch !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-.tsukeru-page-dock .tsukeru-dock-count {
-  display: inline-flex !important;
-  align-items: center !important;
-  padding: 0 9px !important;
-  border-right: 1px solid var(--tsukeru-metal-shadow) !important;
-  color: var(--tsukeru-secondary) !important;
-  font-family: var(--tsukeru-mono) !important;
-  font-size: 11px !important;
-  font-variant-numeric: tabular-nums !important;
-  letter-spacing: .02em !important;
-  white-space: nowrap !important;
-}
-.tsukeru-page-dock .tsukeru-dock-count[data-over="true"] { color: var(--tsukeru-attention) !important; }
 .tsukeru-page-dock .tsukeru-dock-button {
+  position: relative !important;
   display: inline-flex !important;
   flex: 0 0 auto !important;
-  width: 44px !important;
+  width: 32px !important;
   min-width: 0 !important;
-  height: 44px !important;
+  height: 32px !important;
   min-height: 0 !important;
   align-items: center !important;
   justify-content: center !important;
+  gap: 7px !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  border-radius: 0 !important;
+  border-radius: 4px !important;
   background: transparent !important;
   box-shadow: none !important;
   color: var(--tsukeru-ink) !important;
@@ -1328,65 +1293,187 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
   text-transform: none !important;
   transition: color .12s ease, background-color .12s ease !important;
 }
-.tsukeru-page-dock .tsukeru-dock-bar .tsukeru-dock-button + .tsukeru-dock-button { border-left: 1px solid var(--tsukeru-metal-shadow) !important; }
-.tsukeru-page-dock .tsukeru-dock-button svg {
+/* Every icon keeps whole 2 px cells. */
+.tsukeru-page-dock svg {
   display: block !important;
-  width: 18px !important;
-  height: 16px !important;
+  flex: 0 0 auto !important;
   margin: 0 !important;
   fill: currentColor !important;
   stroke: none !important;
 }
+.tsukeru-page-dock .tsukeru-dock-icon-fu { width: 22px !important; height: 20px !important; }
+.tsukeru-page-dock .tsukeru-dock-icon-study { width: 22px !important; height: 16px !important; }
+.tsukeru-page-dock .tsukeru-dock-icon-more { width: 16px !important; height: 4px !important; }
+.tsukeru-page-dock .tsukeru-dock-icon-explain { width: 18px !important; height: 18px !important; }
+.tsukeru-page-dock .tsukeru-dock-icon-listen { width: 18px !important; height: 14px !important; }
+.tsukeru-page-dock .tsukeru-dock-icon-copy { width: 18px !important; height: 18px !important; }
+.tsukeru-page-dock .tsukeru-dock-icon-check { width: 16px !important; height: 12px !important; }
 .tsukeru-page-dock .tsukeru-dock-button:hover { background: var(--tsukeru-surface-hover) !important; }
-.tsukeru-page-dock .tsukeru-dock-button:focus-visible { outline: 2px solid var(--tsukeru-blue) !important; outline-offset: -2px !important; }
-/* Icons keep whole 2 px cells: the eye and Explain are 11 cells wide. */
-.tsukeru-page-dock .tsukeru-dock-furigana svg { width: 22px !important; height: 18px !important; }
-.tsukeru-page-dock .tsukeru-dock-explain svg { width: 22px !important; height: 20px !important; }
-/* Furigana on: an open eye, pressed in blue. Off: a closed eye. */
-.tsukeru-page-dock .tsukeru-dock-furigana[aria-pressed="true"] { background: var(--tsukeru-blue-soft) !important; color: var(--tsukeru-blue-readable) !important; }
-.tsukeru-page-dock .tsukeru-dock-furigana[aria-pressed="true"] .tsukeru-dock-eye-closed,
-.tsukeru-page-dock .tsukeru-dock-furigana:not([aria-pressed="true"]) .tsukeru-dock-eye-open { display: none !important; }
-/* Listen and Explain turn blue while the selection can be sent. */
-.tsukeru-page-dock .tsukeru-dock-button[data-ready="true"] { color: var(--tsukeru-blue-readable) !important; }
-.tsukeru-page-dock .tsukeru-dock-listen.speaking,
-.tsukeru-page-dock .tsukeru-dock-explain[aria-busy="true"],
-.tsukeru-page-dock .tsukeru-dock-explain[aria-expanded="true"] { background: var(--tsukeru-blue-soft) !important; color: var(--tsukeru-blue-readable) !important; }
-.tsukeru-page-dock .tsukeru-dock-explain[aria-busy="true"] { cursor: progress !important; }
-.tsukeru-page-dock .tsukeru-dock-collapse { width: 28px !important; color: var(--tsukeru-secondary) !important; }
-.tsukeru-page-dock .tsukeru-dock-collapse svg { width: 14px !important; height: 12px !important; }
-.tsukeru-page-dock .tsukeru-dock-launcher { display: inline-flex !important; border-radius: 6px !important; color: var(--tsukeru-blue-readable) !important; }
-/* The collapsed dock is the extension icon itself: faint and grey until pointed at or focused, so it stays out of the reading. */
-.tsukeru-page-dock .tsukeru-dock-launcher:not([data-fallback="true"]) { border: 0 !important; background: none !important; box-shadow: none !important; }
-.tsukeru-page-dock .tsukeru-dock-launcher:not([data-fallback="true"]):hover { background: none !important; }
-.tsukeru-page-dock .tsukeru-dock-launcher-icon {
-  display: block !important;
-  width: 32px !important;
-  height: 32px !important;
-  max-width: none !important;
+.tsukeru-page-dock .tsukeru-dock-button:focus-visible,
+.tsukeru-page-dock .tsukeru-dock-menu-item:focus-visible { outline: 2px solid var(--tsukeru-blue) !important; outline-offset: -2px !important; }
+.tsukeru-page-dock .tsukeru-dock-button:disabled { opacity: .4 !important; cursor: default !important; background: transparent !important; }
+
+/* A button's name, beside it while it is pointed at or focused. */
+.tsukeru-page-dock .tsukeru-dock-button[data-label]::after {
+  content: attr(data-label) !important;
+  position: absolute !important;
+  padding: 5px 8px !important;
+  border-radius: 4px !important;
+  background: var(--tsukeru-text) !important;
+  color: var(--tsukeru-paper) !important;
+  font-family: var(--tsukeru-sans) !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity .12s ease !important;
+}
+.tsukeru-page-dock .tsukeru-dock-button[data-label]:is(:hover, :focus-visible)::after { opacity: 1 !important; visibility: visible !important; transition-delay: .35s !important; }
+.tsukeru-page-dock .tsukeru-dock-button[data-done="true"]::after { transition-delay: 0s !important; }
+.tsukeru-page-dock:is([data-menu="open"], [data-dragging="true"]) .tsukeru-dock-button[data-label]::after { visibility: hidden !important; }
+.tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-button::after { top: 50% !important; right: calc(100% + 8px) !important; transform: translateY(-50%) !important; }
+.tsukeru-page-dock[data-side="left"] .tsukeru-dock-rail .tsukeru-dock-button::after { right: auto !important; left: calc(100% + 8px) !important; }
+.tsukeru-page-dock .tsukeru-dock-pill .tsukeru-dock-button::after { top: calc(100% + 8px) !important; right: 0 !important; }
+
+/* The tab. Only its visible buttons take the pointer, so the text beside it stays clickable. */
+.tsukeru-page-dock .tsukeru-dock-rail {
+  position: fixed !important;
+  right: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  width: 30px !important;
   margin: 0 !important;
   padding: 0 !important;
-  border: 0 !important;
-  border-radius: 7px !important;
-  box-shadow: var(--tsukeru-toast-shadow) !important;
-  filter: grayscale(1) !important;
-  opacity: .45 !important;
+  opacity: .6 !important;
   pointer-events: none !important;
-  user-select: none !important;
-  transition: filter .15s ease, opacity .15s ease !important;
+  transition: opacity .16s ease, transform .2s ease !important;
 }
-.tsukeru-page-dock .tsukeru-dock-launcher:is(:hover, :focus-visible) .tsukeru-dock-launcher-icon { filter: none !important; opacity: 1 !important; }
-/* Touch screens have no hover: show the icon in colour. */
-@media (hover: none) {
-  .tsukeru-page-dock .tsukeru-dock-launcher-icon { filter: none !important; opacity: .85 !important; }
+.tsukeru-page-dock[data-side="left"] .tsukeru-dock-rail { right: auto !important; left: 0 !important; }
+.tsukeru-page-dock[data-grow="down"] .tsukeru-dock-rail { top: max(8px, calc(var(--tsukeru-dock-y) * 100vh - 17px)) !important; }
+.tsukeru-page-dock[data-grow="up"] .tsukeru-dock-rail { bottom: max(8px, calc((1 - var(--tsukeru-dock-y)) * 100vh - 17px)) !important; flex-direction: column-reverse !important; }
+.tsukeru-page-dock .tsukeru-dock-rail > * { pointer-events: auto !important; }
+.tsukeru-page-dock .tsukeru-dock-rail:is(:hover, :focus-within),
+.tsukeru-page-dock:is([data-menu="open"], [data-dragging="true"]) .tsukeru-dock-rail { opacity: 1 !important; }
+/* Reading on: only a sliver stays, and pointing at it brings the tab back. */
+.tsukeru-page-dock[data-away="true"]:not([data-menu="open"], [data-dragging="true"]) .tsukeru-dock-rail:not(:hover, :focus-within) { transform: translateX(22px) !important; }
+.tsukeru-page-dock[data-away="true"][data-side="left"]:not([data-menu="open"], [data-dragging="true"]) .tsukeru-dock-rail:not(:hover, :focus-within) { transform: translateX(-22px) !important; }
+
+.tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-button {
+  width: 30px !important;
+  height: 34px !important;
+  border: 1px solid var(--tsukeru-border-strong) !important;
+  border-right: 0 !important;
+  border-radius: var(--tsukeru-dock-top, 6px) 0 0 var(--tsukeru-dock-bottom, 6px) !important;
+  background: var(--tsukeru-paper) !important;
+  box-shadow: var(--tsukeru-dock-shadow) !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  .tsukeru-page-dock .tsukeru-dock-launcher-icon { transition: none !important; }
+.tsukeru-page-dock[data-side="left"] .tsukeru-dock-rail .tsukeru-dock-button { border-right: 1px solid var(--tsukeru-border-strong) !important; border-left: 0 !important; border-radius: 0 var(--tsukeru-dock-top, 6px) var(--tsukeru-dock-bottom, 6px) 0 !important; }
+.tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-button:hover { background: var(--tsukeru-surface-hover) !important; }
+/* Furigana on: the extension icon's white ふ on blue. Off: a plain outline. */
+.tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-furigana { touch-action: none !important; color: var(--tsukeru-secondary) !important; }
+.tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-furigana[aria-pressed="true"] { border-color: var(--tsukeru-blue) !important; background: var(--tsukeru-blue) !important; color: #fff !important; }
+.tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-furigana[aria-pressed="true"]:hover { border-color: var(--tsukeru-blue-readable) !important; background: var(--tsukeru-blue-readable) !important; }
+.tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-furigana[aria-pressed="true"]:focus-visible { outline-color: #fff !important; }
+.tsukeru-page-dock .tsukeru-dock-furigana[aria-busy="true"] svg { animation: tsukeru-dock-busy .9s ease-in-out infinite alternate !important; }
+@keyframes tsukeru-dock-busy { to { opacity: .35; } }
+.tsukeru-page-dock[data-dragging="true"] .tsukeru-dock-furigana { cursor: grabbing !important; }
+/* Study mode and More, a moment after the tab is pointed at, so passing it on the way to the scrollbar shows nothing. */
+.tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-extra { margin: 0 !important; opacity: 0 !important; visibility: hidden !important; transition: opacity .12s ease, visibility 0s linear .12s, background-color .12s ease !important; }
+/* Open, the buttons are one strip: only its two ends are rounded. */
+.tsukeru-page-dock .tsukeru-dock-study { --tsukeru-dock-top: 0px; --tsukeru-dock-bottom: 0px; }
+.tsukeru-page-dock[data-grow="up"] .tsukeru-dock-more { --tsukeru-dock-bottom: 0px; }
+.tsukeru-page-dock[data-grow="down"] .tsukeru-dock-more { --tsukeru-dock-top: 0px; }
+.tsukeru-page-dock[data-grow="up"]:is([data-menu="open"], :has(.tsukeru-dock-rail:is(:hover, :focus-within))):not([data-dragging="true"]) .tsukeru-dock-furigana { --tsukeru-dock-top: 0px; }
+.tsukeru-page-dock[data-grow="down"]:is([data-menu="open"], :has(.tsukeru-dock-rail:is(:hover, :focus-within))):not([data-dragging="true"]) .tsukeru-dock-furigana { --tsukeru-dock-bottom: 0px; }
+.tsukeru-page-dock[data-grow="up"] .tsukeru-dock-rail .tsukeru-dock-extra { border-bottom-width: 0 !important; }
+.tsukeru-page-dock[data-grow="down"] .tsukeru-dock-rail .tsukeru-dock-extra { border-top-width: 0 !important; }
+.tsukeru-page-dock .tsukeru-dock-rail:is(:hover, :focus-within) .tsukeru-dock-extra,
+.tsukeru-page-dock[data-menu="open"] .tsukeru-dock-extra { opacity: 1 !important; visibility: visible !important; transition-delay: .12s, .12s, 0s !important; }
+.tsukeru-page-dock[data-dragging="true"] .tsukeru-dock-rail .tsukeru-dock-extra { opacity: 0 !important; visibility: hidden !important; }
+.tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-study[aria-pressed="true"] { background: var(--tsukeru-blue-soft) !important; color: var(--tsukeru-blue-readable) !important; }
+
+.tsukeru-page-dock .tsukeru-dock-menu {
+  position: absolute !important;
+  right: calc(100% + 8px) !important;
+  display: block !important;
+  width: max-content !important;
+  max-width: min(300px, calc(100vw - 60px)) !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  border: 1px solid var(--tsukeru-border-strong) !important;
+  border-radius: 6px !important;
+  background: var(--tsukeru-paper) !important;
+  box-shadow: var(--tsukeru-toast-shadow) !important;
 }
-/* Fallback: the icon's ふ in the extension icon's blue, on whole 2 px cells. */
-.tsukeru-page-dock .tsukeru-dock-launcher svg { width: 26px !important; height: 22px !important; }
+.tsukeru-page-dock[data-side="left"] .tsukeru-dock-menu { right: auto !important; left: calc(100% + 8px) !important; }
+.tsukeru-page-dock[data-grow="up"] .tsukeru-dock-menu { bottom: 0 !important; }
+.tsukeru-page-dock[data-grow="down"] .tsukeru-dock-menu { top: 0 !important; }
+.tsukeru-page-dock .tsukeru-dock-menu-item {
+  display: flex !important;
+  width: 100% !important;
+  min-height: 32px !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 5px 12px 5px 8px !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--tsukeru-text) !important;
+  cursor: pointer !important;
+  font: inherit !important;
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+  text-align: left !important;
+  text-transform: none !important;
+}
+.tsukeru-page-dock .tsukeru-dock-menu-item:is(:hover, :focus-visible) { background: var(--tsukeru-surface-hover) !important; }
+.tsukeru-page-dock .tsukeru-dock-menu-mark { flex: 0 0 18px !important; width: 18px !important; color: var(--tsukeru-blue-readable) !important; }
+.tsukeru-page-dock .tsukeru-dock-menu-item:not([aria-checked="true"]) .tsukeru-dock-menu-mark svg { visibility: hidden !important; }
+.tsukeru-page-dock .tsukeru-dock-menu-apart { position: relative !important; margin-top: 9px !important; }
+.tsukeru-page-dock .tsukeru-dock-menu-apart::before { content: "" !important; position: absolute !important; top: -5px !important; right: 4px !important; left: 4px !important; height: 1px !important; background: var(--tsukeru-border) !important; }
+
+.tsukeru-page-dock .tsukeru-dock-menu-level { display: flex !important; min-height: 32px !important; align-items: center !important; gap: 2px !important; margin: 0 !important; padding: 0 4px 0 8px !important; font-size: 12.5px !important; }
+.tsukeru-page-dock .tsukeru-dock-menu-level .tsukeru-dock-menu-text { flex: 1 1 auto !important; padding-right: 14px !important; }
+.tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-menu .tsukeru-dock-level-step { width: 26px !important; height: 26px !important; border: 1px solid var(--tsukeru-border) !important; border-radius: 4px !important; background: var(--tsukeru-surface) !important; box-shadow: none !important; }
+.tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-menu .tsukeru-dock-level-step:hover:not(:disabled) { background: var(--tsukeru-surface-hover) !important; }
+.tsukeru-page-dock .tsukeru-dock-icon-step { width: 10px !important; height: 10px !important; }
+.tsukeru-page-dock .tsukeru-dock-level-value { min-width: 66px !important; padding: 0 4px !important; font-weight: 600 !important; text-align: center !important; white-space: nowrap !important; }
+
+/* The pill beside selected text. */
+.tsukeru-page-dock .tsukeru-dock-pill {
+  position: fixed !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  margin: 0 !important;
+  padding: 2px !important;
+  border: 1px solid var(--tsukeru-border-strong) !important;
+  border-radius: 6px !important;
+  background: var(--tsukeru-paper) !important;
+  box-shadow: var(--tsukeru-dock-shadow) !important;
+}
+.tsukeru-page-dock .tsukeru-dock-pill .tsukeru-dock-explain { width: auto !important; padding: 0 10px 0 8px !important; color: var(--tsukeru-blue-readable) !important; }
+.tsukeru-page-dock .tsukeru-dock-button-text { font-size: 12.5px !important; font-weight: 600 !important; white-space: nowrap !important; }
+.tsukeru-page-dock .tsukeru-dock-listen.speaking { background: var(--tsukeru-blue-soft) !important; color: var(--tsukeru-blue-readable) !important; }
+.tsukeru-page-dock .tsukeru-dock-copy[data-done="true"] { color: var(--tsukeru-success) !important; }
+.tsukeru-page-dock .tsukeru-dock-count {
+  padding: 0 7px 0 5px !important;
+  color: var(--tsukeru-secondary) !important;
+  font-family: var(--tsukeru-mono) !important;
+  font-size: 11px !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+.tsukeru-page-dock .tsukeru-dock-count[data-over="true"] { color: var(--tsukeru-attention) !important; }
 
 .tsukeru-page-dock .tsukeru-dock-panel {
-  position: relative !important;
+  position: fixed !important;
   width: min(320px, calc(100vw - 48px)) !important;
   max-height: min(50vh, 420px) !important;
   margin: 0 !important;
@@ -1426,6 +1513,18 @@ body.tsukeru-furigana-disabled [data-tsukeru-wrapper="1"] ruby { background-colo
 .tsukeru-page-dock .tsukeru-explain-notice,
 .tsukeru-page-dock .tsukeru-explain-result { margin: 0 !important; }
 
+/* After the parts' own display rules, so hiding wins. */
+.tsukeru-page-dock .tsukeru-hidden,
+.tsukeru-page-dock .tsukeru-dock-button.tsukeru-hidden,
+.tsukeru-page-dock .tsukeru-dock-count.tsukeru-hidden { display: none !important; }
+/* Touch screens have no hover: More stays beside the tab, and names never pop up. */
+@media (hover: none) {
+  .tsukeru-page-dock .tsukeru-dock-rail { opacity: .85 !important; }
+  .tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-more { opacity: 1 !important; visibility: visible !important; }
+  .tsukeru-page-dock:not([data-menu="open"]) .tsukeru-dock-rail .tsukeru-dock-study { display: none !important; }
+  .tsukeru-page-dock .tsukeru-dock-button[data-label]::after { display: none !important; }
+}
+
 /* No dock while anything on the page is fullscreen (a video): it would cover the player's
    fullscreen button, and the caption tools bar has its tools there. It returns when fullscreen ends.
    Netflix's watch page (`watch-video-root`) is a window-filling player even outside fullscreen. */
@@ -1442,7 +1541,11 @@ html.watch-video-root .tsukeru-page-dock,
   .tsukeru-page-dock { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tsukeru-page-dock .tsukeru-dock-button { transition: none !important; }
+  .tsukeru-page-dock .tsukeru-dock-rail,
+  .tsukeru-page-dock .tsukeru-dock-rail .tsukeru-dock-button,
+  .tsukeru-page-dock .tsukeru-dock-button,
+  .tsukeru-page-dock .tsukeru-dock-button::after { transition: none !important; }
+  .tsukeru-page-dock .tsukeru-dock-furigana[aria-busy="true"] svg { animation: none !important; opacity: .6 !important; }
 }
 
 /* Video captions (content-captions.js): the limit card and the minutes-left note,

@@ -64,7 +64,7 @@ globalThis.show = showOneTimeNote;`, sandbox);
     const polls = [];
     let answer = { success: true, connected: false };
     const open = async () => {
-      const { elements, document } = page(['ankiCard', 'ankiCardTitle', 'ankiCardText', 'ankiCardSend', 'ankiCardFile', 'ankiCardDirect', 'ankiCardHelp', 'ankiCardOffer', 'ankiCardClose']);
+      const { elements, document } = page(['ankiCard', 'ankiCardTitle', 'ankiCardText', 'ankiCardSend', 'ankiCardFile', 'ankiCardDirect', 'ankiCardHelp', 'ankiCardOffer', 'ankiCardMore', 'ankiCardExtra', 'ankiCardQuota', 'ankiCardClose']);
       const sandbox = {
         Promise, Math, String, document, planLink: () => ({}), t: (_key, _values, fallback) => fallback, TsukeruI18n: {}, window: {},
         setTimeout: (run) => { polls.push(run); return polls.length; }, clearTimeout() {},
@@ -106,6 +106,15 @@ globalThis.show = showOneTimeNote;`, sandbox);
     assert.deepEqual([building.ankiCardSend.hidden, building.ankiCardTitle.textContent], [false, '3 cards are ready']);
     assert.equal(building.ankiCardClose.hidden, true, 'finished cards are already counted, so they stay in sight');
 
+    // The month's figures wait behind More, and come out once little is left.
+    answer = { success: true, connected: true, newCards: 3, limit: 30, used: 5 };
+    const plenty = await open();
+    assert.deepEqual([plenty.ankiCardTitle.textContent, plenty.ankiCardText.textContent, plenty.ankiCardExtra.hidden], ['3 words ready for Anki', '', true]);
+    plenty.ankiCardMore.listeners.click();
+    assert.deepEqual([plenty.ankiCardExtra.hidden, plenty.ankiCardQuota.textContent], [false, '25 of 30 left this month']);
+    answer = { ...answer, used: 26 };
+    assert.equal((await open()).ankiCardText.textContent, '4 of 30 left this month');
+
     // Past the month's limit it can be closed, until cards are left again.
     const month = { success: true, connected: true, newCards: 64, limit: 30 };
     const close = async (card) => { card.ankiCardClose.listeners.click(); await settle(); };
@@ -127,7 +136,7 @@ globalThis.show = showOneTimeNote;`, sandbox);
 
   test(`${browser} Export to Anki brings the closed box back, and makes the new cards there`, async () => {
     const choose = async (answer) => {
-      const { elements, document } = page(['ankiCard', 'ankiCardTitle', 'ankiCardText', 'ankiCardSend', 'ankiCardFile', 'ankiCardDirect', 'ankiCardHelp', 'ankiCardOffer', 'ankiCardClose', 'ankiExportBtn']);
+      const { elements, document } = page(['ankiCard', 'ankiCardTitle', 'ankiCardText', 'ankiCardSend', 'ankiCardFile', 'ankiCardDirect', 'ankiCardHelp', 'ankiCardOffer', 'ankiCardMore', 'ankiCardExtra', 'ankiCardQuota', 'ankiCardClose', 'ankiExportBtn']);
       const menu = { open: true, removeAttribute() { this.open = false; } };
       elements.ankiExportBtn.closest = () => menu;
       Object.assign(elements.ankiCard, { scrollIntoView() {}, focus() {} });
@@ -225,7 +234,7 @@ globalThis.show = showOneTimeNote;`, sandbox);
     assert.equal(free.pageAiPanel.hidden, true);
 
     const paid = await open({ counts: { active: true, checked: 9 }, words: [{ word: '人気', before: 'ひとけ', now: 'にんき' }] });
-    assert.deepEqual([paid.pageAiLabel.textContent, paid.pageAiLink.hidden], ['1 improved', true]);
+    assert.deepEqual([paid.pageAiLabel.textContent, paid.pageAiLink.hidden], ['1 reading corrected by AI', true]);
     assert.equal((await open({ counts: { active: true, checked: 9 } })).pageAiLabel.textContent, 'AI checked');
     assert.equal((await open({ counts: { active: true, checked: 0 } })).pageAi.hidden, true);
   });

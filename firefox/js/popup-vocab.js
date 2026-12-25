@@ -53,6 +53,9 @@ const PAGE_INITIAL_ROWS = 60;
 // Not counted toward how much of a page the reader knows (as on EZFurigana).
 const NOT_COVERAGE_WORDS = new Set(['Particle', 'Grammar', 'Aux verb', 'Symbol', 'Punctuation']);
 const KANJI_RE = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u3005]|[\uD840-\uD87F][\uDC00-\uDFFF]/;
+// The hint above the page's words shows until the reader has this many in My Words.
+const HINT_UNTIL_WORDS = 5;
+const PAGE_GROUPS = ['new', 'learning', 'known'];
 // The probably-known message needs at least this many words.
 const PROBABLE_MIN = 3;
 // Missing definitions an export looks up, so a large list cannot flood the dictionary.
@@ -298,12 +301,13 @@ function icon(paths) {
   return svg;
 }
 
-function iconButton(className, label, paths) {
+/** An icon button in a word's row: `label` names it with its word, `tip` is what shows beside it when pointed at. */
+function iconButton(className, label, tip, paths) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = `word-ledger-action ${className}`;
   button.setAttribute('aria-label', label);
-  button.title = label;
+  button.dataset.tip = tip;
   button.appendChild(icon(paths));
   return button;
 }
@@ -537,18 +541,18 @@ function buildLedgerRow(record) {
   actions.className = 'word-ledger-actions';
   const pair = { word: record.word, reading: record.reading };
   if (record.state !== 'learning') {
-    const again = iconButton('word-ledger-again', t('learn_again_word', [record.word], `Learn ${record.word} again`), ICONS.again);
+    const again = iconButton('word-ledger-again', t('learn_again_word', [record.word], `Learn ${record.word} again`), t('row_again', undefined, 'Learn again'), ICONS.again);
     again.addEventListener('click', () => changeWord({ action: 'wordsSetState', ...pair, state: 'learning' }));
     actions.appendChild(again);
   }
   if (record.state !== 'known') {
-    const known = iconButton('word-ledger-known', t('mark_known_word', [record.word], `I know ${record.word}`), ICONS.known);
+    const known = iconButton('word-ledger-known', t('mark_known_word', [record.word], `I know ${record.word}`), t('row_known', undefined, 'I know this'), ICONS.known);
     known.addEventListener('click', () => changeWord({ action: 'wordsSetState', ...pair, state: 'known' }));
     actions.appendChild(known);
   }
   // Hiding keeps the word out of reviews and out of the list when it is looked up again.
   if (record.state !== 'ignored') {
-    const remove = iconButton('word-ledger-remove', t('remove_listed_word', [record.word], `Remove ${record.word} from this list`), ICONS.remove);
+    const remove = iconButton('word-ledger-remove', t('remove_listed_word', [record.word], `Remove ${record.word} from this list`), t('row_remove', undefined, 'Remove'), ICONS.remove);
     remove.addEventListener('click', () => changeWord({ action: 'wordsSetState', ...pair, state: 'ignored' }));
     actions.appendChild(remove);
   }
@@ -1051,6 +1055,25 @@ export function summarizePageWords(words, states, estimate = null) {
   return { byLevel, learning, known, markedKnown, fresh: words.length - learning - known, coverage };
 }
 
+// Each listed word's group, kept while the popup is open: marking a word must not move it from under the pointer.
+const pageGroupOf = new Map();
+
+/** 'new', 'learning' or 'known', counted as summarizePageWords counts them. */
+function pageGroup(word) {
+  if (!pageGroupOf.has(word.id)) {
+    const state = shownPageState(word, pageStates, pageEstimate);
+    pageGroupOf.set(word.id, state === 'learning' ? 'learning'
+      : state === 'known' || standingOf(word, pageStates, pageEstimate) === 'known' ? 'known' : 'new');
+  }
+  return pageGroupOf.get(word.id);
+}
+
+function pageGroupLabel(group) {
+  if (group === 'learning') return t('state_learning', undefined, 'Learning');
+  if (group === 'known') return t('state_known', undefined, 'Known');
+  return t('page_group_new', undefined, 'New to you');
+}
+
 function levelLabel(level) {
   return level ? `N${level}` : t('level_no_jlpt', undefined, 'No JLPT level');
 }
@@ -1093,16 +1116,18 @@ function renderPageSummary(summary) {
       coverage.title = t('profile_coverage_estimate_title', undefined, 'Of the words on this page, counting repeats: your Known words, and an estimate for the words you have not marked');
       const label = {
         comfortable: t('difficulty_comfortable', undefined, 'Comfortable'),
-        stretch: t('difficulty_stretch', undefined, 'Stretch'),
+        stretch: t('page_fit_stretch', undefined, 'A good challenge'),
         hard: t('difficulty_hard', undefined, 'Hard'),
       }[share.label];
       coverage.append(
-        document.createTextNode(t('profile_coverage', [String(share.pct)], `You know ${share.pct}%`)),
+        textSpan('result-profile-share', t('profile_coverage', [String(share.pct)], `You know ${share.pct}% of this page`)),
         textSpan('result-profile-difficulty', label)
       );
     }
   }
   renderProbable();
+  const hint = document.getElementById('pageWordsHint');
+  if (hint) hint.hidden = Object.keys(pageStates).length >= HINT_UNTIL_WORDS;
   const note = document.getElementById('pageWordsKnownNote');
   if (note) {
     // Only words the reader marked Known have their furigana hidden on the page.
@@ -1202,7 +1227,7 @@ function buildPageRow(word) {
     pageStateButton(row, 'learning', t('state_learning', undefined, 'Learning')),
     pageStateButton(row, 'known', t('state_known', undefined, 'Known'))
   );
-  row.append(term, controls);
+  row.append(term, ...(word.level ? [levelTag(word.level)] : []), controls);
   return row;
 }
 
@@ -1303,6 +1328,7 @@ async function finishSort() {
   const words = pageSortList.filter((word) => pagePicked.has(word.id));
   if (!words.length) return;
   pageSortedCount = words.length;
+  words.forEach((word) => pageGroupOf.set(word.id, 'known'));
   closeSorter();
   for (const word of words) {
     // eslint-disable-next-line no-await-in-loop
@@ -1318,15 +1344,17 @@ function renderPageGroups() {
   let remaining = pageShowAll ? Infinity : PAGE_INITIAL_ROWS;
   const groups = [];
   renderSorter();
-  PAGE_LEVEL_ORDER.forEach((level) => {
+  // What is new comes first, the easiest words leading each group.
+  const ordered = PAGE_LEVEL_ORDER.flatMap((level) => pageWords.filter((word) => word.level === level));
+  PAGE_GROUPS.forEach((name) => {
     if (remaining <= 0 || pageSorting) return;
-    const members = pageWords.filter((word) => word.level === level);
+    const members = ordered.filter((word) => pageGroup(word) === name);
     if (!members.length) return;
     const group = document.createElement('section');
     group.className = 'result-words-group';
     const head = document.createElement('h3');
     head.className = 'result-words-group-head';
-    head.append(levelTag(level), textSpan('result-words-group-count', String(members.length)));
+    head.append(textSpan('result-words-group-name', pageGroupLabel(name)), textSpan('result-words-group-count', String(members.length)));
     const list = document.createElement('ul');
     list.className = 'result-words-list';
     members.slice(0, remaining).forEach((word) => list.appendChild(buildPageRow(word)));
@@ -1361,6 +1389,7 @@ function renderPage() {
   if (slip) slip.hidden = !has;
   if (empty) empty.hidden = has;
   if (!has) {
+    pageGroupOf.clear();
     document.getElementById('pageWordsGroups')?.replaceChildren();
     return;
   }
@@ -1466,9 +1495,12 @@ async function loadPageWords() {
   const estimate = words.length || videoWords.length ? await sendWords({ action: 'vocabGet' }) : null;
   if (sequence !== pageLoadSequence) return;
   hideKnownFurigana = display.hideKnownFurigana !== false;
+  const levelBefore = `${pageEstimate?.ready}${pageEstimate?.level}`;
   pageEstimate = estimate?.success
     ? { ready: estimate.ready === true, ability: Number(estimate.ability), level: typeof estimate.level === 'string' ? estimate.level : null }
     : null;
+  // A level just chosen changes which words are new.
+  if (levelBefore !== `${pageEstimate?.ready}${pageEstimate?.level}`) pageGroupOf.clear();
   pageCoverageWords = coverageWordsOf(rawWords);
   pageStates = states?.success && states.states ? states.states : {};
   // Kana-only words are listed once the reader has them in My Words, as on EZFurigana.

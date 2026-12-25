@@ -1,6 +1,6 @@
 /*
 Module: popup-anki
-Purpose: "Send to Anki" at the top of My Words: how many cards are new, sending them to Anki on this computer or saving them as a file, and turning Anki desktop on.
+Purpose: "Send to Anki", one line at the top of My Words: how many words are ready, sending them to Anki on this computer or saving them as a file, and turning Anki desktop on.
 
 Inputs:
 - The background's Anki answers (`ankiStatus`, `ankiSend`, `ankiFile`, `ankiSaved`, `ankiDirect`) and `ankiProgress` messages.
@@ -35,7 +35,9 @@ let signInClosed = false;
 let emptyClosed = false;
 let cardsClosed = '';
 let buildingTimer = 0;
+let moreOpen = false;
 const BUILDING_POLL_MS = 1500;
+const LOW_SHARE = 0.2;
 
 const el = (id) => document.getElementById(id);
 
@@ -53,7 +55,8 @@ export function ankiSummary(state) {
   if (state.newCards == null && !state.waiting) return t('anki_unavailable', undefined, "Anki export isn't available right now.");
   if (state.waiting) return t('anki_waiting', [String(state.waiting)], `${state.waiting} cards are ready`);
   if (!state.newCards) return t('anki_none_new', undefined, 'No new cards. Words you look up become cards here.');
-  return t('anki_new_cards', [String(state.newCards)], `${state.newCards} new cards`);
+  if (state.newCards === 1) return t('anki_new_one', undefined, '1 word ready for Anki');
+  return t('anki_new_cards', [String(state.newCards)], `${state.newCards} words ready for Anki`);
 }
 
 /** Why sending failed, and what to do. */
@@ -93,27 +96,40 @@ function closedNow() {
   }
 }
 
+/** Whether little of the month's allowance is left; until then its figures wait behind More. */
+function runningLow(left, limit) {
+  return left <= limit * LOW_SHARE;
+}
+
 function render(note = '') {
   const card = el('ankiCard');
   if (!card) return;
   const ready = status?.connected === true && (status.waiting > 0 || status.newCards > 0);
   el('ankiCardTitle').textContent = ankiSummary(status);
-  const left = status?.limit ? t('anki_left', [String(Math.max(0, status.limit - status.used)), String(status.limit)], `${Math.max(0, status.limit - status.used)} of ${status.limit} left this month`) : '';
+  const remaining = status?.limit ? Math.max(0, status.limit - status.used) : 0;
+  const left = status?.limit ? t('anki_left', [String(remaining), String(status.limit)], `${remaining} of ${status.limit} left this month`) : '';
+  const low = Boolean(status?.limit) && runningLow(remaining, status.limit);
   const about = status?.building
     ? t('anki_building', undefined, 'Building your cards…')
-    : status?.waiting ? t('anki_waiting_note', undefined, 'They are already counted, so saving or sending them uses no more cards.') : left;
+    : status?.waiting ? t('anki_waiting_note', undefined, 'They are already counted, so saving or sending them uses no more cards.') : low ? left : '';
   el('ankiCardText').textContent = note || (status?.connected ? about : '');
   const send = el('ankiCardSend');
   send.hidden = working() || (status?.connected === true && !ready);
   send.textContent = !status?.connected
     ? t('supporter_sign_in', undefined, 'Sign in')
-    : status.direct ? t('anki_send', undefined, 'Send to Anki') : t('anki_save_file', undefined, 'Save Anki file');
+    : status.direct ? t('anki_send', undefined, 'Send to Anki') : t('anki_save_file', undefined, 'Save file');
   el('ankiCardFile').hidden = working() || !ready || !status.direct;
   const direct = el('ankiCardDirect');
   direct.hidden = working() || !status?.connected;
   direct.textContent = status?.direct
     ? t('anki_direct_off', undefined, 'Stop sending to Anki desktop')
     : t('anki_direct_on', undefined, 'Send straight to Anki desktop');
+  el('ankiCardQuota').textContent = low ? '' : left;
+  // The month's figures and the desktop connection: for readers who use Anki, one press away.
+  const more = el('ankiCardMore');
+  more.hidden = working() || !status?.connected;
+  more.setAttribute('aria-expanded', String(moreOpen && !more.hidden));
+  el('ankiCardExtra').hidden = more.hidden || !moreOpen;
   el('ankiCardClose').hidden = working() || cardState() === 'waiting';
   card.setAttribute('aria-busy', String(working()));
   // The result of what the reader just did always shows.
@@ -237,6 +253,10 @@ export function initAnkiCard() {
     else run(status.direct ? 'ankiSend' : 'ankiFile');
   });
   el('ankiCardFile').addEventListener('click', () => run('ankiFile'));
+  el('ankiCardMore').addEventListener('click', () => {
+    moreOpen = !moreOpen;
+    render(el('ankiCardText').textContent);
+  });
   el('ankiCardClose').addEventListener('click', closeCard);
   el('ankiExportBtn')?.addEventListener('click', () => { void exportToAnki(); });
   el('ankiCardDirect').addEventListener('click', toggleDirect);

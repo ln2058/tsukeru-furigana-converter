@@ -53,7 +53,12 @@ let tabBeforeHeaderView = 'page';
 
 function selectTab(targetTab) {
   if (HEADER_VIEWS.has(targetTab) && !HEADER_VIEWS.has(currentTab)) tabBeforeHeaderView = currentTab;
+  // The views share one scroller: each opens at its top, not where the last one was left.
+  const scroller = document.querySelector?.('.content');
+  if (scroller && targetTab !== currentTab) scroller.scrollTop = 0;
   currentTab = targetTab;
+  // popup.css keeps the page's button small on the views with a main button of their own.
+  if (document.documentElement?.dataset) document.documentElement.dataset.view = targetTab;
   document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === targetTab));
   document.querySelectorAll('.tab-content').forEach((c) => c.classList.toggle('active', c.id === `${targetTab}-tab`));
   document.getElementById('settingsToggle')?.setAttribute('aria-pressed', String(targetTab === 'settings'));
@@ -177,10 +182,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const reviewLink = document.getElementById('header-review-link');
     if (reviewLink) {
       reviewLink.href = storeReviewUrl(reviewStore, TsukeruI18n.language());
-      reviewLink.title = reviewStore === 'edge'
+      reviewLink.textContent = reviewStore === 'edge'
         ? t('header_title_review_edge', undefined, 'Review on Edge Add-ons Store')
         : t('header_title_review_firefox', undefined, 'Review on Firefox Add-ons');
-      reviewLink.setAttribute('aria-label', reviewLink.title);
     }
 
     const ezfuriganaLink = document.getElementById('header-ezfurigana-link');

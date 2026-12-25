@@ -20,12 +20,6 @@
       </div>
     </div>
     <div class="header-right">
-      <a href="https://github.com/ln2058/tsukeru-furigana-converter" target="_blank" rel="noopener noreferrer" class="header-link-icon" data-i18n-title="header_title_view_source" data-i18n-aria-label="header_title_view_source" aria-label="View Source on GitHub">
-        <svg aria-hidden="true" viewBox="0 0 11 7" fill="currentColor" shape-rendering="crispEdges"><path d="M6 0h1v2H6zM2 1h1v1H2zM8 1h1v1H8zM1 2h1v1H1zM5 2h1v3H5zM9 2h1v1H9zM0 3h1v1H0zM10 3h1v1H10zM1 4h1v1H1zM9 4h1v1H9zM2 5h1v1H2zM4 5h1v2H4zM8 5h1v1H8z"/></svg>
-      </a>
-      <a id="header-review-link" href="https://chromewebstore.google.com/detail/tsukeru-for-ezfurigana/lmfkndmjigoadbmidhlenapakagnbkpc/reviews" target="_blank" rel="noopener noreferrer" class="header-link-icon" data-i18n-title="header_title_review_chrome" data-i18n-aria-label="header_title_review_chrome" aria-label="Review on Chrome Web Store">
-        <svg aria-hidden="true" viewBox="0 0 7 7" fill="currentColor" shape-rendering="crispEdges"><path d="M3 0h1v2H3zM0 2h7v1H0zM1 3h5v1H1zM2 4h3v1H2zM1 5h2v1H1zM4 5h2v1H4zM1 6h1v1H1zM5 6h1v1H5z"/></svg>
-      </a>
       <a id="header-supporter-link" href="https://www.ezfurigana.com/pricing?from=tsukeru" target="_blank" rel="noopener noreferrer" class="header-link-icon supporter-icon" data-i18n-title="header_title_become_supporter" data-i18n-aria-label="header_title_become_supporter" title="Become a Supporter" aria-label="Become a Supporter">
         <svg aria-hidden="true" viewBox="0 0 7 7" fill="currentColor" shape-rendering="crispEdges"><path d="M0 0h1v1H0zM6 0h1v1H6zM1 1h1v1H1zM5 1h1v1H5zM2 2h1v1H2zM4 2h1v1H4zM0 3h7v1H0zM2 4h1v1H2zM4 4h1v1H4zM1 5h1v1H1zM5 5h1v1H5zM0 6h1v1H0zM6 6h1v1H6z"/></svg>
       </a>
@@ -169,11 +163,12 @@
         <label class="setting-switch" for="pageDock">
           <span class="setting-switch-text">
             <span id="pageDockLabel" class="setting-switch-label" data-i18n="settings_page_dock">Page buttons</span>
-            <span id="pageDockHint" class="setting-hint" data-i18n="settings_page_dock_hint">Furigana on/off, Listen and Explain at the bottom right of pages with furigana.</span>
+            <span id="pageDockHint" class="setting-hint" data-i18n="settings_page_dock_hint">A furigana switch at the edge of the page, and Explain, Listen and Copy beside text you select.</span>
           </span>
           <input type="checkbox" id="pageDock" role="switch" aria-labelledby="pageDockLabel" aria-describedby="pageDockHint">
           <span class="study-switch-track" aria-hidden="true"></span>
         </label>
+        <button type="button" id="pageDockShowSites" class="setting-link" hidden></button>
         <div class="setting-row">
           <span id="popupSizeLabel" class="setting-label" data-i18n="settings_label_popup_size">Dictionary popup size</span>
           <div class="segments" id="popupSize" role="group" aria-labelledby="popupSizeLabel">
@@ -193,7 +188,7 @@
         <div class="auto-sites">
           <span id="autoSiteListLabel" class="setting-label" data-i18n="settings_auto_sites_list">Sites with automatic furigana</span>
           <ul id="autoSiteList" class="auto-site-list" aria-labelledby="autoSiteListLabel" hidden></ul>
-          <p id="autoSiteEmpty" class="setting-hint" data-i18n="settings_auto_sites_empty">Turn on the switch under Apply to add the site you're on.</p>
+          <p id="autoSiteEmpty" class="setting-hint" data-i18n="settings_auto_sites_empty">Turn on the switch at the bottom of this window to add the site you're on.</p>
         </div>
       </section>
 
@@ -245,6 +240,10 @@
           </ul>
         </fieldset>
       </section>
+      <div class="settings-links">
+        <a id="header-review-link" class="text-action" href="https://chromewebstore.google.com/detail/tsukeru-for-ezfurigana/lmfkndmjigoadbmidhlenapakagnbkpc/reviews" target="_blank" rel="noopener noreferrer" data-i18n="header_title_review_chrome">Review on Chrome Web Store</a>
+        <a class="text-action" href="https://github.com/ln2058/tsukeru-furigana-converter" target="_blank" rel="noopener noreferrer" data-i18n="header_title_view_source">View Source on GitHub</a>
+      </div>
     </section>
 
     <section class="tab-content active" id="page-tab">
@@ -281,13 +280,13 @@
         <button type="button" class="text-action level-ask-skip" data-reader-level-skip data-i18n="level_ask_skip">Skip</button>
       </section>
       <div id="pageProfile" class="result-profile" hidden>
+        <span id="pageProfileCoverage" class="result-profile-coverage" hidden></span>
         <span id="pageProfileMeter" class="result-profile-meter" role="img"></span>
+        <p id="pageProfileSummary" class="result-profile-summary" aria-live="polite"></p>
         <button type="button" id="pageAi" class="page-ai-pill" aria-expanded="false" aria-controls="pageAiPanel" hidden>
           <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" focusable="false"><path d="M8 .5 9.6 6.4 15.5 8 9.6 9.6 8 15.5 6.4 9.6.5 8l5.9-1.6Z"/></svg>
           <span id="pageAiLabel"></span>
         </button>
-        <p id="pageProfileSummary" class="result-profile-summary" aria-live="polite"></p>
-        <span id="pageProfileCoverage" class="result-profile-coverage" hidden></span>
       </div>
       <section id="pageAiPanel" class="page-ai-panel" aria-labelledby="pageAiLabel" hidden>
         <p id="pageAiText" class="page-ai-text"></p>
@@ -306,7 +305,7 @@
       <section id="pageWordsSlip" class="result-words-slip" aria-labelledby="pageWordsTitle" hidden>
         <header class="result-words-head">
           <h2 id="pageWordsTitle" class="section-title" data-i18n="page_words_title">Words in this text</h2>
-          <p class="result-words-hint" data-i18n="page_words_hint">Mark words as Learning or Known. Learning words can be reviewed on EZFurigana. Furigana is hidden for Known words; you can turn this off in Settings.</p>
+          <p id="pageWordsHint" class="result-words-hint" data-i18n="page_words_hint" hidden>Mark words as Learning or Known. Learning words can be reviewed on EZFurigana. Furigana is hidden for Known words; you can turn this off in Settings.</p>
           <p id="pageWordsProbable" class="result-words-probable" hidden>
             <span id="pageWordsProbableText"></span>
             <button type="button" id="pageWordsSort" class="page-sort-open" data-i18n="probable_sort">Sort them</button>
@@ -332,7 +331,7 @@
       </section>
       <div class="vocab-empty" id="pageWordsEmpty">
         <div class="vocab-empty-text" data-i18n="page_words_empty_text">No words on this page yet</div>
-        <div class="vocab-empty-hint" data-i18n="page_words_empty_hint">Apply furigana to see the words in this text</div>
+        <div class="vocab-empty-hint" data-i18n="page_words_empty_hint">Add furigana to see the words in this text</div>
       </div>
     </section>
 
@@ -345,13 +344,12 @@
         <p id="supporterViewLede" class="supporter-view-lede"></p>
         <button type="button" id="plusViewTrial" class="supporter-view-primary" hidden></button>
         <p id="plusViewTrialNote" class="supporter-view-note" hidden></p>
-        <div id="supporterViewSignIn" class="supporter-view-signin" hidden>
-          <p id="supporterViewSignInText" class="supporter-view-signin-text"></p>
-          <a id="supporterViewSignInLink" class="supporter-view-secondary" target="_blank" rel="noopener noreferrer" data-i18n="supporter_sign_in">Sign in</a>
+        <div id="supporterViewSignIn" hidden>
+          <a id="supporterViewSignInLink" class="supporter-view-primary" target="_blank" rel="noopener noreferrer" data-i18n="supporter_sign_in">Sign in</a>
+          <p id="supporterViewSignInText" class="supporter-view-note"></p>
         </div>
         <div id="supporterViewPlans" class="supporter-view-plans"></div>
         <p class="supporter-view-note"><strong data-i18n="supporter_view_always_free_label">Always free:</strong> <span data-i18n="supporter_view_always_free">furigana, the dictionary, word audio, My Words and review.</span></p>
-        <p class="supporter-view-note supporter-view-website-note"><strong data-i18n="supporter_view_website_label">On EZFurigana too:</strong> <span data-i18n="supporter_view_website">bigger files, more PDF, OCR and ebook downloads, and AI-checked readings for longer texts.</span></p>
         <p id="supporterViewSolo" class="supporter-view-solo">
           <svg aria-hidden="true" viewBox="0 0 5 5" fill="currentColor" shape-rendering="crispEdges"><path d="M0 0h1v1H0zM4 0h1v1H4zM1 1h1v1H1zM3 1h1v1H3zM0 2h5v1H0zM1 3h1v1H1zM3 3h1v1H3zM0 4h1v1H0zM4 4h1v1H4z"/></svg>
           <span data-i18n="supporter_view_solo">Support a solo developer</span>
@@ -399,16 +397,20 @@
           <a id="reviewWaysLink" class="text-action" target="_blank" rel="noopener noreferrer" data-i18n="review_more_ways" hidden>More ways to review</a>
         </div>
       </section>
-      <section id="ankiCard" class="video-words anki-card" tabindex="-1" aria-labelledby="ankiCardTitle" hidden>
-        <button type="button" id="ankiCardClose" class="popup-notice-close anki-card-close" aria-label="Close" data-i18n-aria-label="content_close" hidden>&times;</button>
-        <h2 id="ankiCardTitle" class="popup-note-title"></h2>
-        <p id="ankiCardText" class="video-words-note" role="status"></p>
-        <div class="anki-card-actions">
-          <button type="button" id="ankiCardSend" class="primary-link"></button>
-          <button type="button" id="ankiCardFile" class="text-action" data-i18n="anki_save_file" hidden>Save Anki file</button>
-          <a id="ankiCardOffer" class="text-action" target="_blank" rel="noopener noreferrer" hidden></a>
+      <section id="ankiCard" class="anki-card" tabindex="-1" aria-labelledby="ankiCardTitle" hidden>
+        <div class="anki-card-line">
+          <div class="anki-card-copy">
+            <h2 id="ankiCardTitle" class="anki-card-title"></h2>
+            <p id="ankiCardText" class="anki-card-text" role="status"></p>
+          </div>
+          <button type="button" id="ankiCardSend" class="quiet-button"></button>
+          <button type="button" id="ankiCardMore" class="anki-card-icon" aria-expanded="false" aria-controls="ankiCardExtra" aria-label="More" title="More" data-i18n-aria-label="caption_study_more" data-i18n-title="caption_study_more" hidden><svg aria-hidden="true" viewBox="0 0 8 2" fill="currentColor" shape-rendering="crispEdges"><path d="M0 0h2v2H0zM3 0h2v2H3zM6 0h2v2H6z"/></svg></button>
+          <button type="button" id="ankiCardClose" class="popup-notice-close anki-card-close" aria-label="Close" data-i18n-aria-label="content_close" hidden>&times;</button>
         </div>
-        <div class="anki-card-actions">
+        <a id="ankiCardOffer" class="text-action" target="_blank" rel="noopener noreferrer" hidden></a>
+        <div id="ankiCardExtra" class="anki-card-extra" hidden>
+          <p id="ankiCardQuota" class="anki-card-text"></p>
+          <button type="button" id="ankiCardFile" class="text-action" data-i18n="anki_save_file" hidden>Save file</button>
           <button type="button" id="ankiCardDirect" class="text-action" hidden></button>
           <a id="ankiCardHelp" class="text-action" target="_blank" rel="noopener noreferrer" data-i18n="anki_get_connect" hidden>Get AnkiConnect</a>
         </div>
@@ -517,7 +519,7 @@
 
   <footer class="actions">
     <div class="popup-notice" id="status" data-status="error" role="alert" hidden><span class="popup-notice-label"></span><p class="popup-notice-message"></p><button type="button" class="popup-notice-close" id="statusClose" aria-label="Close" data-i18n-aria-label="content_close">&times;</button></div>
-    <div class="actions-row"><button id="applyBtn" data-i18n="actions_apply">Apply</button><button id="clearBtn" class="secondary" data-i18n="actions_clear">Clear</button></div>
+    <div class="actions-row"><button type="button" id="applyBtn" data-i18n="actions_apply">Add furigana</button><button type="button" id="clearBtn" class="secondary" data-i18n="content_dock_furigana_hide" hidden>Hide furigana</button><button type="button" id="againBtn" class="secondary actions-again" aria-label="Apply again with the current settings" title="Apply again with the current settings" data-i18n-aria-label="actions_apply_again" data-i18n-title="actions_apply_again" hidden><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4M13.5 2v3h-3"/></svg></button></div>
     <div class="actions-meta">
       <label class="auto-site-switch" for="autoSite" id="autoSiteRow" title="Always add furigana on this site" data-i18n-title="settings_auto_site" hidden>
         <input type="checkbox" id="autoSite" role="switch" aria-labelledby="autoSiteLabel">

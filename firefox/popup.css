@@ -233,9 +233,8 @@ textarea:focus-visible {
 .header-link-icon:hover { border-color: var(--border); background: var(--surface-hover); color: var(--blue); }
 .header-link-icon.supporter-icon { color: var(--star); }
 .header-link-icon.supporter-icon:hover { color: var(--star); }
-/* Pixel icons 7 cells high (code, star, Supporter) stay crisp at 2 px a cell. */
+/* The Supporter icon, 7 cells high, stays crisp at 2 px a cell. */
 .header-link-icon svg[viewBox="0 0 7 7"] { width: 14px; height: 14px; }
-.header-link-icon svg[viewBox="0 0 11 7"] { width: 22px; height: 14px; }
 .header-link-icon:active { transform: translateY(1px); }
 
 .header-theme-toggle { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; margin: 0 0 0 6px; position: relative; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--muted); appearance: none; }
@@ -263,6 +262,9 @@ textarea:focus-visible {
 .tab-content { display: none; }
 .tab-content.active { display: block; animation: popup-surface-enter 340ms cubic-bezier(.22, 1, .36, 1) both; }
 
+.settings-links { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 13px 15px 16px; }
+.settings-links .text-action { color: var(--muted); }
+.settings-links .text-action:hover { color: var(--text); }
 .settings-section { padding: 14px 15px 12px; border-bottom: 1px solid var(--border); }
 .settings-section:last-child { border-bottom: 0; }
 .section-title { margin: 0 0 10px; color: var(--ink); font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
@@ -276,6 +278,8 @@ textarea:focus-visible {
 .setting-block > .setting-label { display: block; margin-bottom: 7px; }
 .setting-hint { margin: 2px 0 0; color: var(--muted); font-size: 10px; font-weight: 400; line-height: 1.4; }
 .setting-block > .setting-hint { margin-top: 7px; }
+.setting-link { display: block; margin: 0; padding: 0 0 8px; border: 0; background: none; color: var(--blue-readable); font: inherit; font-size: 11px; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.setting-link[hidden] { display: none; }
 
 .setting-label-with-icon { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
 .setting-icon { width: 14px; height: 14px; flex: 0 0 14px; color: var(--muted); }
@@ -468,12 +472,13 @@ a.vocab-action-btn { display: inline-flex; align-items: center; text-decoration:
 .auto-site-switch input:focus-visible + .study-switch-track { outline: 2px solid var(--canvas); box-shadow: 0 0 0 4px var(--blue); }
 .page-study-hint { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
 
-.result-profile { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+.result-profile { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
 .result-profile[hidden] { display: none; }
-.result-profile-meter { display: flex; width: 120px; height: 8px; flex: 0 0 auto; gap: 1px; overflow: hidden; border: 1px solid var(--border); border-radius: 2px; background: var(--border); }
+.result-profile-meter { display: flex; width: 100%; height: 8px; flex: 0 0 auto; gap: 1px; overflow: hidden; border: 1px solid var(--border); border-radius: 2px; background: var(--border); }
 .result-profile-segment { min-width: 3px; background: var(--tint); }
-.result-profile-summary { margin: 0; color: var(--muted); font-family: var(--mono); font-size: 9px; font-variant-numeric: tabular-nums; letter-spacing: .06em; text-transform: uppercase; }
-.result-profile-coverage { color: var(--blue-readable); font-family: var(--mono); font-size: 9px; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.result-profile-summary { margin: 0; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.result-profile-coverage { display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: center; gap: 4px 9px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.result-profile-share { font-size: 15px; font-weight: 700; line-height: 1.25; }
 .result-profile-coverage[hidden] { display: none; }
 
 .result-words-slip[hidden] { display: none; }
@@ -481,6 +486,8 @@ a.vocab-action-btn { display: inline-flex; align-items: center; text-decoration:
 .result-words-head .section-title { margin-bottom: 4px; }
 .result-words-hint { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .result-words-group-head { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 14px 5px; background: var(--paper); }
+.result-words-group-name { color: var(--ink); font-size: 12px; font-weight: 700; }
+.result-word-row > .saved-entry-tag { flex: 0 0 auto; }
 .result-words-group-count { color: var(--muted); font-family: var(--mono); font-size: 9px; font-variant-numeric: tabular-nums; font-weight: 400; }
 .result-words-list { margin: 0; padding: 0; list-style: none; }
 .result-word-row.is-entering { animation: popup-surface-enter 260ms cubic-bezier(.22, 1, .36, 1) both; }
@@ -519,9 +526,6 @@ a.vocab-action-btn { display: inline-flex; align-items: center; text-decoration:
 /* Today's review is done: a green check, and the score as a sentence. */
 .word-review-strip[data-done="true"] .word-review-strip-title::before { display: inline-block; width: 6px; height: 11px; margin: 0 9px 2px 3px; border-right: 2.5px solid var(--success); border-bottom: 2.5px solid var(--success); content: ""; transform: rotate(45deg); }
 .word-review-strip[data-done="true"] .word-review-strip-meta { font-family: var(--sans); font-size: 12px; letter-spacing: normal; line-height: 1.4; text-transform: none; white-space: pre-line; }
-
-.quiet-button { flex: 0 0 auto; min-height: 28px; margin: 0; padding: 4px 11px; border: 1px solid var(--blue-border); border-radius: 3px; background: transparent; color: var(--blue-readable); font-size: 12px; font-weight: 650; white-space: nowrap; }
-.quiet-button:hover { border-color: var(--blue); background: var(--blue-soft); }
 
 /* The review question, as EZFurigana's review card: the word is the biggest thing, answers are keys on a panel. */
 .word-review { margin: 12px 12px 0; padding: 9px 13px 12px; border: 1px solid var(--paper-edge); border-radius: 4px; background: var(--paper); background-image: url("paper-texture.svg"); }
@@ -717,7 +721,7 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .level-ask-skip { margin-left: auto; }
 
 /* A page's difficulty beside how much of it the reader knows. */
-.result-profile-difficulty { margin-left: 6px; padding: 1px 5px; border-radius: 3px; }
+.result-profile-difficulty { padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 650; line-height: 1.35; }
 .result-profile-coverage[data-difficulty="comfortable"] .result-profile-difficulty { background: color-mix(in srgb, var(--success) 14%, var(--surface)); color: var(--success); }
 .result-profile-coverage[data-difficulty="stretch"] .result-profile-difficulty { background: color-mix(in srgb, var(--star) 18%, var(--surface)); color: color-mix(in srgb, var(--star) 70%, var(--ink)); }
 .result-profile-coverage[data-difficulty="hard"] .result-profile-difficulty { box-shadow: inset 0 0 0 1px var(--border); color: var(--muted); }
@@ -797,7 +801,8 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .word-hidden-panel[hidden] { display: none; }
 .word-hidden-panel > .word-ledger-helper { margin: 0 2px; }
 .word-hidden-panel .word-ledger-list { margin: 8px 0 0; }
-.word-ledger-first { color: var(--blue-readable); font-size: 9px; font-weight: 600; white-space: nowrap; }
+/* A tag, not a link: this word leads the next review. */
+.word-ledger-first { align-self: center; padding: 1px 6px; border: 1px solid var(--blue-border); border-radius: 3px; background: var(--blue-soft); color: var(--blue-readable); font-size: 10px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
 .word-ledger-row { display: grid; grid-template-areas: "term actions" "sentence actions"; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 2px; min-height: 48px; padding: 7px 6px 7px 12px; border-bottom: 1px solid var(--border); }
 .word-ledger-row:last-child { border-bottom: 0; }
 .word-ledger-term { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; min-width: 0; grid-area: term; }
@@ -822,6 +827,10 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .word-ledger-actions { display: flex; gap: 1px; grid-area: actions; }
 .word-ledger-action { display: grid; width: 30px; height: 30px; margin: 0; padding: 0; place-items: center; border: 0; border-radius: 4px; background: transparent; color: var(--muted); }
 .word-ledger-action:hover { background: var(--surface-hover); color: var(--text); }
+.word-ledger-action { position: relative; }
+/* What the button does, to its left, inside the row the list clips. */
+.word-ledger-action[data-tip]::after { content: attr(data-tip); position: absolute; z-index: 2; top: 50%; right: calc(100% + 4px); padding: 4px 7px; border-radius: 3px; background: var(--text); color: var(--paper); font-size: 11px; line-height: 1.3; white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-50%); transition: opacity .12s ease; }
+.word-ledger-action[data-tip]:is(:hover, :focus-visible)::after { opacity: 1; visibility: visible; transition-delay: .2s; }
 .word-ledger-known:hover { color: var(--success); }
 .word-ledger-again:hover { color: var(--blue-readable); }
 .word-ledger-remove:hover { color: var(--attention); }
@@ -835,7 +844,13 @@ a.discover-video-site .discover-video-label { text-decoration: underline; text-d
 .actions-row button[aria-busy="true"] { cursor: progress; animation: popup-readout-pulse 900ms ease-in-out infinite alternate; }
 .actions-row button:disabled { opacity: .48; cursor: not-allowed; filter: none; transform: none; }
 .actions-row button.secondary { border: 1px solid var(--border-strong); border-bottom-width: 1px; background: var(--surface); color: var(--text); box-shadow: none; }
-.actions-row button.is-done::before { display: inline-block; width: 4px; height: 8px; margin: 0 8px 3px 0; border-right: 2px solid var(--success); border-bottom: 2px solid var(--success); content: ""; transform: rotate(45deg); vertical-align: middle; }
+.actions-row .actions-again { display: grid; flex: 0 0 36px; padding: 0; place-items: center; }
+.actions-row .actions-again[hidden] { display: none; }
+.actions-again svg { width: 15px; height: 15px; }
+/* My Words, Discover and the plans have a main button of their own, so the page's is small and quiet there. */
+:root:is([data-view="words"], [data-view="discover"], [data-view="supporter"]) .actions { padding: 6px 12px; }
+:root:is([data-view="words"], [data-view="discover"], [data-view="supporter"]) :is(.actions-meta, .actions-again) { display: none; }
+:root:is([data-view="words"], [data-view="discover"], [data-view="supporter"]) .actions-row button { min-height: 28px; padding: 4px 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-weight: 600; box-shadow: none; }
 /* Under Apply: "Always on <site>" on the left, the toggle shortcut on the right. */
 .actions-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
 .actions-meta:not(:has(> :not([hidden]))) { display: none; }
@@ -927,26 +942,8 @@ html[data-platform="android"] body { width: 100%; height: 100%; }
 .supporter-view-title { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ink); font-size: 16px; font-weight: 650; line-height: 1.3; }
 .supporter-view-title svg { flex: 0 0 auto; width: 15px; height: 15px; color: var(--star); }
 .supporter-view-lede { margin: 6px 0 0; color: var(--text); font-size: 12.5px; line-height: 1.5; }
-.supporter-view-signin { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 9px 10px; border: 1px solid var(--blue-border); border-radius: var(--radius); background: var(--blue-soft); }
-.supporter-view-signin[hidden] { display: none; }
-.supporter-view-signin-text { flex: 1 1 auto; margin: 0; color: var(--text); font-size: 12px; line-height: 1.45; }
-.supporter-view-secondary { flex: 0 0 auto; padding: 5px 10px; border: 1px solid var(--blue-border); border-radius: var(--radius); background: var(--paper); color: var(--blue-readable); font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.supporter-view-secondary:hover { border-color: var(--blue); }
 .supporter-view-plans { margin-top: 14px; border-top: 1px solid var(--border); }
-.supporter-view-head,
-.supporter-view-values { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.supporter-view-plans[data-plan="supporter"] .supporter-view-head,
-.supporter-view-plans[data-plan="supporter"] .supporter-view-values { grid-template-columns: 1fr; }
-.supporter-view-head { padding: 8px 0 2px; }
-.supporter-view-col { color: var(--muted); font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-.supporter-view-col-supporter { color: var(--ink); }
-.supporter-view-row { padding: 10px 0; border-bottom: 1px solid var(--border); }
-.supporter-view-row-title { margin: 0; color: var(--text); font-size: 13px; font-weight: 650; line-height: 1.35; }
-.supporter-view-row-desc { margin: 2px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
-.supporter-view-values { margin-top: 7px; }
-.supporter-view-value { color: var(--text); font-size: 12px; line-height: 1.4; }
-.supporter-view-value-supporter { color: var(--ink); font-weight: 650; }
-/* Tsukeru Plus beside the free plan (popup-plus.js). */
+/* The free plan beside Tsukeru Plus (popup-plus.js) or Supporter (popup-supporter.js). */
 .plus-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; line-height: 1.35; }
 .plus-table :is(th, td) { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; font-weight: 400; overflow-wrap: break-word; }
 .plus-table thead :is(th, td) { padding-block: 7px; font-size: 11px; font-weight: 650; }
@@ -961,8 +958,7 @@ html[data-platform="android"] body { width: 100%; height: 100%; }
 .supporter-view-solo svg { flex: 0 0 auto; width: 10px; height: 10px; color: var(--star); }
 .supporter-view-primary { display: block; margin-top: 14px; padding: 9px 12px; border: 1px solid var(--blue-dark); border-radius: var(--radius); background: var(--blue); color: #fff; font-size: 13px; font-weight: 650; text-align: center; text-decoration: none; }
 .supporter-view-primary:hover { background: var(--blue-dark); }
-.supporter-view-primary:focus-visible,
-.supporter-view-secondary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.supporter-view-primary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   .supporter-card-check circle, .supporter-card-check path { animation: none !important; stroke-dashoffset: 0 !important; }
@@ -1004,15 +1000,13 @@ body [lang="ja"] {
 .video-words-upgrade { display: inline-block; margin-top: 8px; }
 
 /* Tsukeru Plus, AI-checked readings and Anki (popup-plus.js, popup-anki.js). */
-.supporter-view-primary[hidden],
-.anki-card-actions [hidden] { display: none; }
+.supporter-view-primary[hidden] { display: none; }
 button.supporter-view-primary { width: 100%; font: inherit; font-weight: 650; cursor: pointer; }
 .supporter-view-primary.is-secondary { border-color: var(--blue-border); background: transparent; color: var(--blue-readable); }
-/* AI-checked readings: a small pill, as on EZFurigana, at the end of the level bar's row; its details open below. */
-.page-ai-pill { display: inline-flex; align-items: center; gap: 5px; width: auto; min-height: 22px; margin: 0 0 0 auto; padding: 0 9px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+/* AI-checked readings: a small pill, as on EZFurigana, after the word counts; its details open below. */
+.page-ai-pill { display: inline-flex; align-items: center; gap: 5px; width: auto; min-height: 22px; margin: 0; padding: 0 9px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
 .page-ai-pill[hidden], .page-ai-panel[hidden] { display: none; }
 /* The bar and the pill share the first row; the counts always start the next one. */
-.page-ai-pill:not([hidden]) ~ .result-profile-summary { flex: 1 0 100%; }
 .page-ai-pill svg { width: 10px; height: 10px; flex: 0 0 auto; }
 .page-ai-pill:hover, .page-ai-pill[aria-expanded="true"] { background: var(--surface-hover); color: var(--text); }
 .page-ai-panel { padding: 10px 14px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
@@ -1024,10 +1018,19 @@ button.supporter-view-primary { width: 100%; font: inherit; font-weight: 650; cu
 .page-ai-words s { color: var(--muted); }
 .page-ai-now { color: var(--success); font-weight: 650; }
 .page-ai-show { margin-top: 6px; }
-.anki-card { position: relative; }
-.anki-card-close { position: absolute; top: 6px; right: 6px; }
-.anki-card-close[hidden] { display: none; }
-.anki-card:has(> .anki-card-close:not([hidden])) .popup-note-title { padding-right: 24px; }
-.anki-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
-.anki-card-actions:not(:has(> :not([hidden]))) { display: none; }
-.anki-card button.primary-link { border: 0; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+/* Send to Anki: one quiet line, so the review above it stays the main thing to do. */
+.anki-card { display: grid; gap: 6px; margin: 8px 12px 0; padding: 7px 6px 7px 13px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+.anki-card[hidden], .anki-card [hidden] { display: none; }
+.anki-card-line { display: flex; align-items: center; gap: 4px; }
+.anki-card-copy { flex: 1 1 auto; min-width: 0; margin-right: 6px; }
+.anki-card-title { margin: 0; color: var(--ink); font-size: 12.5px; font-weight: 650; line-height: 1.35; }
+.anki-card-text { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.anki-card-text:empty { display: none; }
+.quiet-button { flex: 0 0 auto; min-height: 28px; margin: 0; padding: 4px 11px; border: 1px solid var(--blue-border); border-radius: 3px; background: transparent; color: var(--blue-readable); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.quiet-button:hover { border-color: var(--blue); background: var(--blue-soft); }
+.anki-card-icon { display: grid; flex: 0 0 26px; width: 26px; height: 26px; margin: 0; padding: 0; place-items: center; border: 0; border-radius: 3px; background: transparent; color: var(--muted); }
+.anki-card-icon svg { width: 16px; height: 4px; }
+.anki-card-icon:is(:hover, [aria-expanded="true"]) { background: var(--surface-hover); color: var(--text); }
+.anki-card .anki-card-close { position: static; flex: 0 0 26px; width: 26px; height: 26px; margin: 0; }
+.anki-card > .text-action { justify-self: start; }
+.anki-card-extra { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 7px 7px 3px 0; border-top: 1px solid var(--border); }

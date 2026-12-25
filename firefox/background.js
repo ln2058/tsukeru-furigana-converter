@@ -9,7 +9,7 @@ Inputs:
 - Browser startup and tab activation, which refresh the review badge.
 
 Outputs:
-- Async message responses, structured API/report error metadata, and tab-level apply/clear toggles (the keyboard shortcut and the page dock's furigana button).
+- Async message responses, structured API/report error metadata, and tab-level apply/clear toggles (the keyboard shortcut and the page dock's ふ tab).
 - Toolbar badge with the number of words due for review (via `bg-words`).
 
 Side Effects:
@@ -61,7 +61,7 @@ import {
 import { discoverVisitFor, missingFromTab, noteDiscoverEvent, noteDiscoverProgress, startDiscoverVisit, voteFromTab } from './js/bg-discover.js';
 import { handleWordsMessage, isEzfuriganaSender, isWordsAction, refreshWordBadge } from './js/bg-words.js';
 import { handleVocabMessage, isVocabAction } from './js/bg-vocab.js';
-import { isAutoSite } from './js/auto-sites.js';
+import { isAutoSite, setAutoSite, siteKey } from './js/auto-sites.js';
 import { hasSupportedLocalFileExtension } from './js/utils.js';
 import { REVIEW_USAGE_KEY, localDay, markFirstSeen, recordUsageDay } from './js/review-prompt.js';
 import './js/i18n.js';
@@ -136,6 +136,8 @@ chrome.runtime.onInstalled.addListener((details) => {
   updateReviewUsage(markFirstSeen);
   // "First occurrence only" was retired; drop the stored flag.
   chrome.storage.sync.remove('firstOccurrenceOnly');
+  // The page dock no longer collapses; drop its stored state.
+  chrome.storage.local.remove('pageDockCollapsed');
 });
 
 // Handle extension icon click
@@ -349,11 +351,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
-  // The page dock's furigana button toggles its own tab, from the top frame only.
+  // The page dock's ふ tab toggles its own tab, from the top frame only.
   if (message?.action === 'toggleFurigana') {
     if (sender.id !== chrome.runtime.id || !sender.tab?.id || sender.frameId !== 0) return false;
     toggleFuriganaInTab(sender.tab.id)
       .then(() => sendResponse({ success: true }))
+      .catch(() => sendResponse({ success: false }));
+    return true;
+  }
+
+  // The page dock's menu: whether its own site gets furigana automatically (or switching that), and the toggle's shortcut.
+  if (message?.action === 'pageDockSite') {
+    if (sender.id !== chrome.runtime.id || !sender.tab || sender.frameId !== 0) return false;
+    pageDockSite(sender.tab.url || '', message.listed)
+      .then((answer) => sendResponse({ success: true, ...answer }))
       .catch(() => sendResponse({ success: false }));
     return true;
   }
@@ -756,7 +767,7 @@ chrome.commands?.onCommand.addListener(async (command) => {
   }
 });
 
-/** The keyboard shortcut's toggle, also used by the page dock's furigana button. */
+/** The keyboard shortcut's toggle, also used by the page dock's ふ tab. */
 async function toggleFuriganaInTab(tabId) {
   const state = await chrome.tabs.sendMessage(tabId, { action: 'getFuriganaState' })
     .catch(() => null);
@@ -767,6 +778,18 @@ async function toggleFuriganaInTab(tabId) {
     const settings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
     await chrome.tabs.sendMessage(tabId, { action: 'applyFurigana', settings });
   }
+}
+
+/** Automatic furigana for the site of a tab's address, switched first when `listed` is a boolean, and the toggle's shortcut. */
+async function pageDockSite(url, listed) {
+  const site = siteKey(url);
+  if (site && typeof listed === 'boolean') await setAutoSite(site, listed);
+  const commands = await chrome.commands?.getAll?.().catch(() => []) || [];
+  return {
+    available: Boolean(site),
+    listed: await isAutoSite(url),
+    shortcut: commands.find((command) => command.name === 'toggle-furigana')?.shortcut || '',
+  };
 }
 
 async function ensureContentScript(tabId) {

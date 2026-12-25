@@ -95,8 +95,11 @@
   "settings_page_dock": {
     "message": "Boutons sur la page"
   },
+  "settings_page_dock_hidden": {
+    "message": "Réafficher sur les sites masqués ($1)"
+  },
   "settings_page_dock_hint": {
-    "message": "Afficher ou masquer les furigana, Écouter et Expliquer, en bas à droite des pages avec furigana."
+    "message": "Un interrupteur de furigana au bord de la page, et Expliquer, Écouter et Copier à côté du texte sélectionné."
   },
   "settings_show_pitch": {
     "message": "Toujours afficher l'accent de hauteur"
@@ -114,7 +117,7 @@
     "message": "Sites avec furigana automatiques"
   },
   "settings_auto_sites_empty": {
-    "message": "Activez l'option sous Appliquer pour ajouter le site où vous êtes."
+    "message": "Activez l'option en bas de la fenêtre pour ajouter le site où vous êtes."
   },
   "settings_auto_site_remove": {
     "message": "Retirer $1"
@@ -279,16 +282,13 @@
     "message": "Échec de l'export : $1"
   },
   "actions_apply": {
-    "message": "Appliquer"
-  },
-  "actions_clear": {
-    "message": "Retirer"
+    "message": "Ajouter les furigana"
   },
   "actions_applying": {
     "message": "Ajout..."
   },
-  "actions_applied": {
-    "message": "Appliqué"
+  "actions_update": {
+    "message": "Actualiser les furigana"
   },
   "actions_apply_again": {
     "message": "Appliquer à nouveau avec les réglages actuels"
@@ -600,7 +600,7 @@
     "message": "Aucun mot sur cette page pour l'instant"
   },
   "page_words_empty_hint": {
-    "message": "Appliquez les furigana pour voir les mots de ce texte"
+    "message": "Ajoutez les furigana pour voir les mots de ce texte"
   },
   "review_nothing_yet": {
     "message": "Rien à réviser pour l'instant"
@@ -720,7 +720,7 @@
     "message": "$1 nouveaux"
   },
   "profile_coverage": {
-    "message": "Vous connaissez $1 %"
+    "message": "Vous connaissez $1 % de cette page"
   },
   "level_ask_prompt": {
     "message": "Quel est votre niveau de japonais ?"
@@ -746,8 +746,8 @@
   "difficulty_comfortable": {
     "message": "Confortable"
   },
-  "difficulty_stretch": {
-    "message": "Stimulant"
+  "page_fit_stretch": {
+    "message": "Un bon défi"
   },
   "difficulty_hard": {
     "message": "Difficile"
@@ -782,6 +782,9 @@
   "known_readings_hidden": {
     "message": "Furigana masqués pour $1 mots connus"
   },
+  "page_group_new": {
+    "message": "Nouveaux pour vous"
+  },
   "show_all_words": {
     "message": "Afficher les $1 mots"
   },
@@ -790,6 +793,15 @@
   },
   "learn_again_word": {
     "message": "Réapprendre $1"
+  },
+  "row_known": {
+    "message": "Je le connais"
+  },
+  "row_again": {
+    "message": "Réapprendre"
+  },
+  "row_remove": {
+    "message": "Retirer"
   },
   "mark_known_word": {
     "message": "Je connais $1"
@@ -845,17 +857,38 @@
   "content_dock_listen": {
     "message": "Écouter le texte sélectionné"
   },
-  "content_dock_explain": {
-    "message": "Expliquer le texte sélectionné"
+  "content_dock_selection": {
+    "message": "Boutons à côté du texte sélectionné"
   },
-  "content_dock_collapse": {
-    "message": "Masquer ces boutons"
+  "content_dock_move_left": {
+    "message": "Déplacer vers le bord gauche"
   },
-  "content_dock_expand": {
-    "message": "Afficher les boutons Tsukeru"
+  "content_dock_move_right": {
+    "message": "Déplacer vers le bord droit"
   },
-  "content_dock_select_hint": {
-    "message": "Sélectionnez d'abord du texte japonais sur la page, jusqu'à $1 caractères."
+  "content_dock_hide_site": {
+    "message": "Masquer sur ce site"
+  },
+  "content_dock_turn_off": {
+    "message": "Désactiver les boutons sur la page"
+  },
+  "content_dock_gone": {
+    "message": "Vous pouvez réafficher les boutons dans les réglages de Tsukeru."
+  },
+  "content_dock_copy_furigana": {
+    "message": "Copier avec les furigana"
+  },
+  "content_dock_level_less": {
+    "message": "Moins de furigana"
+  },
+  "content_dock_level_more": {
+    "message": "Plus de furigana"
+  },
+  "content_dock_copy": {
+    "message": "Copier sans les furigana"
+  },
+  "content_dock_copied": {
+    "message": "Copié"
   },
   "content_dock_too_long": {
     "message": "La sélection est trop longue. Sélectionnez jusqu'à $1 caractères."
@@ -1118,9 +1151,6 @@
   "supporter_view_sign_in_explain": {
     "message": "Connectez-vous gratuitement pour commencer à expliquer des phrases."
   },
-  "supporter_view_col_free": {
-    "message": "Compte gratuit"
-  },
   "supporter_view_col_supporter": {
     "message": "Supporter"
   },
@@ -1130,11 +1160,8 @@
   "supporter_view_audio_desc": {
     "message": "Écoutez une phrase lue par une voix japonaise naturelle."
   },
-  "supporter_view_audio_free": {
-    "message": "$1 nouvelles phrases par semaine"
-  },
-  "supporter_view_audio_supporter": {
-    "message": "Environ $1 nouvelles phrases par mois"
+  "supporter_view_audio_month": {
+    "message": "Environ $1 par mois"
   },
   "supporter_view_explain": {
     "message": "Expliquer une phrase"
@@ -1165,12 +1192,6 @@
   },
   "supporter_view_always_free": {
     "message": "furigana, dictionnaire, audio des mots, Mes mots et révisions."
-  },
-  "supporter_view_website_label": {
-    "message": "Sur EZFurigana aussi :"
-  },
-  "supporter_view_website": {
-    "message": "fichiers plus gros, plus de téléchargements PDF, OCR et livres numériques, et lectures vérifiées par IA pour les textes plus longs."
   },
   "supporter_view_solo": {
     "message": "Soutenez un développeur indépendant"
@@ -1613,8 +1634,11 @@
   "anki_none_new": {
     "message": "Pas de nouvelle carte. Les mots que vous cherchez deviennent des cartes ici."
   },
+  "anki_new_one": {
+    "message": "1 mot prêt pour Anki"
+  },
   "anki_new_cards": {
-    "message": "$1 nouvelles cartes"
+    "message": "$1 mots prêts pour Anki"
   },
   "anki_waiting": {
     "message": "Cartes prêtes : $1"
@@ -1644,7 +1668,7 @@
     "message": "Envoyer à Anki"
   },
   "anki_save_file": {
-    "message": "Enregistrer le fichier Anki"
+    "message": "Enregistrer"
   },
   "anki_direct_off": {
     "message": "Ne plus envoyer à Anki sur ordinateur"
@@ -1698,10 +1722,10 @@
     "message": "$1 caractères par jour"
   },
   "plus_row_words": {
-    "message": "Les nouveaux mots d'une vidéo"
+    "message": "Nouveaux mots d'une vidéo"
   },
   "plus_row_words_text": {
-    "message": "Ajoutez-les tous à Mes mots ou à Anki, chacun avec sa ligne."
+    "message": "Ajoutez-les tous d'un coup à Mes mots ou à Anki, avec le sous-titre où ils apparaissent."
   },
   "plus_cell_first_words": {
     "message": "Les $1 premiers"
@@ -1757,8 +1781,11 @@
   "ai_readings": {
     "message": "Lectures vérifiées par IA"
   },
+  "ai_improved_one": {
+    "message": "1 lecture corrigée par l'IA"
+  },
   "ai_improved_count": {
-    "message": "$1 améliorées"
+    "message": "$1 lectures corrigées par l'IA"
   },
   "ai_improved_text": {
     "message": "Notre propre modèle d'IA a lu chaque phrase et corrigé ces lectures."
@@ -1785,7 +1812,7 @@
     "message": "Nouveautés de Tsukeru 5.0"
   },
   "first_run_text": {
-    "message": "Ouvrez une page en japonais et cliquez sur Appliquer. Cliquez sur un mot pour voir son sens. La langue se choisit dans Réglages."
+    "message": "Ouvrez une page en japonais et cliquez sur Ajouter les furigana. Cliquez sur un mot pour voir son sens. La langue se choisit dans Réglages."
   },
   "whats_new_text": {
     "message": "Un panneau de lignes pour les vidéos, vos propres fichiers de sous-titres et des cartes Anki en un clic. Les comptes gratuits ont maintenant une limite quotidienne de texte sur les pages."

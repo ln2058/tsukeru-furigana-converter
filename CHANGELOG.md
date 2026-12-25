@@ -17,6 +17,9 @@
 
 ### Changed
 
+- **Page buttons take less room**: a small ふ tab at the edge of the page turns furigana on and off, with Study mode beside it. More has the furigana level, sites that always get furigana, and where the buttons go. Selecting Japanese text shows Explain, Listen and Copy next to it, and Copy keeps the readings, as 天気(てんき).
+- **A calmer popup**: one button adds or hides furigana, This page starts with how much of the page you know and the words that are new to you, and Send to Anki is a single line.
+- **The Supporter page in the popup** is a table comparing it with a free account, like the Tsukeru Plus page.
 - **Text on pages now has a daily limit without Plus**: 20,000 characters a day without an account and 50,000 with a free one. Version 4.8.0 said page text is never limited; this changes that. Most readers never reach it, a page you have started always finishes, and there is no limit for the first three days after installing or updating.
 - **Discover is easier to scan**: larger, wide pictures as on EZFurigana's reading practice page, with the title and one line under it: level, how much you know, reading time and site.
 - **Fewer cards in the popup**: This page shows one card at a time (your level, a note, or the review request) and one button for Tsukeru Plus. The Anki sign-in offer in My Words can be closed, and the word game suggestion is gone.
@@ -29,7 +32,7 @@
 - **The Tsukeru Plus page in the popup is easier to compare**: one table with Free and Plus side by side.
 - **Words in My Words open the full dictionary**: the same popup as on pages, over the list, with the translation into your language, the Kanji tab and examples, instead of a short line of meanings.
 - **Export to Anki makes the cards in the popup** instead of opening EZFurigana, and brings back the Anki box if you closed it. The box can now be closed. Closed without new cards, it returns when there are some; closed after this month's cards are used up, it returns when you have cards again. The website's export is under More options.
-- **Clearer buttons at the top of the popup**: `</>` for the source code, a star for store reviews, and a finer Supporter symbol that matches them.
+- **Fewer buttons at the top of the popup**: Supporter, Settings and the theme. The source code and store review links are at the end of Settings.
 - Links to plans open the Tsukeru Plus page once it is on sale.
 - Updates are applied as soon as Tsukeru is idle.
 

@@ -99,8 +99,11 @@
   "settings_page_dock": {
     "message": "頁面按鈕"
   },
+  "settings_page_dock_hidden": {
+    "message": "在已隱藏的網站重新顯示（$1）"
+  },
   "settings_page_dock_hint": {
-    "message": "在已加上振假名的網頁右下角顯示振假名開關、朗讀和解說按鈕。"
+    "message": "在頁面邊緣顯示振假名開關，在所選文字旁顯示解說、朗讀和複製按鈕。"
   },
   "settings_show_pitch": {
     "message": "一律顯示重音"
@@ -118,7 +121,7 @@
     "message": "自動加上振假名的網站"
   },
   "settings_auto_sites_empty": {
-    "message": "開啟「套用」下方的開關，即可加入目前的網站。"
+    "message": "開啟底部的「一律加上」開關，即可加入目前的網站。"
   },
   "settings_auto_site_remove": {
     "message": "移除 $1"
@@ -283,16 +286,13 @@
     "message": "匯出失敗：$1"
   },
   "actions_apply": {
-    "message": "套用"
-  },
-  "actions_clear": {
-    "message": "清除"
+    "message": "加上振假名"
   },
   "actions_applying": {
     "message": "加入中…"
   },
-  "actions_applied": {
-    "message": "已套用"
+  "actions_update": {
+    "message": "更新振假名"
   },
   "actions_apply_again": {
     "message": "使用目前的設定重新套用"
@@ -612,7 +612,7 @@
     "message": "此網頁還沒有單字"
   },
   "page_words_empty_hint": {
-    "message": "套用振假名後，即可查看本文單字"
+    "message": "加上振假名後，即可查看本文單字"
   },
   "review_nothing_yet": {
     "message": "目前沒有需要複習的單字"
@@ -732,7 +732,7 @@
     "message": "新單字 $1 個"
   },
   "profile_coverage": {
-    "message": "已掌握 $1%"
+    "message": "你認識本頁 $1% 的單字"
   },
   "level_ask_prompt": {
     "message": "你的日語程度如何？"
@@ -758,8 +758,8 @@
   "difficulty_comfortable": {
     "message": "輕鬆"
   },
-  "difficulty_stretch": {
-    "message": "稍有挑戰"
+  "page_fit_stretch": {
+    "message": "適度挑戰"
   },
   "difficulty_hard": {
     "message": "較難"
@@ -794,6 +794,9 @@
   "known_readings_hidden": {
     "message": "已隱藏 $1 個已掌握單字的振假名"
   },
+  "page_group_new": {
+    "message": "新單字"
+  },
   "show_all_words": {
     "message": "顯示全部 $1 個單字"
   },
@@ -802,6 +805,15 @@
   },
   "learn_again_word": {
     "message": "重新學習 $1"
+  },
+  "row_known": {
+    "message": "已掌握"
+  },
+  "row_again": {
+    "message": "重新學習"
+  },
+  "row_remove": {
+    "message": "移除"
   },
   "mark_known_word": {
     "message": "將 $1 標記為已掌握"
@@ -857,17 +869,38 @@
   "content_dock_listen": {
     "message": "朗讀所選文字"
   },
-  "content_dock_explain": {
-    "message": "解說所選文字"
+  "content_dock_selection": {
+    "message": "在所選文字旁顯示按鈕"
   },
-  "content_dock_collapse": {
-    "message": "收起按鈕"
+  "content_dock_move_left": {
+    "message": "移到左側邊緣"
   },
-  "content_dock_expand": {
-    "message": "顯示 Tsukeru 按鈕"
+  "content_dock_move_right": {
+    "message": "移到右側邊緣"
   },
-  "content_dock_select_hint": {
-    "message": "請先在頁面上選取日文（最多 $1 個字元）。"
+  "content_dock_hide_site": {
+    "message": "在此網站隱藏"
+  },
+  "content_dock_turn_off": {
+    "message": "關閉頁面按鈕"
+  },
+  "content_dock_gone": {
+    "message": "您可以在 Tsukeru 的設定中重新顯示頁面按鈕。"
+  },
+  "content_dock_copy_furigana": {
+    "message": "複製（含振假名）"
+  },
+  "content_dock_level_less": {
+    "message": "減少振假名"
+  },
+  "content_dock_level_more": {
+    "message": "增加振假名"
+  },
+  "content_dock_copy": {
+    "message": "複製（不含振假名）"
+  },
+  "content_dock_copied": {
+    "message": "已複製"
   },
   "content_dock_too_long": {
     "message": "選取的內容太長。請選取不超過 $1 個字元。"
@@ -1135,9 +1168,6 @@
   "supporter_view_sign_in_explain": {
     "message": "免費登入後，就能試用句子解說。"
   },
-  "supporter_view_col_free": {
-    "message": "免費帳戶"
-  },
   "supporter_view_col_supporter": {
     "message": "支持者"
   },
@@ -1147,11 +1177,8 @@
   "supporter_view_audio_desc": {
     "message": "用自然的日語語音朗讀句子。"
   },
-  "supporter_view_audio_free": {
-    "message": "每週 $1 個新句子"
-  },
-  "supporter_view_audio_supporter": {
-    "message": "每月約 $1 個新句子"
+  "supporter_view_audio_month": {
+    "message": "每月約 $1 次"
   },
   "supporter_view_explain": {
     "message": "句子解說"
@@ -1182,12 +1209,6 @@
   },
   "supporter_view_always_free": {
     "message": "振假名、辭典、單字發音、我的單字和複習。"
-  },
-  "supporter_view_website_label": {
-    "message": "在 EZFurigana 上還能："
-  },
-  "supporter_view_website": {
-    "message": "處理更大的檔案，下載更多 PDF、OCR 和電子書，長篇文字也能用 AI 檢查讀音。"
   },
   "supporter_view_solo": {
     "message": "支持獨立開發者"
@@ -1630,8 +1651,11 @@
   "anki_none_new": {
     "message": "沒有新卡片。你查過的單字會在這裡變成卡片。"
   },
+  "anki_new_one": {
+    "message": "1 個單字可加入 Anki"
+  },
   "anki_new_cards": {
-    "message": "$1 張新卡片"
+    "message": "$1 個單字可加入 Anki"
   },
   "anki_waiting": {
     "message": "$1 張卡片已準備好"
@@ -1661,7 +1685,7 @@
     "message": "傳送到 Anki"
   },
   "anki_save_file": {
-    "message": "儲存 Anki 檔案"
+    "message": "儲存檔案"
   },
   "anki_direct_off": {
     "message": "停止傳送到電腦版 Anki"
@@ -1718,10 +1742,10 @@
     "message": "影片中的生字"
   },
   "plus_row_words_text": {
-    "message": "連同字幕一起全部加入我的單字或 Anki。"
+    "message": "可一次全部加入我的單字或 Anki，並附上單字所在的字幕。"
   },
   "plus_cell_first_words": {
-    "message": "前 $1 個單字"
+    "message": "前 $1 個"
   },
   "plus_cell_all_words": {
     "message": "全部"
@@ -1774,8 +1798,11 @@
   "ai_readings": {
     "message": "AI 檢查讀音"
   },
+  "ai_improved_one": {
+    "message": "AI 修正了 1 處讀音"
+  },
   "ai_improved_count": {
-    "message": "改進了 $1 處"
+    "message": "AI 修正了 $1 處讀音"
   },
   "ai_improved_text": {
     "message": "我們自己的 AI 模型閱讀了句子，並更正了以下讀音。"
@@ -1802,7 +1829,7 @@
     "message": "Tsukeru 5.0 新功能"
   },
   "first_run_text": {
-    "message": "開啟日文網頁並按下「套用」。點按任何單字即可查看意思。可在設定中變更語言。"
+    "message": "開啟日文網頁並按下「加上振假名」。點按任何單字即可查看意思。可在設定中變更語言。"
   },
   "whats_new_text": {
     "message": "新增影片字幕列表、開啟自己的字幕檔，以及一鍵製作 Anki 卡片。免費帳號的網頁文字現在有每日限制。"

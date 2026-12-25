@@ -16,8 +16,10 @@ function fakeNode(tag = 'div') {
     dataset: {},
     attributes: {},
     children: [],
+    classList: { toggle(name, on) { node.classes = { ...node.classes, [name]: on }; } },
+    before(...items) { node.beforeItems = items; },
     setAttribute(name, value) { node.attributes[name] = value; },
-    append(...items) { node.children.push(...items); },
+    append(...items) { node.children.push(...items.map((item) => (typeof item === 'string' ? { ...fakeNode('#text'), textContent: item } : item))); },
     replaceChildren(...items) { node.children = items; },
   };
   return node;
@@ -34,13 +36,19 @@ function findAll(node, className, found = []) {
 }
 
 async function renderView(browserName, { state, entry, language = 'en', perks }) {
-  const source = readFileSync(new URL(`../${browserName}/js/popup-supporter.js`, import.meta.url), 'utf8')
+  const read = (file) => readFileSync(new URL(`../${browserName}/js/${file}`, import.meta.url), 'utf8')
     .replace(/import\s*\{[\s\S]*?\}\s*from\s*'[^']+';/g, '')
     .replaceAll('export ', '');
+  // The table and notes are popup-plus.js's own, as in the Plus view.
+  const plus = read('popup-plus.js');
+  const shared = `const { orderPlusRows, planTable, planRowNote, videoWordsRow } = (() => { ${plus}\nreturn { orderPlusRows, planTable, planRowNote, videoWordsRow }; })();`;
+  const source = `${shared}\n${read('popup-supporter.js')}`;
   const ids = Object.fromEntries([
     'supporterViewLede', 'supporterViewSignIn', 'supporterViewSignInText', 'supporterViewSignInLink',
     'supporterViewPlans', 'supporterViewSolo', 'supporterViewAction',
   ].map((id) => [id, fakeNode()]));
+  const view = fakeNode();
+  ids.supporterViewAction.parentElement = view;
   const sandbox = {
     // Plus is not on sale here; popup-plus.test.mjs covers its own view.
     plusOffered: () => false,
@@ -58,12 +66,16 @@ async function renderView(browserName, { state, entry, language = 'en', perks })
   vm.runInNewContext(`${source}\nglobalThis.showSupporterView = showSupporterView;`, sandbox);
   sandbox.showSupporterView(state, entry);
   await new Promise((resolve) => setTimeout(resolve, 0));
-  const rows = findAll(ids.supporterViewPlans, 'supporter-view-row').map((row) => ({
-    title: textOf(findAll(row, 'supporter-view-row-title')[0]),
-    free: findAll(row, 'supporter-view-value-free').map(textOf)[0],
-    supporter: findAll(row, 'supporter-view-value-supporter').map(textOf)[0],
-  }));
-  return { ids, rows };
+  const rows = findAll(ids.supporterViewPlans, 'plus-table-title').length
+    ? findAll(ids.supporterViewPlans, 'plus-table')[0].children[1].children.map((row) => {
+        const cell = (className) => findAll(row, className).map(textOf)[0];
+        return { title: cell('plus-table-title'), free: cell('plus-table-free'), supporter: cell('plus-table-plus') };
+      })
+    : [];
+  const notes = findAll(ids.supporterViewPlans, 'supporter-view-note').map((note) => textOf(note.children[0]));
+  const atTop = ids.supporterViewPlans.beforeItems?.[0] === ids.supporterViewAction;
+  const atEnd = view.children.at(-1) === ids.supporterViewAction;
+  return { ids, rows, notes, atTop, atEnd };
 }
 
 const PERKS = {
@@ -75,13 +87,17 @@ const PERKS = {
 
 for (const browserName of ['chrome', 'firefox']) {
   test(`${browserName} a free account compares both plans and goes on to pricing from where it opened`, async () => {
-    const { ids, rows } = await renderView(browserName, { state: 'free', entry: 'account', perks: PERKS });
+    const { ids, rows, notes, atTop } = await renderView(browserName, { state: 'free', entry: 'account', perks: PERKS });
     // English has no translated dictionary to offer.
     assert.deepEqual(rows, [
-      { title: 'Sentence audio', free: 'Free account: 3 new sentences a week', supporter: 'Supporter: About 570 new sentences a month' },
-      { title: 'Explain a sentence', free: 'Free account: 3 a week', supporter: 'Supporter: 50 a day' },
-      { title: 'Video captions', free: 'Free account: 30 min a day', supporter: 'Supporter: No daily limit' },
+      { title: 'Video captions', free: '30 min a day', supporter: 'No daily limit' },
+      { title: 'New words from a video', free: 'First 5 words', supporter: 'All of them' },
+      { title: 'Explain a sentence', free: '3 a week', supporter: '50 a day' },
+      { title: 'Sentence audio', free: '3 a week', supporter: 'About 570 a month' },
     ]);
+    assert.deepEqual(notes, ['New words from a video'], 'only what the table cannot say');
+    assert.equal(atTop, true, 'the plans are the first step');
+    assert.equal(ids.supporterViewAction.classes['is-secondary'], false);
     assert.equal(ids.supporterViewSignIn.hidden, true);
     assert.equal(ids.supporterViewSolo.hidden, false);
     assert.equal(ids.supporterViewAction.textContent, 'See plans and prices');
@@ -89,8 +105,12 @@ for (const browserName of ['chrome', 'firefox']) {
   });
 
   test(`${browserName} a reader with no account is asked to sign in, and sees the dictionary row in Korean`, async () => {
-    const { ids, rows } = await renderView(browserName, { state: 'none', entry: 'header', language: 'ko', perks: PERKS });
-    assert.deepEqual(rows.map((row) => row.title), ['Sentence audio', 'Explain a sentence', 'Dictionary in your language', 'Video captions']);
+    const { ids, rows, atEnd } = await renderView(browserName, { state: 'none', entry: 'header', language: 'ko', perks: PERKS });
+    assert.deepEqual(rows.map((row) => row.title), ['Video captions', 'New words from a video', 'Explain a sentence', 'Sentence audio', 'Dictionary in your language']);
+    // Signing in is the first step; the plans come second, at the end.
+    assert.equal(atEnd, true);
+    assert.equal(ids.supporterViewSolo.hidden, true);
+    assert.equal(ids.supporterViewAction.classes['is-secondary'], true);
     assert.equal(ids.supporterViewSignIn.hidden, false);
     assert.equal(ids.supporterViewSignInText.textContent, 'Sign in for free to start: 3 sentences a week to listen to and explain.');
     // One step: the website's sign-in, which returns to its signed-in page to connect.
@@ -101,23 +121,23 @@ for (const browserName of ['chrome', 'firefox']) {
   test(`${browserName} a Supporter sees only their own limits and a link to the account`, async () => {
     const { ids, rows } = await renderView(browserName, { state: 'supporter', entry: 'header', perks: PERKS });
     assert.deepEqual(rows.map((row) => [row.free, row.supporter]), [
-      [undefined, 'Supporter: About 570 new sentences a month'],
-      [undefined, 'Supporter: 50 a day'],
-      [undefined, 'Supporter: No daily limit'],
+      [undefined, 'No daily limit'],
+      [undefined, 'All of them'],
+      [undefined, '50 a day'],
+      [undefined, 'About 570 a month'],
     ]);
     assert.equal(ids.supporterViewLede.textContent, "You're a Supporter. Thank you!");
     assert.equal(ids.supporterViewSolo.hidden, true);
     assert.equal(ids.supporterViewAction.href, 'https://www.ezfurigana.com/account');
   });
 
-  test(`${browserName} without figures the rows show with no numbers, and switched-off features are left out`, async () => {
+  test(`${browserName} without figures every feature is described with no numbers, and switched-off features are left out`, async () => {
     const none = await renderView(browserName, { state: 'free', entry: 'header', perks: null });
-    assert.deepEqual(none.rows.map((row) => [row.title, row.free, row.supporter]), [
-      ['Sentence audio', undefined, undefined],
-      ['Explain a sentence', undefined, undefined],
-      ['Video captions', undefined, undefined],
-    ]);
+    assert.deepEqual(none.rows, []);
+    assert.deepEqual(none.notes, ['Video captions', 'New words from a video', 'Explain a sentence', 'Sentence audio']);
     const off = await renderView(browserName, { state: 'free', entry: 'header', perks: { ...PERKS, explain: null } });
-    assert.deepEqual(off.rows.map((row) => row.title), ['Sentence audio', 'Video captions']);
+    assert.deepEqual(off.rows.map((row) => row.title), ['Video captions', 'New words from a video', 'Sentence audio']);
+    const noCaptions = await renderView(browserName, { state: 'free', entry: 'header', perks: { ...PERKS, captions: null } });
+    assert.deepEqual(noCaptions.rows.map((row) => row.title), ['Explain a sentence', 'Sentence audio']);
   });
 }
