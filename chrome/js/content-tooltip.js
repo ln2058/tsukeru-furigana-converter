@@ -27,7 +27,7 @@ Side Effects:
 - Creates/removes tooltip DOM on the root element (inside the fullscreen element while the page is fullscreen, so it shows over a fullscreen video), scroll/resize/Escape listeners that re-place or close it, and disclosure state.
 - A click on a word opens its popup instead of the page's own click (not a click that ends a text selection, which is for the page dock); inside a link, a modifier click, Enter, or a second click while that link's word is open goes to the link instead.
 - Places the tooltip with the placement rules shared with EZFurigana (a bottom sheet at 600 px wide or less) and marks the clicked word with `tsukeru-active-word` while it is open.
-- Dragging the header (not the headword or its buttons) moves the tooltip on desktop; a moved tooltip stays where it was dropped, kept on screen, and no longer follows or closes with its word. The next word opens beside it again.
+- Dragging the header (not the headword or its buttons) moves the tooltip on desktop; pushed against the top or bottom edge it gets shorter for that move; a moved tooltip stays where it was dropped, kept on screen, and no longer follows or closes with its word. The next word opens beside it again.
 - Registers tooltip and report surfaces with content-ui to follow the saved UI theme.
 - Opening the dictionary on a word, or revealing it in Study mode, adds it to Learning (a known word stays known), unless it has no dictionary entry, is on no word list or is one the reader probably knows; a note above Learning / Known says so.
 - Play sentence sends the plain sentence around the open word (at most 120 characters) to the background for account audio and shows a toast when it is refused. The first play waits for a one-time notice that the sentence goes to ElevenLabs (remembered as `sentenceAudioNoticeSeen` in local storage, shared with the popup); a browser without an account token skips the notice, since nothing is sent.
@@ -367,6 +367,7 @@ async function showDefinitionTooltip(ruby, wordInfo, point = null, { trusted = f
   tooltip._anchorIndex = 0;
   // A newly opened word is placed beside it, even after a move.
   tooltip._moved = false;
+  tooltip._squeezed = 0;
   ruby.classList?.add('tsukeru-active-word');
   tooltip.innerHTML = getTooltipLoadingHtml(wordInfo);
 
@@ -458,6 +459,7 @@ function hideDefinitionTooltip() {
     dictionaryTooltip._activeWordInfo = null;
     dictionaryTooltip._placementSide = '';
     dictionaryTooltip._moved = false;
+    dictionaryTooltip._squeezed = 0;
   }
   if (typeof captionLookupEnded === 'function') captionLookupEnded();
   onClose?.();
@@ -557,10 +559,27 @@ function clampTooltipPosition(input) {
   };
 }
 
+/**
+ * Where a tooltip being dragged goes: as clampTooltipPosition, but pushed
+ * against the top or bottom edge it gets shorter, down to `minHeight`, so a
+ * tall one can still be moved. `size` is its full size, so it grows back when
+ * pulled away (identical to EZFurigana's).
+ */
+function fitDraggedTooltip(input) {
+  const margin = Number.isFinite(input?.margin) ? input.margin : 12;
+  const { size, viewport } = input;
+  const top = Math.max(input.top, margin);
+  const room = Math.min(size.height - (top - input.top), viewport.height - margin - top);
+  const height = Math.round(Math.max(room, Math.min(input.minHeight || 0, size.height)));
+  return { ...clampTooltipPosition({ left: input.left, top, size: { width: size.width, height }, viewport, margin }), height };
+}
+
 // A tooltip dragged by its header stays where it was dropped: scrolls,
 // resizes, and content growth only keep it on screen (website docs/dictionary-popup.md).
 const TOOLTIP_DRAG_THRESHOLD = 4;
 const TOOLTIP_VIEWPORT_MARGIN = 12;
+// Pushed against the top or bottom edge, a tooltip gets no shorter than this.
+const TOOLTIP_MIN_HEIGHT = 200;
 
 function isTooltipDragHandle(tooltip, event) {
   if (event.button !== 0 || !event.isPrimary) return false;
@@ -585,6 +604,13 @@ function placeMovedTooltip(tooltip, left, top) {
   tooltip.style.left = `${position.left}px`;
   tooltip.style.top = `${position.top}px`;
   tooltip.style.transform = 'none';
+}
+
+/** The largest size of a moved tooltip: the viewport, or the height it was pushed down to. */
+function setMovedTooltipLimits(tooltip) {
+  const height = tooltip._squeezed || Math.max(0, window.innerHeight - TOOLTIP_VIEWPORT_MARGIN * 2);
+  tooltip.style.setProperty('--tsukeru-tooltip-max-height', `${height}px`);
+  tooltip.style.setProperty('--tsukeru-tooltip-max-width', `${Math.max(0, window.innerWidth - TOOLTIP_VIEWPORT_MARGIN * 2)}px`);
 }
 
 // Per script context, so a reloaded extension binds its own listeners.
@@ -625,11 +651,23 @@ function bindTooltipDrag(tooltip) {
       tooltip._moved = true;
       tooltip.classList.add('tsukeru-dragging');
       // Away from its word, the tooltip may use the whole viewport.
-      tooltip.style.setProperty('--tsukeru-tooltip-max-height', `${Math.max(0, window.innerHeight - TOOLTIP_VIEWPORT_MARGIN * 2)}px`);
-      tooltip.style.setProperty('--tsukeru-tooltip-max-width', `${Math.max(0, window.innerWidth - TOOLTIP_VIEWPORT_MARGIN * 2)}px`);
+      tooltip._squeezed = 0;
+      setMovedTooltipLimits(tooltip);
+      drag.size = tooltip.getBoundingClientRect();
     }
     event.stopPropagation();
-    placeMovedTooltip(tooltip, drag.left + dx, drag.top + dy);
+    // Pushed against the top or bottom edge it gets shorter, for this move only.
+    const fitted = fitDraggedTooltip({
+      left: drag.left + dx,
+      top: drag.top + dy,
+      size: { width: drag.size.width, height: drag.size.height },
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      margin: TOOLTIP_VIEWPORT_MARGIN,
+      minHeight: TOOLTIP_MIN_HEIGHT,
+    });
+    tooltip._squeezed = fitted.height < Math.round(drag.size.height) ? fitted.height : 0;
+    setMovedTooltipLimits(tooltip);
+    placeMovedTooltip(tooltip, fitted.left, fitted.top);
   });
   const endDrag = (event) => {
     if (!drag || event.pointerId !== drag.pointerId) return;
@@ -656,12 +694,12 @@ function positionTooltip(ruby, tooltip, point = null) {
     tooltip.style.removeProperty('--tsukeru-tooltip-max-height');
     tooltip.style.removeProperty('--tsukeru-tooltip-max-width');
     tooltip._moved = false;
+    tooltip._squeezed = 0;
     return;
   }
   if (tooltip._moved) {
     // Where the reader dropped it, kept on screen; it no longer follows the word.
-    tooltip.style.setProperty('--tsukeru-tooltip-max-height', `${Math.max(0, window.innerHeight - TOOLTIP_VIEWPORT_MARGIN * 2)}px`);
-    tooltip.style.setProperty('--tsukeru-tooltip-max-width', `${Math.max(0, window.innerWidth - TOOLTIP_VIEWPORT_MARGIN * 2)}px`);
+    setMovedTooltipLimits(tooltip);
     const rect = tooltip.getBoundingClientRect();
     placeMovedTooltip(tooltip, rect.left, rect.top);
     return;

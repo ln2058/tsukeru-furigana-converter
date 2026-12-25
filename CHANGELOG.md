@@ -20,6 +20,7 @@
 - **Page buttons take less room**: a small ふ tab at the edge of the page turns furigana on and off, with Study mode beside it. More has the furigana level, sites that always get furigana, and where the buttons go. Selecting Japanese text shows Explain, Listen and Copy next to it, and Copy keeps the readings, as 天気(てんき).
 - **A calmer popup**: one button adds or hides furigana, This page starts with how much of the page you know and the words that are new to you, and Send to Anki is a single line.
 - **The Supporter page in the popup** is a table comparing it with a free account, like the Tsukeru Plus page.
+- **A tall dictionary popup can be moved up or down**: pushed against the top or bottom of the window it gets shorter, and it grows back when you pull it away.
 - **Text on pages now has a daily limit without Plus**: 20,000 characters a day without an account and 50,000 with a free one. Version 4.8.0 said page text is never limited; this changes that. Most readers never reach it, a page you have started always finishes, and there is no limit for the first three days after installing or updating.
 - **Discover is easier to scan**: larger, wide pictures as on EZFurigana's reading practice page, with the title and one line under it: level, how much you know, reading time and site.
 - **Fewer cards in the popup**: This page shows one card at a time (your level, a note, or the review request) and one button for Tsukeru Plus. The Anki sign-in offer in My Words can be closed, and the word game suggestion is gone.
